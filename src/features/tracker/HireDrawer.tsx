@@ -4,7 +4,7 @@ import { Icon } from '../../components/Icon'
 import { PoweredByPebl } from '../../components/ui'
 import { SpecialistButton } from '../../components/pebl'
 import { useToast } from '../../components/Toast'
-import { Badge, Button, Callout, Drawer, EstimateTag } from '../../components/ui'
+import { Badge, Button, ButtonLink, Callout, Drawer, EstimateTag } from '../../components/ui'
 import { countries } from '../../data/countries'
 import { formatDate, formatShortDate, parseDate } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
@@ -13,6 +13,7 @@ import type { NativeHire } from '../../data/hires'
 import {
   blockerFor,
   HAPPY_PATH,
+  hasReached,
   hireName,
   STATUS,
   startDateRisk,
@@ -101,6 +102,14 @@ export function HireDrawer({ onClose }: { onClose: () => void }) {
           </Callout>
         )}
       </div>
+
+      {hasReached(hire, 'sent_to_employee') && (
+        <div className="mt-3">
+          <ButtonLink to="/employee" variant="secondary" icon="phone">
+            See what {hire.firstName} sees
+          </ButtonLink>
+        </div>
+      )}
 
       <h3 className="mt-6 text-sm font-semibold text-slate-900">Timeline</h3>
       <ol className="mt-3">

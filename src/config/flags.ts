@@ -157,7 +157,7 @@ export const FLAG_META: Record<FlagKey, { label: string; description: string; av
   contractor_conversion: {
     label: 'Contractor conversion',
     description: 'Spot contractors at misclassification risk and see the cost to convert them.',
-    available: false,
+    available: true,
   },
   ask_alfie: {
     label: 'Ask Alfie',

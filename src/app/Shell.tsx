@@ -4,6 +4,7 @@ import { Avatar } from '../components/ui'
 import { company } from '../data/company'
 import { waitingOn } from '../features/tracker/status'
 import { formatClock } from '../lib/dates'
+import { AlertsBell } from '../features/alerts/AlertList'
 import { useWorkforce } from '../features/people/workforce'
 import { useStore } from './store'
 
@@ -70,9 +71,7 @@ export function Shell() {
             </span>
           </div>
           <div className="flex items-center gap-4">
-            <button type="button" className="cursor-pointer rounded-md p-2 text-slate-500 hover:bg-slate-100" aria-label="Notifications">
-              <Icon name="bell" />
-            </button>
+            <AlertsBell />
             <div className="flex items-center gap-3">
               <Avatar name="Priya Shah" size="sm" tone="brand" />
               <div className="text-sm leading-tight">

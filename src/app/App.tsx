@@ -1,10 +1,12 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ToastProvider } from '../components/Toast'
 import { DemoControls } from '../demo/DemoControls'
+import { EmployeeView } from '../features/employee/EmployeeView'
 import { ActivationPage } from '../features/activation/ActivationPage'
 import { ApprovalPage } from '../features/activation/ApprovalPage'
 import { HireFlowPage } from '../features/hire-flow/HireFlowPage'
 import { HomePage } from '../features/home/HomePage'
+import { ContractorsPage } from '../features/contractors/ContractorsPage'
 import { AddEmployeePage } from '../features/people/AddEmployeePage'
 import { PeoplePage } from '../features/people/PeoplePage'
 import { ProfilePage } from '../features/people/ProfilePage'
@@ -22,10 +24,12 @@ export function App() {
       <ToastProvider>
         <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <Routes>
+            <Route path="employee" element={<EmployeeView />} />
             <Route element={<Shell />}>
               <Route index element={<HomePage />} />
               <Route path="people" element={<PeoplePage />} />
               <Route path="people/new" element={<AddEmployeePage />} />
+              <Route path="people/contractors" element={<ContractorsPage />} />
               <Route path="people/:id" element={<ProfilePage />} />
               <Route path="quote/:country" element={<QuotePage />} />
               <Route path="hire/activate" element={<ActivationPage />} />

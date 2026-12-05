@@ -45,6 +45,9 @@ function hireAt(status: HireStatus, extra: Action[] = []): DemoState {
     const action: Action = state.hire.status === 'approved_by_customer' ? { type: 'payDeposit' } : { type: 'advance' }
     state = reducer(state, action)
   }
+  if (status === 'active' || status === 'onboarding') {
+    for (const id of ['bank', 'nif', 'id', 'health', 'laptop']) state = reducer(state, { type: 'completeChecklistItem', id })
+  }
   return extra.reduce(reducer, state)
 }
 
@@ -66,7 +69,7 @@ export const DEMO_STEPS: DemoStep[] = [
     build: () => replay([{ type: 'shareEstimate', personId: 'dana-lee' }, draftAction(), { type: 'activate', payDepositNow: false }]),
   },
   { n: 7, label: 'Tracker', path: '/hiring?hire=current', build: () => hireAt('in_review') },
-  { n: 8, label: "Maria's view", path: '/', pending: true, build: () => hireAt('sent_to_employee') },
+  { n: 8, label: "Maria's view (phone)", path: '/employee', build: () => hireAt('sent_to_employee') },
   { n: 9, label: 'Directory with Maria', path: '/people', build: () => hireAt('active') },
   { n: 10, label: 'Settings: Time off sync', path: '/settings', build: () => hireAt('active') },
 ]

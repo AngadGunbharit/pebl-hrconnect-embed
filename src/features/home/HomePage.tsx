@@ -1,4 +1,5 @@
 import { useStore } from '../../app/store'
+import { AlertList, useAlerts } from '../alerts/AlertList'
 import { Icon } from '../../components/Icon'
 import { Avatar, Badge, ButtonLink, Card } from '../../components/ui'
 import { ceoMessage, company } from '../../data/company'
@@ -11,6 +12,7 @@ export function HomePage() {
   const { state } = useStore()
   const ceo = findPerson(ceoMessage.fromId)!
   const hire = state.hire
+  const alerts = useAlerts()
   const headcount = company.headcount + (hasReached(hire, 'signed') ? 1 : 0)
 
   return (
@@ -88,6 +90,17 @@ export function HomePage() {
               </ButtonLink>
             </div>
           </div>
+        </Card>
+      )}
+      {alerts.length > 0 && (
+        <Card className="p-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <Icon name="sparkle" className="h-4 w-4" /> Advice for you
+            </div>
+            <span className="text-xs text-slate-500">From your Pebl consultant</span>
+          </div>
+          <AlertList alerts={alerts} />
         </Card>
       )}
     </div>

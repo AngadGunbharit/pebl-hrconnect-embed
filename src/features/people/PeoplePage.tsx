@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useStore } from '../../app/store'
 import { Icon } from '../../components/Icon'
-import { ButtonLink, Card, EstimateTag, PageHeader } from '../../components/ui'
+import { ButtonLink, Card, EstimateTag, PageHeader, PoweredByPebl } from '../../components/ui'
+import { contractors } from '../../data/contractors'
 import { formatMoney, formatNumber } from '../../lib/money'
 import { PersonCard } from './PersonCard'
 import { useWorkforce } from './workforce'
@@ -31,6 +32,24 @@ export function PeoplePage() {
           </ButtonLink>
         }
       />
+
+      {state.flags.contractor_conversion && (
+        <div className="mb-6 flex items-center justify-between gap-4 rounded-theme border border-amber-200 bg-amber-50 p-4">
+          <div className="flex items-start gap-3">
+            <Icon name="shield" className="mt-0.5 h-5 w-5 shrink-0 text-amber-800" />
+            <div>
+              <div className="font-semibold text-amber-950">You pay {contractors.length} contractors in Brazil.</div>
+              <p className="text-sm text-amber-900">See misclassification risk and the cost to convert.</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-4">
+            <PoweredByPebl />
+            <ButtonLink to="/people/contractors" variant="secondary" iconRight="arrowRight">
+              See risk and cost
+            </ButtonLink>
+          </div>
+        </div>
+      )}
 
       <div className="mb-6 grid grid-cols-3 gap-4">
         <Stat label="Headcount" value={`${formatNumber(headcount)} people`} note={hire ? `Includes ${hire.firstName} ${hire.lastName} (EOR · Pebl)` : 'Across all entities'} />

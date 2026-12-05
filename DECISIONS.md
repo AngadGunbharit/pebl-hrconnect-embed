@@ -12,8 +12,19 @@ Product choices made while building, each tied to the design rules in CLAUDE.md 
 - **Company policy pre-fills country terms when it is lawful.** Northwind's 25 days of leave pre-fills Portugal's leave field (above the 22-day legal floor) and is labeled "From your company policy". A policy below the floor would fall back to the legal default (above the floor, never below).
 - **Probation over 90 days in Portugal is allowed only for senior titles.** Title keywords such as Senior, Staff, Lead or Principal unlock up to 180 days (guardrails explain the rule).
 - **Consultant tips stay inline in the hire flow (P0).** They are behind the `consultant_alerts` flag, which is on by default. The salary tip offers a one-click fix: "Use €64,000" (act like a consultant).
-- **Contractor conversion and Ask Alfie appear in Settings but are disabled ("Coming next").** Their flags exist in flags.ts, so the configuration model is complete before the features are built.
+- **Ask Alfie appears in Settings but is disabled ("Coming next") until P2.** Its flag already exists in flags.ts, so the configuration model is complete before the feature is built.
 - **Native hires (Chris, Hannah) sit in the same Hiring table as Maria.** Same columns, same "whose move" language (one workforce).
 - **Jump-to-step replays real reducer actions** instead of hand-written state, so the presenter's shortcuts can never show a state the real flow can't reach.
 - **`?step=N` deep links** open the demo at a step. This is a presenter backup if a click goes wrong live, and it also makes the screenshots possible.
 - **No Playwright dependency.** Screenshots were taken with the installed Chrome via the DevTools protocol (working agreement: ask before adding dependencies).
+
+## P1
+
+- **Maria's view lives outside the HRConnect shell, at `/employee`.** It shows a 390px phone next to a short presenter caption, and a single "See what Maria sees" button in the tracker drawer opens it (one workforce, shown from her side).
+- **The first thing Maria reads answers "Who do I work for?"** The answer is Northwind Labs, with Pebl named as the legal employer in the second sentence (one workforce).
+- **Signing means typing your exact full name and confirming you've read the contract.** That's enough friction to feel real without a fake e-signature vendor.
+- **The checklist opens after signing.** Items come from the country (bank, NIF, ID), from the hire (the health plan only appears if the benefit was added) and from Northwind (laptop).
+- **Consultant alerts come from one pure function, `computeAlerts(state)`.** They show on the bell and on Home, only when `consultant_alerts` is on. Each alert names the problem, explains it plainly and links to the fix (act like a consultant).
+- **The salary alert stays visible until the contract is signed.** After that, the salary can't change, so the advice would be noise.
+- **Contractor conversion stops at "Request conversion".** It doesn't start a second tracked hire, which keeps the single-hire demo story intact. The modal explains the steps and says nothing is committed until the contract is approved (answer first, commit later).
+- **Risk uses five plain signals** (full time, over a year, managed daily, company equipment, exclusive). Three or more is high risk, so the panel can see why the score came out that way.

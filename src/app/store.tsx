@@ -13,6 +13,10 @@ export interface DemoState {
   activated: boolean
   hire: Hire | null
   estimateSharedWith: string | null
+  /** Onboarding checklist items the employee has completed (Maria's view). */
+  checklistDone: string[]
+  /** Contractors Priya asked Pebl to convert (contractor conversion). */
+  conversionsRequested: string[]
 }
 
 export const initialState: DemoState = {
@@ -21,6 +25,8 @@ export const initialState: DemoState = {
   activated: false,
   hire: null,
   estimateSharedWith: null,
+  checklistDone: [],
+  conversionsRequested: [],
 }
 
 export type Action =
@@ -36,6 +42,8 @@ export type Action =
   | { type: 'payDeposit' }
   | { type: 'signContract' }
   | { type: 'cancel' }
+  | { type: 'completeChecklistItem'; id: string }
+  | { type: 'requestConversion'; contractorId: string }
 
 function moveTo(state: DemoState, hire: Hire, status: HireStatus, at = state.now): DemoState {
   return { ...state, hire: { ...hire, status, history: [...hire.history, { status, at }] } }
@@ -100,6 +108,12 @@ export function reducer(state: DemoState, action: Action): DemoState {
     }
     case 'signContract':
       return hire?.status === 'sent_to_employee' ? moveTo(state, hire, 'signed') : state
+    case 'completeChecklistItem':
+      return state.checklistDone.includes(action.id) ? state : { ...state, checklistDone: [...state.checklistDone, action.id] }
+    case 'requestConversion':
+      return state.conversionsRequested.includes(action.contractorId)
+        ? state
+        : { ...state, conversionsRequested: [...state.conversionsRequested, action.contractorId] }
     case 'cancel':
       return hire && hire.status !== 'active' ? moveTo(state, hire, 'cancelled') : state
   }

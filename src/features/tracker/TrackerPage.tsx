@@ -33,17 +33,17 @@ export function TrackerPage() {
           </ButtonLink>
         }
       />
-      <Card>
+      <Card className="overflow-x-auto">
         <table className="w-full text-sm">
           <caption className="sr-only">New hires and their onboarding status</caption>
           <thead>
             <tr className="border-b border-slate-200 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-              <th scope="col" className="px-5 py-3">Hire</th>
-              <th scope="col" className="px-5 py-3">Location</th>
-              <th scope="col" className="px-5 py-3">Start date</th>
-              <th scope="col" className="px-5 py-3">Status</th>
-              <th scope="col" className="px-5 py-3">Whose move</th>
-              <th scope="col" className="px-5 py-3">Start date risk</th>
+              <th scope="col" className="px-4 py-3">Hire</th>
+              <th scope="col" className="px-4 py-3">Location</th>
+              <th scope="col" className="whitespace-nowrap px-4 py-3">Start date</th>
+              <th scope="col" className="px-4 py-3">Status</th>
+              <th scope="col" className="px-4 py-3">Whose move</th>
+              <th scope="col" className="whitespace-nowrap px-4 py-3">Start date risk</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -97,7 +97,7 @@ function Row(props: {
 }) {
   return (
     <tr className="cursor-pointer hover:bg-slate-50" onClick={props.onOpen}>
-      <td className="px-5 py-4">
+      <td className="px-4 py-4">
         <div className="flex items-center gap-3">
           <Avatar name={props.name} size="sm" />
           <div className="min-w-0">
@@ -118,15 +118,18 @@ function Row(props: {
           </div>
         </div>
       </td>
-      <td className="whitespace-nowrap px-5 py-4 text-slate-700">{props.location}</td>
-      <td className="whitespace-nowrap px-5 py-4 text-slate-700">{formatShortDate(props.startDate)}</td>
-      <td className="px-5 py-4">
+      <td className="whitespace-nowrap px-4 py-4 text-slate-700">
+        {props.location.split(', ')[0]}
+        <div className="text-xs text-slate-500">{props.location.split(', ')[1]}</div>
+      </td>
+      <td className="whitespace-nowrap px-4 py-4 text-slate-700">{formatShortDate(props.startDate)}</td>
+      <td className="px-4 py-4">
         <Badge>{props.status}</Badge>
       </td>
-      <td className="px-5 py-4">
+      <td className="px-4 py-4">
         <Badge tone={ownerTone[props.waiting.owner]}>{props.waiting.text}</Badge>
       </td>
-      <td className="px-5 py-4">
+      <td className="px-4 py-4">
         <Badge tone={props.risk.atRisk ? 'danger' : 'success'} icon={props.risk.atRisk ? 'alert' : 'check'}>
           {props.risk.label}
         </Badge>
