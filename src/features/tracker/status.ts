@@ -10,6 +10,7 @@ import { customer } from '../../config/flags'
 import { findPerson } from '../../data/people'
 import { addBusinessDays, formatDate, parseDate, toISODate } from '../../lib/dates'
 import { estimateCost } from '../quote/estimateCost'
+import { TASK_COUNT, tasksLeft } from '../employee/tasks'
 
 export type HireStatus =
   | 'draft'
@@ -148,6 +149,8 @@ export interface Hire {
   depositPaid: boolean
   /** Person ids who approved in the customer's own approval chain. */
   approvedBy: string[]
+  /** Onboarding tasks the employee has completed in her view (ids from EMPLOYEE_TASKS). */
+  tasksDone: string[]
   history: { status: HireStatus; at: string }[]
 }
 
@@ -224,8 +227,12 @@ export function waitingOn(h: Hire): { owner: Owner; text: string } {
       return { owner: 'you', text: 'Waiting on you: approve contract' }
     case 'sent_to_employee':
       return { owner: 'employee', text: `Waiting on ${h.firstName}: sign contract` }
-    case 'onboarding':
-      return { owner: 'employee', text: `Waiting on ${h.firstName}: onboarding checklist` }
+    case 'signed':
+    case 'onboarding': {
+      const left = tasksLeft(h.tasksDone)
+      if (left > 0) return { owner: 'employee', text: `Waiting on ${h.firstName}: ${left} of ${TASK_COUNT} tasks left` }
+      return h.status === 'signed' ? { owner: 'pebl', text: 'Waiting on Pebl' } : { owner: 'none', text: 'Ready for day one' }
+    }
     case 'active':
       return { owner: 'none', text: 'Complete' }
     case 'cancelled':

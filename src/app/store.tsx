@@ -4,6 +4,8 @@
 import { createContext, useContext, useMemo, useReducer, type ReactNode } from 'react'
 import { customer, type CustomerFlags, type FlagKey } from '../config/flags'
 import { DEMO_START } from '../data/company'
+import { EMPLOYEE_TASKS, tasksLeft } from '../features/employee/tasks'
+import { countWorkingDays, type TimeOffRequest } from '../features/timeoff/requests'
 import { clockAfter, nextApprover, nextStatus, type Hire, type HireStatus } from '../features/tracker/status'
 
 export interface DemoState {
@@ -13,10 +15,10 @@ export interface DemoState {
   activated: boolean
   hire: Hire | null
   estimateSharedWith: string | null
-  /** Onboarding checklist items the employee has completed (Maria's view). */
-  checklistDone: string[]
   /** Contractors Priya asked Pebl to convert (contractor conversion). */
   conversionsRequested: string[]
+  /** EOR employees' time-off requests. */
+  timeOffRequests: TimeOffRequest[]
 }
 
 export const initialState: DemoState = {
@@ -25,15 +27,15 @@ export const initialState: DemoState = {
   activated: false,
   hire: null,
   estimateSharedWith: null,
-  checklistDone: [],
   conversionsRequested: [],
+  timeOffRequests: [],
 }
 
 export type Action =
   | { type: 'reset' }
   | { type: 'load'; state: DemoState }
   | { type: 'setFlag'; key: FlagKey; value: boolean }
-  | { type: 'saveDraft'; hire: Omit<Hire, 'status' | 'depositPaid' | 'approvedBy' | 'history'> }
+  | { type: 'saveDraft'; hire: Omit<Hire, 'status' | 'depositPaid' | 'approvedBy' | 'history' | 'tasksDone'> }
   | { type: 'shareEstimate'; personId: string }
   | { type: 'activate'; payDepositNow: boolean }
   | { type: 'approve'; personId: string }
@@ -42,8 +44,10 @@ export type Action =
   | { type: 'payDeposit' }
   | { type: 'signContract' }
   | { type: 'cancel' }
-  | { type: 'completeChecklistItem'; id: string }
+  | { type: 'completeEmployeeTask'; id: string }
   | { type: 'requestConversion'; contractorId: string }
+  | { type: 'requestTimeOff'; from: string; to: string }
+  | { type: 'decideTimeOff'; id: string; approve: boolean }
 
 function moveTo(state: DemoState, hire: Hire, status: HireStatus, at = state.now): DemoState {
   return { ...state, hire: { ...hire, status, history: [...hire.history, { status, at }] } }
@@ -69,6 +73,7 @@ export function reducer(state: DemoState, action: Action): DemoState {
           status: 'draft',
           depositPaid: base?.depositPaid ?? false,
           approvedBy: [],
+          tasksDone: [],
           history: base?.history ?? [{ status: 'draft', at: state.now }],
         },
       }
@@ -94,7 +99,9 @@ export function reducer(state: DemoState, action: Action): DemoState {
       const next = nextStatus(hire)
       if (!next) return state
       const now = clockAfter(hire, state.now)
-      return moveTo({ ...state, now }, hire, next, now)
+      // Advancing past signing simulates Maria finishing her onboarding tasks.
+      const moved = hire.status === 'signed' || hire.status === 'onboarding' ? { ...hire, tasksDone: EMPLOYEE_TASKS.map((t) => t.id) } : hire
+      return moveTo({ ...state, now }, moved, next, now)
     }
     case 'approveContract':
       return hire?.status === 'contract_ready' ? moveTo(state, hire, 'approved_by_customer') : state
@@ -108,12 +115,40 @@ export function reducer(state: DemoState, action: Action): DemoState {
     }
     case 'signContract':
       return hire?.status === 'sent_to_employee' ? moveTo(state, hire, 'signed') : state
-    case 'completeChecklistItem':
-      return state.checklistDone.includes(action.id) ? state : { ...state, checklistDone: [...state.checklistDone, action.id] }
+    case 'completeEmployeeTask': {
+      if (!hire || hire.tasksDone.includes(action.id) || !['signed', 'onboarding'].includes(hire.status)) return state
+      const updated = { ...hire, tasksDone: [...hire.tasksDone, action.id] }
+      // All tasks done right after signing: Maria is onboarding, ready for day one.
+      return hire.status === 'signed' && tasksLeft(updated.tasksDone) === 0 ? moveTo(state, updated, 'onboarding') : { ...state, hire: updated }
+    }
     case 'requestConversion':
       return state.conversionsRequested.includes(action.contractorId)
         ? state
         : { ...state, conversionsRequested: [...state.conversionsRequested, action.contractorId] }
+    case 'requestTimeOff': {
+      if (!hire) return state
+      const request: TimeOffRequest = {
+        id: `to-${state.timeOffRequests.length + 1}`,
+        personId: hire.id,
+        from: action.from,
+        to: action.to,
+        days: countWorkingDays(action.from, action.to),
+        type: 'Annual leave',
+        status: 'pending',
+        // With Time off sync on, the manager approves in HRConnect; otherwise Pebl emails the manager a link.
+        channel: state.flags.time_off_sync ? 'hrconnect' : 'email',
+        approverId: hire.managerId,
+        requestedAt: state.now,
+      }
+      return { ...state, timeOffRequests: [...state.timeOffRequests, request] }
+    }
+    case 'decideTimeOff':
+      return {
+        ...state,
+        timeOffRequests: state.timeOffRequests.map((r) =>
+          r.id === action.id && r.status === 'pending' ? { ...r, status: action.approve ? 'approved' : 'declined', decidedAt: state.now } : r,
+        ),
+      }
     case 'cancel':
       return hire && hire.status !== 'active' ? moveTo(state, hire, 'cancelled') : state
   }

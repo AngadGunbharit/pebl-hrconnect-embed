@@ -1,20 +1,26 @@
 import { Link } from 'react-router-dom'
 import { useStore } from '../../app/store'
-import { Avatar, Badge, Card, PageHeader } from '../../components/ui'
+import { useToast } from '../../components/Toast'
+import { Avatar, Badge, Button, Card, PageHeader } from '../../components/ui'
+import { findPerson } from '../../data/people'
 import { formatDate } from '../../lib/dates'
 import { useWorkforce } from '../people/workforce'
+import { RequestSync } from '../sync/SyncStatus'
 
 export function TimeOffPage() {
-  const { state } = useStore()
+  const { state, dispatch } = useStore()
+  const toast = useToast()
   const { people } = useWorkforce()
+  const sync = state.flags.time_off_sync
   // EOR employees show here only when Time off sync is on. Same list, same approvals.
-  const visible = people.filter((p) => p.employment === 'entity' || state.flags.time_off_sync)
+  const visible = people.filter((p) => p.employment === 'entity' || sync)
   const rows = visible.flatMap((p) => p.timeOff.booked.map((b) => ({ person: p, ...b }))).sort((a, b) => a.from.localeCompare(b.from))
-  const hiddenEor = people.some((p) => p.employment === 'eor') && !state.flags.time_off_sync
+  const hiddenEor = people.some((p) => p.employment === 'eor') && !sync
+  const pending = sync ? state.timeOffRequests.filter((r) => r.status === 'pending' && r.channel === 'hrconnect') : []
 
   return (
     <>
-      <PageHeader title="Time off" subtitle="Upcoming time off across the company." />
+      <PageHeader title="Time off" subtitle="Requests and upcoming time off across the company." />
       {hiddenEor && (
         <p className="mb-4 rounded-theme bg-slate-100 px-4 py-3 text-sm text-slate-700">
           Time off for international employees is managed by Pebl.{' '}
@@ -24,6 +30,58 @@ export function TimeOffPage() {
           to see it here.
         </p>
       )}
+
+      {pending.length > 0 && (
+        <section className="mb-6">
+          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">Pending approval</h2>
+          <Card>
+            <ul className="divide-y divide-slate-100">
+              {pending.map((r) => {
+                const person = people.find((p) => p.id === r.personId)
+                const approver = findPerson(r.approverId)!
+                return (
+                  <li key={r.id} className="flex items-center gap-4 px-5 py-4">
+                    <Avatar name={person?.name ?? ''} size="sm" />
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 font-medium text-slate-900">
+                        {person?.name} <Badge tone="brand">EOR · Pebl</Badge>
+                      </div>
+                      <div className="text-sm text-slate-600">
+                        {r.type} · {formatDate(r.from)} to {formatDate(r.to)} · {r.days} working days
+                      </div>
+                      <div className="mt-0.5 text-xs text-slate-500">
+                        Approver: {approver.name}, {person?.name.split(' ')[0]}'s manager, per your time off rule. You see it as an admin.
+                      </div>
+                    </div>
+                    <Badge tone="warning" icon="clock">
+                      Waiting on {approver.name.split(' ')[0]}
+                    </Badge>
+                    <Button
+                      variant="secondary"
+                      onClick={() => {
+                        dispatch({ type: 'decideTimeOff', id: r.id, approve: false })
+                        toast('Request declined. Maria is notified.', 'info')
+                      }}
+                    >
+                      Decline
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        dispatch({ type: 'decideTimeOff', id: r.id, approve: true })
+                        toast(`Approved. ${person?.name.split(' ')[0]}'s balance is updated and Pebl payroll is told.`)
+                      }}
+                    >
+                      Approve as {approver.name.split(' ')[0]} (demo)
+                    </Button>
+                  </li>
+                )
+              })}
+            </ul>
+          </Card>
+        </section>
+      )}
+
+      <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">Approved</h2>
       <Card>
         <ul className="divide-y divide-slate-100">
           {rows.map((r) => (
@@ -34,6 +92,7 @@ export function TimeOffPage() {
                 <div className="text-sm text-slate-600">
                   {r.type} · {formatDate(r.from)} to {formatDate(r.to)}
                 </div>
+                {r.requestId && <RequestSyncById id={r.requestId} />}
               </div>
               {r.person.employment === 'eor' && <Badge tone="brand">EOR · Pebl</Badge>}
               <Badge tone="success" icon="check">
@@ -45,4 +104,10 @@ export function TimeOffPage() {
       </Card>
     </>
   )
+}
+
+function RequestSyncById({ id }: { id: string }) {
+  const { state } = useStore()
+  const r = state.timeOffRequests.find((x) => x.id === id)
+  return r && r.channel === 'hrconnect' ? <RequestSync request={r} /> : null
 }

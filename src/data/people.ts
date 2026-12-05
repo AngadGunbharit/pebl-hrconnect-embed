@@ -12,7 +12,7 @@ export interface Person {
   startDate: string
   /** How they are employed. 'eor' = employed through Pebl as employer of record. */
   employment: 'entity' | 'eor'
-  timeOff: { balanceDays: number; booked: { from: string; to: string; days: number; type: string }[] }
+  timeOff: { balanceDays: number; booked: { from: string; to: string; days: number; type: string; requestId?: string }[] }
 }
 
 const p = (person: Omit<Person, 'employment' | 'email'> & { employment?: Person['employment'] }): Person => ({

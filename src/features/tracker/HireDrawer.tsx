@@ -106,7 +106,7 @@ export function HireDrawer({ onClose }: { onClose: () => void }) {
       {hasReached(hire, 'sent_to_employee') && (
         <div className="mt-3">
           <ButtonLink to="/employee" variant="secondary" icon="phone">
-            See what {hire.firstName} sees
+            View as {hire.firstName}
           </ButtonLink>
         </div>
       )}

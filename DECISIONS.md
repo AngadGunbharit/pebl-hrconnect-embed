@@ -23,8 +23,27 @@ Product choices made while building, each tied to the design rules in CLAUDE.md 
 - **Maria's view lives outside the HRConnect shell, at `/employee`.** It shows a 390px phone next to a short presenter caption, and a single "See what Maria sees" button in the tracker drawer opens it (one workforce, shown from her side).
 - **The first thing Maria reads answers "Who do I work for?"** The answer is Northwind Labs, with Pebl named as the legal employer in the second sentence (one workforce).
 - **Signing means typing your exact full name and confirming you've read the contract.** That's enough friction to feel real without a fake e-signature vendor.
-- **The checklist opens after signing.** Items come from the country (bank, NIF, ID), from the hire (the health plan only appears if the benefit was added) and from Northwind (laptop).
 - **Consultant alerts come from one pure function, `computeAlerts(state)`.** They show on the bell and on Home, only when `consultant_alerts` is on. Each alert names the problem, explains it plainly and links to the fix (act like a consultant).
 - **The salary alert stays visible until the contract is signed.** After that, the salary can't change, so the advice would be noise.
 - **Contractor conversion stops at "Request conversion".** It doesn't start a second tracked hire, which keeps the single-hire demo story intact. The modal explains the steps and says nothing is committed until the contract is approved (answer first, commit later).
 - **Risk uses five plain signals** (full time, over a year, managed daily, company equipment, exclusive). Three or more is high risk, so the panel can see why the score came out that way.
+
+## Round 2 (NEXT_STEPS.md)
+
+### 1. Maria's employee experience
+- **Maria's five tasks are stored on the hire record (`tasksDone`), not in separate UI state.** Her phone and Priya's tracker read the same field, so "Waiting on Maria: 2 of 5 tasks left" can never drift (one workforce).
+- **Finishing all five tasks after signing moves the hire to `onboarding` and shows "Ready for day one".** If she's already onboarding, the status stays and the copy changes.
+- **Advance time past signing counts as Maria finishing her tasks.** The presenter can skip her flow without leaving the tracker in an odd state.
+- **Task forms are pre-filled with obviously fake sample values.** One tap submits, and no real-looking personal data is shown on screen.
+- **The sensitive-data note appears on the checklist and on the bank and ID forms.** That's where Maria actually types those details.
+- **The laptop task is gone from Maria's list.** Shipping the laptop is Northwind's job, so her list is exactly the five Pebl tasks.
+- **Notice is shown as "30 days from you during your first 2 years".** It's illustrative, in plain words, not a legal formula.
+
+### 2. Time-off workflow
+- **One request record serves Maria, Sam and Priya (`state.timeOffRequests`).** Her balance, the HRConnect Time off page and her profile all read from it, so the numbers always agree.
+- **Approval goes to the employee's manager (Sam), matching Northwind's existing time-off rule.** Priya sees the request as an admin, so her setup carries over (fit her setup).
+- **With Time off sync off, Maria's request is emailed to Sam and nothing appears in HRConnect.** The page keeps its prompt to turn sync on, which makes the flag's value visible.
+- **Her balance uses company policy (25 days) when that's above the Portuguese floor (22), and says so.** Customers configure above the legal floor, never below it.
+- **Requests before the start date or beyond the balance are blocked, with the rule explained in plain words.**
+- **The Portugal accrual tip is labeled "illustrative".** It's advice, not legal guidance.
+- **The pending-request demo is an optional branch (step 11), not part of the main path.** The main story stays under 7 minutes.

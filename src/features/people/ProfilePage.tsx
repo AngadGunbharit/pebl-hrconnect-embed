@@ -10,6 +10,8 @@ import { formatDate } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
 import { estimateCost } from '../quote/estimateCost'
 import { statusLabel } from '../tracker/status'
+import { RequestSync } from '../sync/SyncStatus'
+import { entitlement, legalFloor } from '../timeoff/requests'
 import { useWorkforce } from './workforce'
 
 type Tab = 'overview' | 'job' | 'documents' | 'timeoff'
@@ -193,7 +195,11 @@ function Documents({ person }: { person: Person }) {
 }
 
 function TimeOff({ person }: { person: Person }) {
+  const { state } = useStore()
   const isEor = person.employment === 'eor'
+  const hire = isEor ? state.hire : null
+  const ent = hire ? entitlement(hire) : null
+  const pending = state.timeOffRequests.filter((r) => r.personId === person.id && r.status === 'pending')
   return (
     <div className="max-w-2xl space-y-4">
       {isEor && (
@@ -207,7 +213,11 @@ function TimeOff({ person }: { person: Person }) {
         <Card className="p-4">
           <div className="text-sm text-slate-600">Balance</div>
           <div className="mt-1 text-2xl font-semibold text-slate-900">{person.timeOff.balanceDays} days</div>
-          <div className="text-xs text-slate-500">Paid annual leave remaining this year</div>
+          <div className="text-xs text-slate-500">
+            {ent && hire
+              ? `Of ${ent.days} working days a year · ${ent.source === 'policy' ? 'From your company policy' : 'Legal minimum'} (Portugal minimum: ${legalFloor(hire)})`
+              : 'Paid annual leave remaining this year'}
+          </div>
         </Card>
         <Card className="p-4">
           <div className="text-sm text-slate-600">Booked</div>
@@ -217,12 +227,23 @@ function TimeOff({ person }: { person: Person }) {
           <div className="text-xs text-slate-500">Upcoming, approved</div>
         </Card>
       </div>
+      {pending.map((r) => (
+        <div key={r.id} className="flex items-center justify-between rounded-theme border border-amber-200 bg-amber-50 p-4 text-sm">
+          <span className="text-slate-800">
+            {r.type} · {formatDate(r.from)} to {formatDate(r.to)} · {r.days} days
+          </span>
+          <Badge tone="warning" icon="clock">
+            Pending · {findPerson(r.approverId)?.name}
+          </Badge>
+        </div>
+      ))}
       <ul className="divide-y divide-slate-100 rounded-theme border border-slate-200 text-sm">
         {person.timeOff.booked.length === 0 && <li className="p-4 text-slate-600">No upcoming time off.</li>}
         {person.timeOff.booked.map((b) => (
           <li key={b.from} className="flex items-center justify-between p-4">
             <span className="text-slate-800">
               {b.type} · {formatDate(b.from)} to {formatDate(b.to)}
+              {b.requestId && <SyncForRequest id={b.requestId} />}
             </span>
             <Badge tone="success" icon="check">
               Approved · {b.days} days
@@ -241,4 +262,10 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
       <dd className="font-medium text-slate-900">{value}</dd>
     </div>
   )
+}
+
+function SyncForRequest({ id }: { id: string }) {
+  const { state } = useStore()
+  const r = state.timeOffRequests.find((x) => x.id === id)
+  return r && r.channel === 'hrconnect' ? <RequestSync request={r} /> : null
 }

@@ -15,6 +15,8 @@ export interface DemoStep {
   path: string
   /** Not built yet (P1/P2). Shown disabled. */
   pending?: boolean
+  /** Optional branch off the main 7-minute path, opened only if the panel asks. */
+  branch?: boolean
   build: () => DemoState
 }
 
@@ -45,9 +47,6 @@ function hireAt(status: HireStatus, extra: Action[] = []): DemoState {
     const action: Action = state.hire.status === 'approved_by_customer' ? { type: 'payDeposit' } : { type: 'advance' }
     state = reducer(state, action)
   }
-  if (status === 'active' || status === 'onboarding') {
-    for (const id of ['bank', 'nif', 'id', 'health', 'laptop']) state = reducer(state, { type: 'completeChecklistItem', id })
-  }
   return extra.reduce(reducer, state)
 }
 
@@ -69,7 +68,20 @@ export const DEMO_STEPS: DemoStep[] = [
     build: () => replay([{ type: 'shareEstimate', personId: 'dana-lee' }, draftAction(), { type: 'activate', payDepositNow: false }]),
   },
   { n: 7, label: 'Tracker', path: '/hiring?hire=current', build: () => hireAt('in_review') },
-  { n: 8, label: "Maria's view (phone)", path: '/employee', build: () => hireAt('sent_to_employee') },
+  { n: 8, label: "Maria's view", path: '/employee', build: () => hireAt('sent_to_employee') },
   { n: 9, label: 'Directory with Maria', path: '/people', build: () => hireAt('active') },
   { n: 10, label: 'Settings: Time off sync', path: '/settings', build: () => hireAt('active') },
+
+  // ── Optional branches ──
+  {
+    n: 11,
+    label: 'Time-off request awaiting Sam',
+    path: '/time-off',
+    branch: true,
+    build: () =>
+      hireAt('active', [
+        { type: 'setFlag', key: 'time_off_sync', value: true },
+        { type: 'requestTimeOff', from: '2027-04-19', to: '2027-04-23' },
+      ]),
+  },
 ]

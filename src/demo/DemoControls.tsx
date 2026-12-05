@@ -111,24 +111,9 @@ export function DemoControls() {
 
             <section>
               <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Jump to step</div>
-              <ol className="mt-2 grid grid-cols-1 gap-1">
-                {DEMO_STEPS.map((s) => (
-                  <li key={s.n}>
-                    <button
-                      type="button"
-                      disabled={s.pending}
-                      onClick={() => jump(s.n)}
-                      className="flex w-full cursor-pointer items-center gap-3 rounded-theme px-2 py-1.5 text-left text-sm text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:text-slate-400"
-                    >
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-700">
-                        {s.n}
-                      </span>
-                      {s.label}
-                      {s.pending && <span className="ml-auto text-[11px]">P1, next build</span>}
-                    </button>
-                  </li>
-                ))}
-              </ol>
+              <StepList steps={DEMO_STEPS.filter((s) => !s.branch)} onJump={jump} />
+              <div className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-500">Optional branches</div>
+              <StepList steps={DEMO_STEPS.filter((s) => s.branch)} onJump={jump} />
             </section>
 
             <section>
@@ -151,5 +136,28 @@ export function DemoControls() {
         </Modal>
       )}
     </>
+  )
+}
+
+function StepList({ steps, onJump }: { steps: typeof DEMO_STEPS; onJump: (n: number) => void }) {
+  return (
+    <ol className="mt-2 grid grid-cols-1 gap-1">
+      {steps.map((s) => (
+        <li key={s.n}>
+          <button
+            type="button"
+            disabled={s.pending}
+            onClick={() => onJump(s.n)}
+            className="flex w-full cursor-pointer items-center gap-3 rounded-theme px-2 py-1.5 text-left text-sm text-slate-800 hover:bg-slate-100 disabled:cursor-not-allowed disabled:text-slate-400"
+          >
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-700">
+              {s.n}
+            </span>
+            {s.label}
+            {s.pending && <span className="ml-auto text-[11px]">Next build</span>}
+          </button>
+        </li>
+      ))}
+    </ol>
   )
 }
