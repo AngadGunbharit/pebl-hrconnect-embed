@@ -92,4 +92,11 @@ export const DEMO_STEPS: DemoStep[] = [
     // The contract becomes ready at Pebl, but the update fails to reach HRConnect.
     build: () => hireAt('in_review', [{ type: 'simulateSyncFailure', on: true }, { type: 'advance' }]),
   },
+  {
+    n: 13,
+    label: 'Visa sponsorship changes the answer',
+    path: '/quote/PT?rtw=sponsor',
+    branch: true,
+    build: () => replay([]),
+  },
 ]

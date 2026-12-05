@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { useFlags } from '../../app/store'
+import { useFlags, useStore } from '../../app/store'
 import { Icon } from '../../components/Icon'
 import { SpecialistButton } from '../../components/pebl'
 import { useToast } from '../../components/Toast'
@@ -10,6 +10,8 @@ import { countryConfig, type CountryCode } from '../../config/flags'
 import { company, hasEntity } from '../../data/company'
 import { countries, workCountries } from '../../data/countries'
 import { candidate, people } from '../../data/people'
+import { assessFeasibility } from '../quote/feasibility'
+import { FeasibilityCard, formatEarliest } from '../quote/FeasibilityCard'
 
 export function AddEmployeePage() {
   const [params] = useSearchParams()
@@ -116,6 +118,9 @@ function CountryOutcome({ country, onEntityContinue }: { country: CountryCode; o
           <PoweredByPebl />
         </div>
         <div className="mt-4">
+          <AssistedFeasibility country={country} />
+        </div>
+        <div className="mt-4">
           <SpecialistButton label="Request a specialist" variant="primary" />
         </div>
       </div>
@@ -144,5 +149,17 @@ function CountryOutcome({ country, onEntityContinue }: { country: CountryCode; o
         </ButtonLink>
       </div>
     </div>
+  )
+}
+
+function AssistedFeasibility({ country }: { country: CountryCode }) {
+  const { state } = useStore()
+  const f = assessFeasibility(country, { now: state.now })
+  return (
+    <FeasibilityCard f={f} showSpecialist={false}>
+      <p className="mt-3 text-sm text-slate-800">
+        Earliest start: <span className="font-semibold">{formatEarliest(f.earliest)}</span>.
+      </p>
+    </FeasibilityCard>
   )
 }

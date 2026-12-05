@@ -6,6 +6,7 @@ import { countryConfig, customer, type CountryCode, type FieldSchema } from '../
 import { addBusinessDays, formatDate, toISODate } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
 import { countries } from '../../data/countries'
+import { SENIOR_TITLE as SENIOR } from '../quote/feasibility'
 
 export interface HireForm {
   firstName: string
@@ -23,7 +24,6 @@ export interface HireForm {
 
 export type Errors = Partial<Record<string, string>>
 
-const SENIOR = /\b(senior|staff|principal|lead|head|director)\b/i
 
 /** Adjusts a field's legal limits for the role, e.g. long probation only for senior roles in Portugal. */
 export function effectiveField(field: FieldSchema, country: CountryCode, title: string): FieldSchema {

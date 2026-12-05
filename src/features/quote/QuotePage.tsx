@@ -1,16 +1,18 @@
 import { useState } from 'react'
-import { Navigate, useParams } from 'react-router-dom'
+import { Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { useStore } from '../../app/store'
 import { Icon } from '../../components/Icon'
 import { CostBreakdown, PeblFrame, SpecialistButton } from '../../components/pebl'
-import { TextField } from '../../components/form'
+import { SelectField, TextField } from '../../components/form'
 import { Button, ButtonLink, Card, EstimateTag } from '../../components/ui'
 import { countryConfig, type CountryCode } from '../../config/flags'
 import { hasEntity } from '../../data/company'
 import { countries } from '../../data/countries'
 import { candidate } from '../../data/people'
-import { addBusinessDays, formatDate, toISODate } from '../../lib/dates'
+import { formatDate } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
+import { assessFeasibility, SPONSORSHIP_WEEKS } from './feasibility'
+import { FeasibilityCard, formatEarliest } from './FeasibilityCard'
 import { ShareEstimateModal } from './ShareEstimateModal'
 
 export function QuotePage() {
@@ -22,14 +24,23 @@ export function QuotePage() {
   const [salary, setSalary] = useState<number>(code === candidate.country ? candidate.salary : c?.market?.median ?? 50_000)
   const [benefit, setBenefit] = useState(false)
   const [sharing, setSharing] = useState(false)
+  const [params] = useSearchParams()
+  const [rightToWork, setRightToWork] = useState(params.get('rtw') ?? 'citizen')
 
   if (!c || hasEntity(code) || config.mode !== 'self_serve') return <Navigate to={`/people/new?country=${code ?? ''}`} replace />
 
-  const earliest = addBusinessDays(state.now, config.earliestStartBusinessDays ?? 10)
   const requested = candidate.startDate
-  const meetsRequest = toISODate(earliest) <= requested
   const market = c.market!
-  const vsMedian = Math.round(((salary - market.median) / market.median) * 100)
+  const rtwField = config.fields.find((f) => f.id === 'rightToWork')
+  const f = assessFeasibility(code, {
+    now: state.now,
+    salary,
+    title: candidate.title,
+    rightToWork,
+    requestedStart: requested,
+    firstName: candidate.firstName,
+  })
+  const sponsor = rightToWork === 'sponsor'
 
   return (
     <>
@@ -59,6 +70,21 @@ export function QuotePage() {
                 }
               />
             </div>
+            {rtwField?.kind === 'select' && (
+              <SelectField
+                id="rtw"
+                label={`${candidate.firstName}'s right to work in ${c.name}`}
+                hint="Changes the feasibility and the earliest start."
+                value={rightToWork}
+                onChange={(e) => setRightToWork(e.target.value)}
+              >
+                {rtwField.options.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </SelectField>
+            )}
             <CostBreakdown country={code} salary={salary} includePopularBenefit={benefit} />
             {c.popularBenefit && (
               <label className="flex cursor-pointer items-center gap-3 rounded-theme border border-slate-200 p-3 text-sm">
@@ -77,18 +103,28 @@ export function QuotePage() {
           </div>
 
           <div className="col-span-2 space-y-4">
+            <FeasibilityCard f={f} />
             <Card className="p-5">
               <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
                 <Icon name="calendar" className="h-4 w-4 text-brand-700" /> Earliest start
               </div>
-              <div className="mt-2 text-xl font-semibold text-slate-900">{formatDate(earliest)}</div>
-              <p className={`mt-1 flex items-start gap-1.5 text-sm ${meetsRequest ? 'text-emerald-800' : 'text-amber-900'}`}>
-                <Icon name={meetsRequest ? 'check' : 'alert'} className="mt-0.5 h-4 w-4 shrink-0" />
-                {meetsRequest
-                  ? `Yes: ${formatDate(requested)} works if you submit today.`
-                  : `${formatDate(requested)} is too soon. ${formatDate(earliest)} is the earliest.`}
+              <div className="mt-2 text-xl font-semibold text-slate-900">{formatEarliest(f.earliest)}</div>
+              <p className={`mt-1 flex items-start gap-1.5 text-sm ${f.meetsRequest ? 'text-emerald-800' : 'text-amber-900'}`}>
+                <Icon name={f.meetsRequest ? 'check' : 'alert'} className="mt-0.5 h-4 w-4 shrink-0" />
+                {f.meetsRequest ? (
+                  `Yes: ${formatDate(requested)} works if you submit today.`
+                ) : (
+                  <span>
+                    <span className="line-through">{formatDate(requested)}</span> is no longer possible.{' '}
+                    {sponsor ? 'Tell your CEO: late March at the earliest.' : `${formatDate(f.earliest.from)} is the earliest.`}
+                  </span>
+                )}
               </p>
-              <p className="mt-1 text-xs text-slate-500">About {config.earliestStartBusinessDays} business days from submission.</p>
+              <p className="mt-1 text-xs text-slate-500">
+                {sponsor
+                  ? `About ${config.earliestStartBusinessDays} business days, plus ${SPONSORSHIP_WEEKS.min} to ${SPONSORSHIP_WEEKS.max} weeks for the work permit.`
+                  : `About ${config.earliestStartBusinessDays} business days from submission.`}
+              </p>
             </Card>
 
             <Card className="p-5">
@@ -111,11 +147,6 @@ export function QuotePage() {
                 <Icon name="sparkle" className="h-4 w-4" /> What similar companies do
               </div>
               <p className="mt-2 text-sm text-slate-800">{c.recommendation}</p>
-              {vsMedian < -5 && (
-                <p className="mt-2 text-sm text-slate-800">
-                  Your {formatMoney(salary, c.currency)} is {Math.abs(vsMedian)}% below the {market.city} median. <EstimateTag />
-                </p>
-              )}
             </Card>
           </div>
         </div>
@@ -124,7 +155,7 @@ export function QuotePage() {
           <Button variant="secondary" icon="share" onClick={() => setSharing(true)}>
             {state.estimateSharedWith ? 'Shared with Finance' : 'Share estimate'}
           </Button>
-          <ButtonLink to={`/hire/${code}?salary=${salary}${benefit ? '&benefit=1' : ''}`} iconRight="arrowRight">
+          <ButtonLink to={`/hire/${code}?salary=${salary}${benefit ? '&benefit=1' : ''}${rightToWork !== 'citizen' ? `&rtw=${rightToWork}` : ''}`} iconRight="arrowRight">
             Start the hire
           </ButtonLink>
         </div>

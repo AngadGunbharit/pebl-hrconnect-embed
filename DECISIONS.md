@@ -57,3 +57,13 @@ Product choices made while building, each tied to the design rules in CLAUDE.md 
 - **Priya reads plain sentences ("Maria's contract is ready for your approval"). The technical name and event id sit underneath in small mono text.** It speaks to both the HR buyer and the integration engineer.
 - **The delay is shown in amber as "Sync delayed", never red, and never as an error code.** Nothing is lost, and the copy says so.
 - **"Simulate sync failure" lives in the Demo drawer, and step 12 opens the tracker already delayed.** The failure story is an optional branch, not part of the main path.
+
+### 4. Feasibility tiers
+- **Feasibility comes from one pure function, `assessFeasibility(country, inputs)`.** The instant answer, the review step and the Nigeria banner all call it, so the answer can't differ between screens.
+- **Specialist review is blue, not red.** It's a route to hiring, not a refusal, and the specialist is one click away on the card.
+- **Visa sponsorship moves the earliest start to a range: base earliest plus 4 to 8 weeks (Mar 29 to Apr 26).** The original March 1 is shown struck through, with a line Priya can repeat to her CEO (make her look good).
+- **Below-median salary is a condition, not a block.** It's lawful, so the fix is advice ("similar companies offer close to €68,000"). The default €60k demo hire therefore lands on amber, matching the consultant alert.
+- **The review step offers a one-click fix, "Use Mar 29, the earliest likely start", instead of blocking submit.** A specialist confirms the final date, so Priya isn't stuck.
+- **Right to work can be set on the instant answer and carries into the hire flow (`?rtw=`).** Priya answers once (answer first, commit later).
+- **Nigeria has no instant-answer page, so its tier shows in the assisted banner on Add employee.** Its earliest start is a range: the usual lead time plus the 5 to 7 business days a specialist needs.
+- **Step 13 opens the instant answer with sponsorship selected.** It's an optional branch for the panel.

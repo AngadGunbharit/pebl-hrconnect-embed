@@ -66,7 +66,7 @@ export function HireFlowPage() {
           {step === 0 && <RoleStep form={form} update={update} errors={errors} country={code} />}
           {step === 1 && <CompensationStep form={form} update={update} errors={errors} country={code} />}
           {step === 2 && <TermsStep form={form} update={update} errors={errors} country={code} />}
-          {step === 3 && <ReviewStep form={form} country={code} goTo={setStep} />}
+          {step === 3 && <ReviewStep form={form} country={code} goTo={setStep} update={update} />}
         </div>
         <aside className="col-span-2">
           <div className="sticky top-0 rounded-theme border border-slate-200 bg-slate-50 p-5">
@@ -108,6 +108,8 @@ function initialForm(code: CountryCode, existing: ReturnType<typeof useStore>['s
   }
   const terms: HireForm['terms'] = {}
   for (const f of countryConfig[code]?.fields ?? []) terms[f.id] = initialTermValue(f)
+  // Carried over from the instant answer, so Priya doesn't answer twice.
+  if (params.get('rtw') && 'rightToWork' in terms) terms.rightToWork = params.get('rtw')!
   return {
     firstName: candidate.firstName,
     lastName: candidate.lastName,

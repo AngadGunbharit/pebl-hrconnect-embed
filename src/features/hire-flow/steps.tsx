@@ -8,6 +8,8 @@ import { countries } from '../../data/countries'
 import { findPerson, people } from '../../data/people'
 import { formatDate } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
+import { assessFeasibility } from '../quote/feasibility'
+import { FeasibilityCard, formatEarliest } from '../quote/FeasibilityCard'
 import { approvalChain } from '../tracker/status'
 import { earliestStart, effectiveField, type Errors, type HireForm } from './validate'
 
@@ -210,7 +212,28 @@ function SchemaField({
 
 // ── Step 4 · Review & submit ─────────────────────────────────
 
-export function ReviewStep({ form, country, goTo }: { form: HireForm; country: CountryCode; goTo: (step: number) => void }) {
+export function ReviewStep({
+  form,
+  country,
+  goTo,
+  update,
+}: {
+  form: HireForm
+  country: CountryCode
+  goTo: (step: number) => void
+  update: (patch: Partial<HireForm>) => void
+}) {
+  const { state } = useStore()
+  const f = assessFeasibility(country, {
+    now: state.now,
+    salary: form.salary,
+    title: form.title,
+    probationDays: Number(form.terms.probationDays),
+    rightToWork: String(form.terms.rightToWork ?? ''),
+    requestedStart: form.startDate,
+    firstName: form.firstName,
+  })
+  const startTooSoon = f.meetsRequest === false
   const cfg = countryConfig[country]
   const c = countries[country]
   const { rule, approvers } = approvalChain({ country, salary: form.salary, includePopularBenefit: form.includePopularBenefit })
@@ -225,6 +248,27 @@ export function ReviewStep({ form, country, goTo }: { form: HireForm; country: C
 
   return (
     <div className="space-y-5">
+      <FeasibilityCard f={f}>
+        <p className="mt-3 flex items-start gap-2 text-sm text-slate-800">
+          <Icon name="calendar" className="mt-0.5 h-4 w-4 shrink-0 text-slate-600" />
+          <span>
+            Earliest start: <span className="font-semibold">{formatEarliest(f.earliest)}</span>.
+            {startTooSoon && (
+              <>
+                {' '}
+                <span className="font-semibold text-amber-900">Your start date, {formatDate(form.startDate)}, is no longer possible.</span>
+              </>
+            )}
+          </span>
+        </p>
+        {startTooSoon && (
+          <div className="mt-3">
+            <Button variant="secondary" icon="calendar" onClick={() => update({ startDate: f.earliest.from })}>
+              Use {formatDate(f.earliest.from)}, the earliest likely start
+            </Button>
+          </div>
+        )}
+      </FeasibilityCard>
       <Section title="Role & start date" onEdit={() => goTo(0)}>
         <Item label="Employee" value={`${form.firstName} ${form.lastName} · ${form.personalEmail}`} />
         <Item label="Role" value={`${form.title}, ${form.department}`} />
