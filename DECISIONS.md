@@ -7,7 +7,7 @@ Product choices made while building, each tied to the design rules in CLAUDE.md 
 - **The deposit can be paid later.** Activation offers "Pay now" or "Pay before the contract goes out". The demo path pays later so the blocker shows as "Waiting on you: pay deposit" (blockers are first-class and owned by the customer, never Pebl).
 - **Paying the deposit releases the blocker immediately.** `approved_by_customer → sent_to_employee` happens on payment, with no extra click.
 - **The deposit equals one month of estimated total cost.** It's simple to explain in one sentence (answer first, commit later).
-- **Maria joins the directory when she signs.** Headcount and cost include her from `signed`, with a "Starts Mar 1" tag until her start date (one workforce).
+- **Maria joins the directory when she signs, in an "Upcoming" group with a "Starts Mar 1" tag, but counts in active headcount only once she starts (status `active`).** Before that, her cost shows as committed, not active (updated in round 2, item 5; one workforce, honest numbers).
 - **The Time off tab is gated only for EOR employees.** Entity employees always have it. For Maria it appears when `time_off_sync` is on, so a single toggle visibly changes her profile (configuration thesis).
 - **Company policy pre-fills country terms when it is lawful.** Northwind's 25 days of leave pre-fills Portugal's leave field (above the 22-day legal floor) and is labeled "From your company policy". A policy below the floor would fall back to the legal default (above the floor, never below).
 - **Probation over 90 days in Portugal is allowed only for senior titles.** Title keywords such as Senior, Staff, Lead or Principal unlock up to 180 days (guardrails explain the rule).
@@ -67,3 +67,9 @@ Product choices made while building, each tied to the design rules in CLAUDE.md 
 - **Right to work can be set on the instant answer and carries into the hire flow (`?rtw=`).** Priya answers once (answer first, commit later).
 - **Nigeria has no instant-answer page, so its tier shows in the assisted banner on Add employee.** Its earliest start is a range: the usual lead time plus the 5 to 7 business days a specialist needs.
 - **Step 13 opens the instant answer with sponsorship selected.** It's an optional branch for the panel.
+
+### 5. Active vs upcoming headcount
+- **Active headcount counts only people who have started. A signed hire is "upcoming" and their cost is "committed".** Home reads "400 active · 1 upcoming" after signing and "401 active" from March 1, so Priya never reports a number to her CEO that isn't true yet.
+- **One selector (`useWorkforce`) returns active, upcoming and both costs.** Home, People, Reports and the sidebar all read it, so the counts can't disagree.
+- **Cost is shown monthly on People (active monthly cost plus "Committed: +$X a month from Mar 1") and annually on Reports, where the totals live.** Upcoming hires get a note under the table instead of a row.
+- **The two native demo hires are now pre-signature (offer sent, offer approved).** That keeps "1 upcoming" exactly Maria and gives Home's attention list an entity item that's Priya's move.

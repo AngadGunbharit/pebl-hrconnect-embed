@@ -6,7 +6,7 @@ import { waitingOn } from '../features/tracker/status'
 import { formatClock } from '../lib/dates'
 import { AlertsBell } from '../features/alerts/AlertList'
 import { useHrHire } from '../features/sync/SyncStatus'
-import { useWorkforce } from '../features/people/workforce'
+import { headcountLine, useWorkforce } from '../features/people/workforce'
 import { useStore } from './store'
 
 const nav: { to: string; label: string; icon: IconName }[] = [
@@ -20,7 +20,7 @@ const nav: { to: string; label: string; icon: IconName }[] = [
 
 export function Shell() {
   const { state } = useStore()
-  const { headcount } = useWorkforce()
+  const { activeHeadcount, upcomingCount } = useWorkforce()
   const hire = useHrHire()
   const needsYou = hire && waitingOn(hire).owner === 'you' && hire.status !== 'draft'
 
@@ -59,7 +59,8 @@ export function Shell() {
           </ul>
         </nav>
         <div className="border-t border-slate-200 px-5 py-4 text-xs text-slate-500">
-          {company.name} · {headcount} people
+          <div className="font-medium text-slate-600">{company.name}</div>
+          <div>{headcountLine(activeHeadcount, upcomingCount)}</div>
         </div>
       </aside>
 

@@ -30,21 +30,42 @@ export function hireToPerson(h: Hire, requests: TimeOffRequest[] = []): Person {
   }
 }
 
-/** One workforce: entity employees and EOR employees in one list, one headcount, one cost. */
+/**
+ * One workforce: entity employees and EOR employees in one list.
+ * Active headcount counts people who have started (status `active`).
+ * Upcoming counts signed hires who haven't started yet: they are committed cost, not headcount.
+ */
 export function useWorkforce() {
   const { state } = useStore()
   // HRConnect's view of the hire: only statuses Pebl has delivered.
   const hire = confirmedHire(state.hire, state.sync)
-  const included = hire && hasReached(hire, 'signed') ? hire : null
-  const list = included ? [...people, hireToPerson(included, state.timeOffRequests)] : people
-  const hireCostUsd = included
-    ? estimateCost(included.country, included.salary, { includePopularBenefit: included.includePopularBenefit }).usd.annualTotal
-    : 0
+  const signed = hire && hasReached(hire, 'signed') ? hire : null
+  const activeHire = signed?.status === 'active' ? signed : null
+  const upcomingHire = signed && !activeHire ? signed : null
+  const person = signed ? hireToPerson(signed, state.timeOffRequests) : null
+
+  const hireCost = signed ? estimateCost(signed.country, signed.salary, { includePopularBenefit: signed.includePopularBenefit }).usd : null
+  const activeAnnualCostUsd = company.annualPeopleCostUsd + (activeHire && hireCost ? hireCost.annualTotal : 0)
+
   return {
-    people: list,
-    hire: included,
-    headcount: company.headcount + (included ? 1 : 0),
-    annualCostUsd: company.annualPeopleCostUsd + hireCostUsd,
-    hireCostUsd,
+    /** Everyone in the directory, including upcoming hires (shown in their own group). */
+    people: person ? [...people, person] : people,
+    upcoming: upcomingHire && person ? [person] : [],
+    /** The EOR hire once signed (active or upcoming). */
+    hire: signed,
+    activeHire,
+    upcomingHire,
+    activeHeadcount: company.headcount + (activeHire ? 1 : 0),
+    upcomingCount: upcomingHire ? 1 : 0,
+    activeAnnualCostUsd,
+    activeMonthlyCostUsd: activeAnnualCostUsd / 12,
+    /** Signed, not started: cost Northwind has committed to from the start date. */
+    committedMonthlyCostUsd: upcomingHire && hireCost ? hireCost.monthlyTotal : 0,
+    hireCost,
   }
+}
+
+/** "400 active · 1 upcoming", or "401 active". */
+export function headcountLine(active: number, upcoming: number): string {
+  return upcoming ? `${active} active · ${upcoming} upcoming` : `${active} active`
 }

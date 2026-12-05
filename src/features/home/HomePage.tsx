@@ -2,10 +2,11 @@ import { useStore } from '../../app/store'
 import { AlertList, useAlerts } from '../alerts/AlertList'
 import { Icon } from '../../components/Icon'
 import { Avatar, Badge, ButtonLink, Card } from '../../components/ui'
-import { ceoMessage, company } from '../../data/company'
+import { ceoMessage } from '../../data/company'
 import { countries } from '../../data/countries'
 import { findPerson } from '../../data/people'
 import { formatDate } from '../../lib/dates'
+import { headcountLine, useWorkforce } from '../people/workforce'
 import { useHrHire } from '../sync/SyncStatus'
 import { hasReached, hireName, startDateRisk, statusLabel, waitingOn } from '../tracker/status'
 
@@ -14,7 +15,7 @@ export function HomePage() {
   const ceo = findPerson(ceoMessage.fromId)!
   const hire = useHrHire()
   const alerts = useAlerts()
-  const headcount = company.headcount + (hasReached(hire, 'signed') ? 1 : 0)
+  const { activeHeadcount, upcomingCount } = useWorkforce()
 
   return (
     <div className="space-y-6">
@@ -55,7 +56,7 @@ export function HomePage() {
           <dl className="mt-4 space-y-3 text-sm">
             <div className="flex justify-between">
               <dt className="text-slate-600">Headcount</dt>
-              <dd className="font-semibold text-slate-900">{headcount} people</dd>
+              <dd className="font-semibold text-slate-900">{headcountLine(activeHeadcount, upcomingCount)}</dd>
             </div>
             <div className="flex justify-between">
               <dt className="text-slate-600">Entities</dt>

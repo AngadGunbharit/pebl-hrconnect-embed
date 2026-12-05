@@ -1,4 +1,7 @@
+import { Icon } from '../../components/Icon'
 import { Card, EstimateTag, PageHeader } from '../../components/ui'
+import { countries } from '../../data/countries'
+import { formatDate } from '../../lib/dates'
 import { formatMoney, formatNumber } from '../../lib/money'
 import { useWorkforce } from '../people/workforce'
 
@@ -9,8 +12,10 @@ const BASE = [
 ]
 
 export function ReportsPage() {
-  const { headcount, annualCostUsd, hire, hireCostUsd } = useWorkforce()
-  const rows = hire ? [...BASE, { country: 'Portugal', how: 'Pebl (employer of record)', people: 1, costUsd: hireCostUsd }] : BASE
+  const { activeHeadcount, activeAnnualCostUsd, activeHire, upcomingHire, hireCost, committedMonthlyCostUsd } = useWorkforce()
+  // Only people who have started count. Signed, not-started hires show as committed cost below.
+  const rows =
+    activeHire && hireCost ? [...BASE, { country: countries[activeHire.country].name, how: 'Pebl (employer of record)', people: 1, costUsd: hireCost.annualTotal }] : BASE
   const max = Math.max(...rows.map((r) => r.people))
 
   return (
@@ -18,7 +23,7 @@ export function ReportsPage() {
       <PageHeader title="Reports" subtitle="Headcount and people cost, one workforce." />
       <Card className="p-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-slate-900">Headcount by country</h2>
+          <h2 className="text-lg font-semibold text-slate-900">Active headcount by country</h2>
           <EstimateTag />
         </div>
         <table className="mt-4 w-full text-sm">
@@ -49,11 +54,21 @@ export function ReportsPage() {
             <tr className="font-semibold">
               <td className="py-3">Total</td>
               <td />
-              <td className="py-3 text-right tabular-nums">{formatNumber(headcount)} people</td>
-              <td className="py-3 text-right tabular-nums">{formatMoney(annualCostUsd, 'USD')}</td>
+              <td className="py-3 text-right tabular-nums">{formatNumber(activeHeadcount)} people</td>
+              <td className="py-3 text-right tabular-nums">{formatMoney(activeAnnualCostUsd, 'USD')}</td>
             </tr>
           </tbody>
         </table>
+        {upcomingHire && (
+          <p className="mt-4 flex items-start gap-2 rounded-theme bg-sky-50 p-3 text-sm text-sky-900 ring-1 ring-inset ring-sky-200">
+            <Icon name="calendar" className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>
+              <span className="font-semibold">Upcoming, not counted yet:</span> {upcomingHire.firstName} {upcomingHire.lastName},{' '}
+              {countries[upcomingHire.country].name} (EOR · Pebl), starts {formatDate(upcomingHire.startDate)}. Committed cost{' '}
+              {formatMoney(committedMonthlyCostUsd, 'USD')} a month from that date.
+            </span>
+          </p>
+        )}
       </Card>
     </>
   )

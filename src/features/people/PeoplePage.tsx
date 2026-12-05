@@ -3,23 +3,25 @@ import { useStore } from '../../app/store'
 import { Icon } from '../../components/Icon'
 import { ButtonLink, Card, EstimateTag, PageHeader, PoweredByPebl } from '../../components/ui'
 import { contractors } from '../../data/contractors'
+import { formatShortDate } from '../../lib/dates'
 import { formatMoney, formatNumber } from '../../lib/money'
 import { PersonCard } from './PersonCard'
 import { useWorkforce } from './workforce'
 
 export function PeoplePage() {
   const { state } = useStore()
-  const { people, headcount, annualCostUsd, hire, hireCostUsd } = useWorkforce()
+  const { people, upcoming, activeHeadcount, upcomingCount, activeMonthlyCostUsd, committedMonthlyCostUsd, activeHire, upcomingHire } = useWorkforce()
   const [query, setQuery] = useState('')
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase()
     // Newest first, so a new hire is easy to spot, but in the same list as everyone.
-    const sorted = [...people].sort((a, b) => b.startDate.localeCompare(a.startDate))
+    const upcomingIds = new Set(upcoming.map((p) => p.id))
+    const sorted = [...people].filter((p) => !upcomingIds.has(p.id)).sort((a, b) => b.startDate.localeCompare(a.startDate))
     return q ? sorted.filter((p) => `${p.name} ${p.title} ${p.department} ${p.city}`.toLowerCase().includes(q)) : sorted
-  }, [people, query])
+  }, [people, upcoming, query])
 
-  const countries = new Set(people.map((p) => p.country)).size
+  const countries = new Set(people.filter((p) => !upcoming.includes(p)).map((p) => p.country)).size
 
   return (
     <>
@@ -52,14 +54,28 @@ export function PeoplePage() {
       )}
 
       <div className="mb-6 grid grid-cols-3 gap-4">
-        <Stat label="Headcount" value={`${formatNumber(headcount)} people`} note={hire ? `Includes ${hire.firstName} ${hire.lastName} (EOR · Pebl)` : 'Across all entities'} />
         <Stat
-          label="Annual people cost"
-          value={formatMoney(annualCostUsd, 'USD', { compact: true })}
-          note={hire ? `Includes ${formatMoney(hireCostUsd, 'USD')} for ${hire.firstName}` : 'Salary, taxes and benefits'}
+          label="Active employees"
+          value={`${formatNumber(activeHeadcount)} people`}
+          note={
+            upcomingHire
+              ? `+${upcomingCount} upcoming: ${upcomingHire.firstName} ${upcomingHire.lastName} starts ${formatShortDate(upcomingHire.startDate)}`
+              : activeHire
+                ? `Includes ${activeHire.firstName} ${activeHire.lastName} (EOR · Pebl)`
+                : 'Across all entities'
+          }
+        />
+        <Stat
+          label="Monthly people cost (active)"
+          value={formatMoney(activeMonthlyCostUsd, 'USD', { compact: true })}
+          note={
+            upcomingHire
+              ? `Committed: +${formatMoney(committedMonthlyCostUsd, 'USD')} a month from ${formatShortDate(upcomingHire.startDate)}`
+              : 'Salary, taxes and benefits'
+          }
           estimate
         />
-        <Stat label="Countries" value={`${countries} countries`} note={hire ? 'United States, United Kingdom, Portugal' : 'United States, United Kingdom'} />
+        <Stat label="Countries" value={`${countries} countries`} note={activeHire ? 'United States, United Kingdom, Portugal' : 'United States, United Kingdom'} />
       </div>
 
       <div className="mb-4 flex items-center justify-between">
@@ -77,10 +93,26 @@ export function PeoplePage() {
           />
         </div>
         <span className="text-sm text-slate-600">
-          Showing {shown.length} of {formatNumber(headcount)} people
+          Showing {shown.length} of {formatNumber(activeHeadcount)} active people
         </span>
       </div>
 
+      {upcoming.length > 0 && !query && (
+        <section className="mb-6" aria-labelledby="upcoming-heading">
+          <h2 id="upcoming-heading" className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">
+            Upcoming · signed, not started
+          </h2>
+          <div className="grid grid-cols-4 gap-4">
+            {upcoming.map((p) => (
+              <PersonCard key={p.id} person={p} startsLater today={state.now} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {upcoming.length > 0 && !query && (
+        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">Active</h2>
+      )}
       <div className="grid grid-cols-4 gap-4">
         {shown.map((p) => (
           <PersonCard key={p.id} person={p} startsLater today={state.now} />

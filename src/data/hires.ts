@@ -14,6 +14,6 @@ export type NativeHire = {
 
 /** Hires made in HRConnect's own flow, through Northwind's entities. Same table as EOR hires. */
 export const nativeHires: NativeHire[] = [
-  { id: 'chris-allen', name: 'Chris Allen', title: 'Account Executive', city: 'Chicago', country: 'US', startDate: '2027-03-08', status: 'Offer signed', waiting: 'Waiting on Chris: I-9 documents', owner: 'employee' },
-  { id: 'hannah-wright', name: 'Hannah Wright', title: 'Support Specialist', city: 'Manchester', country: 'GB', startDate: '2027-02-22', status: 'Onboarding', waiting: 'Waiting on IT: laptop', owner: 'you' },
+  { id: 'chris-allen', name: 'Chris Allen', title: 'Account Executive', city: 'Chicago', country: 'US', startDate: '2027-03-08', status: 'Offer sent', waiting: 'Waiting on Chris: sign offer', owner: 'employee' },
+  { id: 'hannah-wright', name: 'Hannah Wright', title: 'Support Specialist', city: 'Manchester', country: 'GB', startDate: '2027-03-15', status: 'Offer approved', waiting: 'Waiting on you: send offer letter', owner: 'you' },
 ]
