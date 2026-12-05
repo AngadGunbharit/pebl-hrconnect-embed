@@ -73,3 +73,12 @@ Product choices made while building, each tied to the design rules in CLAUDE.md 
 - **One selector (`useWorkforce`) returns active, upcoming and both costs.** Home, People, Reports and the sidebar all read it, so the counts can't disagree.
 - **Cost is shown monthly on People (active monthly cost plus "Committed: +$X a month from Mar 1") and annually on Reports, where the totals live.** Upcoming hires get a note under the table instead of a row.
 - **The two native demo hires are now pre-signature (offer sent, offer approved).** That keeps "1 upcoming" exactly Maria and gives Home's attention list an entity item that's Priya's move.
+
+### 6. Home overview
+- **Home stays HRConnect's page. Pebl appears only as a small "Global employment powered by Pebl" text mark on the Expand card.** It's her system, not a vendor dashboard (fit her setup).
+- **The CEO message stays at the top left, with "Expand your workforce" beside it.** Step 1 of the demo still opens on the question, and the answer is one click away.
+- **"Needs your attention" mixes entity hires, the EOR hire, pending time off and sync delays in one list.** Each row has a whose-move badge, Priya's moves are sorted first, and every row opens the right place (one workforce).
+- **The Hiring nav badge counts the same "your move" items as Home ("2 for you"),** so the two never disagree.
+- **"Upcoming hires" counts everyone hired but not started (offers out plus Maria), while "Active employees" notes the signed-but-not-started count.** That matches item 5's rule.
+- **Workforce-by-country bars come from `entityWorkforce` in `src/data/company.ts` (US 318, UK 82, which sums to 400).** Reports uses the same data. Portugal appears only once Maria is active, and before that it's a "+1 upcoming" line.
+- **The bars carry no "Estimate" tag, because they show headcount, not money.**

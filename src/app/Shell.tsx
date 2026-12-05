@@ -5,6 +5,7 @@ import { company } from '../data/company'
 import { waitingOn } from '../features/tracker/status'
 import { formatClock } from '../lib/dates'
 import { AlertsBell } from '../features/alerts/AlertList'
+import { nativeHires } from '../data/hires'
 import { useHrHire } from '../features/sync/SyncStatus'
 import { headcountLine, useWorkforce } from '../features/people/workforce'
 import { useStore } from './store'
@@ -22,7 +23,9 @@ export function Shell() {
   const { state } = useStore()
   const { activeHeadcount, upcomingCount } = useWorkforce()
   const hire = useHrHire()
-  const needsYou = hire && waitingOn(hire).owner === 'you' && hire.status !== 'draft'
+  // Every hire that's Priya's move, entity or EOR: same count as Home's attention list.
+  const needsYou =
+    (hire && hire.status !== 'draft' && waitingOn(hire).owner === 'you' ? 1 : 0) + nativeHires.filter((h) => h.owner === 'you').length
 
   return (
     <div className="flex h-full">
@@ -48,9 +51,9 @@ export function Shell() {
                 >
                   <Icon name={item.icon} className="h-5 w-5" />
                   {item.label}
-                  {item.to === '/hiring' && needsYou && (
+                  {item.to === '/hiring' && needsYou > 0 && (
                     <span className="ml-auto rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900">
-                      1 for you
+                      {needsYou} for you
                     </span>
                   )}
                 </NavLink>

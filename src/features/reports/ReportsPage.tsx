@@ -1,15 +1,13 @@
 import { Icon } from '../../components/Icon'
 import { Card, EstimateTag, PageHeader } from '../../components/ui'
+import { entityWorkforce } from '../../data/company'
 import { countries } from '../../data/countries'
 import { formatDate } from '../../lib/dates'
 import { formatMoney, formatNumber } from '../../lib/money'
 import { useWorkforce } from '../people/workforce'
 
-/** Headcount by country. Illustrative split of the 400-person company. */
-const BASE = [
-  { country: 'United States', how: 'Northwind Labs, Inc.', people: 318, costUsd: 49_100_000 },
-  { country: 'United Kingdom', how: 'Northwind Labs Ltd', people: 82, costUsd: 9_300_000 },
-]
+/** Headcount by country, from the same data Home uses. */
+const BASE = entityWorkforce.map((w) => ({ country: countries[w.code].name, how: w.entity, people: w.people, costUsd: w.annualCostUsd }))
 
 export function ReportsPage() {
   const { activeHeadcount, activeAnnualCostUsd, activeHire, upcomingHire, hireCost, committedMonthlyCostUsd } = useWorkforce()

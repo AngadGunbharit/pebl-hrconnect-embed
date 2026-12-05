@@ -14,6 +14,15 @@ export const company = {
   departments: ['Engineering', 'Product', 'Design', 'Sales', 'Customer Success', 'Finance', 'People', 'Executive'],
 }
 
+/**
+ * Where Northwind's 400 employees work today, by entity. Illustrative.
+ * Sums to company.headcount (400) and company.annualPeopleCostUsd ($58.4M).
+ */
+export const entityWorkforce: { code: CountryCode; entity: string; people: number; annualCostUsd: number }[] = [
+  { code: 'US', entity: 'Northwind Labs, Inc.', people: 318, annualCostUsd: 49_100_000 },
+  { code: 'GB', entity: 'Northwind Labs Ltd', people: 82, annualCostUsd: 9_300_000 },
+]
+
 export function hasEntity(code: CountryCode): boolean {
   return company.entities.includes(code)
 }
