@@ -5,6 +5,7 @@ import { company } from '../data/company'
 import { waitingOn } from '../features/tracker/status'
 import { formatClock } from '../lib/dates'
 import { AlertsBell } from '../features/alerts/AlertList'
+import { useHrHire } from '../features/sync/SyncStatus'
 import { useWorkforce } from '../features/people/workforce'
 import { useStore } from './store'
 
@@ -20,7 +21,8 @@ const nav: { to: string; label: string; icon: IconName }[] = [
 export function Shell() {
   const { state } = useStore()
   const { headcount } = useWorkforce()
-  const needsYou = state.hire && waitingOn(state.hire).owner === 'you' && state.hire.status !== 'draft'
+  const hire = useHrHire()
+  const needsYou = hire && waitingOn(hire).owner === 'you' && hire.status !== 'draft'
 
   return (
     <div className="flex h-full">

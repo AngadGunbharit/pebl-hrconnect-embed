@@ -15,12 +15,14 @@ import { ReportsPage } from '../features/reports/ReportsPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { TimeOffPage } from '../features/timeoff/TimeOffPage'
 import { TrackerPage } from '../features/tracker/TrackerPage'
+import { SyncAgent } from '../features/sync/SyncStatus'
 import { Shell } from './Shell'
 import { StoreProvider } from './store'
 
 export function App() {
   return (
     <StoreProvider>
+      <SyncAgent />
       <ToastProvider>
         <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <Routes>

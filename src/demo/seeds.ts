@@ -84,4 +84,12 @@ export const DEMO_STEPS: DemoStep[] = [
         { type: 'requestTimeOff', from: '2027-04-19', to: '2027-04-23' },
       ]),
   },
+  {
+    n: 12,
+    label: 'Sync delayed in the tracker',
+    path: '/hiring?hire=current',
+    branch: true,
+    // The contract becomes ready at Pebl, but the update fails to reach HRConnect.
+    build: () => hireAt('in_review', [{ type: 'simulateSyncFailure', on: true }, { type: 'advance' }]),
+  },
 ]

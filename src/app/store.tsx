@@ -5,6 +5,7 @@ import { createContext, useContext, useMemo, useReducer, type ReactNode } from '
 import { customer, type CustomerFlags, type FlagKey } from '../config/flags'
 import { DEMO_START } from '../data/company'
 import { EMPLOYEE_TASKS, tasksLeft } from '../features/employee/tasks'
+import { initialSync, recordSync, retrySync, type SyncState } from '../features/sync/events'
 import { countWorkingDays, type TimeOffRequest } from '../features/timeoff/requests'
 import { clockAfter, nextApprover, nextStatus, type Hire, type HireStatus } from '../features/tracker/status'
 
@@ -19,6 +20,8 @@ export interface DemoState {
   conversionsRequested: string[]
   /** EOR employees' time-off requests. */
   timeOffRequests: TimeOffRequest[]
+  /** Events delivered from Pebl to HRConnect (integration health). */
+  sync: SyncState
 }
 
 export const initialState: DemoState = {
@@ -29,6 +32,7 @@ export const initialState: DemoState = {
   estimateSharedWith: null,
   conversionsRequested: [],
   timeOffRequests: [],
+  sync: initialSync,
 }
 
 export type Action =
@@ -48,12 +52,21 @@ export type Action =
   | { type: 'requestConversion'; contractorId: string }
   | { type: 'requestTimeOff'; from: string; to: string }
   | { type: 'decideTimeOff'; id: string; approve: boolean }
+  | { type: 'simulateSyncFailure'; on: boolean }
+  | { type: 'retrySync'; id: string }
 
 function moveTo(state: DemoState, hire: Hire, status: HireStatus, at = state.now): DemoState {
   return { ...state, hire: { ...hire, status, history: [...hire.history, { status, at }] } }
 }
 
+/** Every action goes through the core reducer, then any change HRConnect must hear about is recorded as a sync event. */
 export function reducer(state: DemoState, action: Action): DemoState {
+  const next = core(state, action)
+  if (action.type === 'reset' || action.type === 'load' || next === state) return next
+  return recordSync(state, next)
+}
+
+function core(state: DemoState, action: Action): DemoState {
   const hire = state.hire
   switch (action.type) {
     case 'reset':
@@ -94,7 +107,7 @@ export function reducer(state: DemoState, action: Action): DemoState {
       if (!hire) return state
       if (hire.status === 'draft') {
         const approver = nextApprover(hire)
-        return approver ? reducer(state, { type: 'approve', personId: approver.personId }) : state
+        return approver ? core(state, { type: 'approve', personId: approver.personId }) : state
       }
       const next = nextStatus(hire)
       if (!next) return state
@@ -149,6 +162,10 @@ export function reducer(state: DemoState, action: Action): DemoState {
           r.id === action.id && r.status === 'pending' ? { ...r, status: action.approve ? 'approved' : 'declined', decidedAt: state.now } : r,
         ),
       }
+    case 'simulateSyncFailure':
+      return { ...state, sync: { ...state.sync, failNext: action.on } }
+    case 'retrySync':
+      return { ...state, sync: retrySync(state.sync, action.id, state.now) }
     case 'cancel':
       return hire && hire.status !== 'active' ? moveTo(state, hire, 'cancelled') : state
   }

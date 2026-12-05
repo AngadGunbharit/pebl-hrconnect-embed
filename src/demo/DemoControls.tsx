@@ -110,6 +110,33 @@ export function DemoControls() {
             </section>
 
             <section>
+              <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Integration</div>
+              <div className="mt-2 flex items-center gap-2">
+                <Button
+                  variant="secondary"
+                  icon="alert"
+                  disabled={state.sync.failNext}
+                  onClick={() => {
+                    dispatch({ type: 'simulateSyncFailure', on: true })
+                    toast('The next update from Pebl will fail to reach HRConnect.', 'info')
+                  }}
+                >
+                  Simulate sync failure
+                </Button>
+                {state.sync.failNext && (
+                  <Button variant="ghost" onClick={() => dispatch({ type: 'simulateSyncFailure', on: false })}>
+                    Undo
+                  </Button>
+                )}
+              </div>
+              <p className="mt-2 text-xs text-slate-600" role="status">
+                {state.sync.failNext
+                  ? 'Armed: the next status change will fail, then retry automatically after a few seconds.'
+                  : 'Makes the next status change fail to reach HRConnect.'}
+              </p>
+            </section>
+
+            <section>
               <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Jump to step</div>
               <StepList steps={DEMO_STEPS.filter((s) => !s.branch)} onJump={jump} />
               <div className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-500">Optional branches</div>

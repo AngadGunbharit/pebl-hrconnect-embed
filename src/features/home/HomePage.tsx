@@ -6,12 +6,13 @@ import { ceoMessage, company } from '../../data/company'
 import { countries } from '../../data/countries'
 import { findPerson } from '../../data/people'
 import { formatDate } from '../../lib/dates'
+import { useHrHire } from '../sync/SyncStatus'
 import { hasReached, hireName, startDateRisk, statusLabel, waitingOn } from '../tracker/status'
 
 export function HomePage() {
   const { state } = useStore()
   const ceo = findPerson(ceoMessage.fromId)!
-  const hire = state.hire
+  const hire = useHrHire()
   const alerts = useAlerts()
   const headcount = company.headcount + (hasReached(hire, 'signed') ? 1 : 0)
 

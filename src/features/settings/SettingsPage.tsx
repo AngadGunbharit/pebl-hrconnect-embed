@@ -6,6 +6,7 @@ import { countryConfig, customer, FLAG_META, partner, type FlagKey } from '../..
 import { countries } from '../../data/countries'
 import { findPerson } from '../../data/people'
 import { formatMoney } from '../../lib/money'
+import { IntegrationsCard } from './IntegrationsCard'
 
 export function SettingsPage() {
   return (
@@ -14,6 +15,7 @@ export function SettingsPage() {
       <div className="space-y-6">
         <Callout />
         <Entitlements />
+        <IntegrationsCard />
         <div className="grid grid-cols-2 gap-6">
           <ApprovalRules />
           <PolicyDefaults />

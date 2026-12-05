@@ -10,8 +10,8 @@ import { formatDate } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
 import { estimateCost } from '../quote/estimateCost'
 import { statusLabel } from '../tracker/status'
-import { RequestSync } from '../sync/SyncStatus'
 import { entitlement, legalFloor } from '../timeoff/requests'
+import { HireSyncLine, RequestSync } from '../sync/SyncStatus'
 import { useWorkforce } from './workforce'
 
 type Tab = 'overview' | 'job' | 'documents' | 'timeoff'
@@ -67,6 +67,7 @@ export function ProfilePage() {
               </Badge>
               {isEor && hire && hire.status !== 'active' && <Badge tone="info">{statusLabel(hire.status, hire.firstName)}</Badge>}
             </div>
+            {isEor && <HireSyncLine className="mt-2" />}
           </div>
         </div>
 

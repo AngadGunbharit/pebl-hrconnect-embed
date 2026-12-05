@@ -10,6 +10,7 @@ import { formatDate, formatShortDate, parseDate } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
 import { estimateCost } from '../quote/estimateCost'
 import type { NativeHire } from '../../data/hires'
+import { AUTO_RETRY_MS, HireSyncLine, RetryButton, useHrHire, useStuckEvent } from '../sync/SyncStatus'
 import {
   blockerFor,
   HAPPY_PATH,
@@ -26,7 +27,8 @@ export function HireDrawer({ onClose }: { onClose: () => void }) {
   const { state, dispatch } = useStore()
   const toast = useToast()
   const [confirmCancel, setConfirmCancel] = useState(false)
-  const hire = state.hire!
+  const hire = useHrHire()!
+  const stuck = useStuckEvent()
   const risk = startDateRisk(hire, state.now)
   const waiting = waitingOn(hire)
   const blocker = blockerFor(hire)
@@ -60,9 +62,20 @@ export function HireDrawer({ onClose }: { onClose: () => void }) {
       <p className="text-sm text-slate-600">
         {hire.title} · {hire.city}, {countries[hire.country].name} · Starts {formatDate(hire.startDate)}
       </p>
+      <HireSyncLine />
 
       {/* Whose move it is, and what to do about it. */}
       <div className="mt-5 space-y-3">
+        {stuck && (
+          <Callout tone="warning" icon="clock" title="Sync delayed. We'll retry automatically. Nothing is lost.">
+            Pebl has an update for {hire.firstName} that hasn't reached HRConnect yet. Until it arrives, you see the last status Pebl
+            confirmed: <span className="font-medium">{statusLabel(hire.status, hire.firstName)}</span>. Next automatic retry in about{' '}
+            {AUTO_RETRY_MS / 1000} seconds.
+            <div className="mt-3">
+              <RetryButton id={stuck.id} />
+            </div>
+          </Callout>
+        )}
         <Callout
           tone={waiting.owner === 'you' ? 'warning' : waiting.owner === 'none' ? 'success' : 'info'}
           icon={waiting.owner === 'you' ? 'flag' : waiting.owner === 'none' ? 'check' : 'clock'}

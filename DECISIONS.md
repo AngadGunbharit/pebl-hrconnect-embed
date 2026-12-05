@@ -47,3 +47,13 @@ Product choices made while building, each tied to the design rules in CLAUDE.md 
 - **Requests before the start date or beyond the balance are blocked, with the rule explained in plain words.**
 - **The Portugal accrual tip is labeled "illustrative".** It's advice, not legal guidance.
 - **The pending-request demo is an optional branch (step 11), not part of the main path.** The main story stays under 7 minutes.
+
+### 3. Integration health
+- **Sync events are recorded by one wrapper around the reducer (`recordSync`), not by each screen.** Every status change, task and time-off decision produces an event the same way, whether it comes from a click or a demo seed.
+- **HRConnect screens read `confirmedHire()`, meaning the last status Pebl delivered.** That covers the tracker, drawer, directory, Home, nav badge and alerts, so HRConnect never shows a status Pebl hasn't confirmed. Maria's Pebl view shows the real status, because Pebl is the source.
+- **Events are delivered in order. After one fails, later ones queue behind it and catch up together on retry.** HRConnect can never skip a step in a hire.
+- **Each event has a stable id, so a retry, or a second click on Retry, changes nothing that was already delivered.** Retries are safe to repeat.
+- **A failure retries automatically after 8 seconds, and "Retry now" is always there.** It's long enough for the panel to see the delay, short enough not to stall the demo.
+- **Priya reads plain sentences ("Maria's contract is ready for your approval"). The technical name and event id sit underneath in small mono text.** It speaks to both the HR buyer and the integration engineer.
+- **The delay is shown in amber as "Sync delayed", never red, and never as an error code.** Nothing is lost, and the copy says so.
+- **"Simulate sync failure" lives in the Demo drawer, and step 12 opens the tracker already delayed.** The failure story is an optional branch, not part of the main path.

@@ -2,6 +2,7 @@ import { useStore } from '../../app/store'
 import { company } from '../../data/company'
 import { people, type Person } from '../../data/people'
 import { estimateCost } from '../quote/estimateCost'
+import { confirmedHire } from '../sync/events'
 import { balance, type TimeOffRequest } from '../timeoff/requests'
 import { hasReached, type Hire } from '../tracker/status'
 
@@ -32,7 +33,8 @@ export function hireToPerson(h: Hire, requests: TimeOffRequest[] = []): Person {
 /** One workforce: entity employees and EOR employees in one list, one headcount, one cost. */
 export function useWorkforce() {
   const { state } = useStore()
-  const hire = state.hire
+  // HRConnect's view of the hire: only statuses Pebl has delivered.
+  const hire = confirmedHire(state.hire, state.sync)
   const included = hire && hasReached(hire, 'signed') ? hire : null
   const list = included ? [...people, hireToPerson(included, state.timeOffRequests)] : people
   const hireCostUsd = included

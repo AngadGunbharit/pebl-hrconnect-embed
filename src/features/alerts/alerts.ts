@@ -8,6 +8,7 @@ import { contractors, contractorRisk } from '../../data/contractors'
 import { countries } from '../../data/countries'
 import { formatDate } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
+import { confirmedHire } from '../sync/events'
 import { blockerFor, hasReached, startDateRisk } from '../tracker/status'
 
 export interface Alert {
@@ -23,7 +24,9 @@ export interface Alert {
 export function computeAlerts(state: DemoState): Alert[] {
   if (!state.flags.consultant_alerts) return []
   const alerts: Alert[] = []
-  const hire = state.hire && state.hire.status !== 'cancelled' ? state.hire : null
+  // Alerts live in HRConnect, so they use only what Pebl has delivered.
+  const confirmed = confirmedHire(state.hire, state.sync)
+  const hire = confirmed && confirmed.status !== 'cancelled' ? confirmed : null
 
   if (hire && hire.status !== 'draft') {
     const blocker = blockerFor(hire)
