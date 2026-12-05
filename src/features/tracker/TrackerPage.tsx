@@ -1,0 +1,136 @@
+import { useSearchParams } from 'react-router-dom'
+import { useStore } from '../../app/store'
+import { Avatar, Badge, ButtonLink, Card, PageHeader } from '../../components/ui'
+import { countries } from '../../data/countries'
+import { nativeHires } from '../../data/hires'
+import { formatShortDate } from '../../lib/dates'
+import { HireDrawer, NativeHireDrawer } from './HireDrawer'
+import { hireName, startDateRisk, statusLabel, waitingOn, type Owner } from './status'
+
+
+const ownerTone: Record<Owner, 'warning' | 'info' | 'neutral' | 'success'> = {
+  you: 'warning',
+  pebl: 'info',
+  employee: 'neutral',
+  none: 'success',
+}
+
+export function TrackerPage() {
+  const { state } = useStore()
+  const [params, setParams] = useSearchParams()
+  const open = params.get('hire')
+  const hire = state.hire && state.hire.status !== 'draft' ? state.hire : null
+  const close = () => setParams({})
+
+  return (
+    <>
+      <PageHeader
+        title="Hiring"
+        subtitle="Every new hire in one place, whether they join your entity or through Pebl."
+        actions={
+          <ButtonLink to="/people/new" icon="plus">
+            New hire
+          </ButtonLink>
+        }
+      />
+      <Card>
+        <table className="w-full text-sm">
+          <caption className="sr-only">New hires and their onboarding status</caption>
+          <thead>
+            <tr className="border-b border-slate-200 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <th scope="col" className="px-5 py-3">Hire</th>
+              <th scope="col" className="px-5 py-3">Location</th>
+              <th scope="col" className="px-5 py-3">Start date</th>
+              <th scope="col" className="px-5 py-3">Status</th>
+              <th scope="col" className="px-5 py-3">Whose move</th>
+              <th scope="col" className="px-5 py-3">Start date risk</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {hire && (
+              <Row
+                onOpen={() => setParams({ hire: 'current' })}
+                name={hireName(hire)}
+                title={hire.title}
+                tag={<Badge tone="brand">EOR · Pebl</Badge>}
+                location={`${hire.city}, ${countries[hire.country].name}`}
+                startDate={hire.startDate}
+                status={statusLabel(hire.status, hire.firstName)}
+                waiting={waitingOn(hire)}
+                risk={startDateRisk(hire, state.now)}
+              />
+            )}
+            {nativeHires.map((h) => (
+              <Row
+                key={h.id}
+                onOpen={() => setParams({ hire: h.id })}
+                name={h.name}
+                title={h.title}
+                tag={<Badge>{h.country} entity</Badge>}
+                location={`${h.city}, ${countries[h.country].name}`}
+                startDate={h.startDate}
+                status={h.status}
+                waiting={{ owner: h.owner, text: h.waiting }}
+                risk={{ atRisk: false, label: 'On track' }}
+              />
+            ))}
+          </tbody>
+        </table>
+      </Card>
+
+      {open === 'current' && hire && <HireDrawer onClose={close} />}
+      {nativeHires.some((h) => h.id === open) && <NativeHireDrawer hire={nativeHires.find((h) => h.id === open)!} onClose={close} />}
+    </>
+  )
+}
+
+function Row(props: {
+  onOpen: () => void
+  name: string
+  title: string
+  tag: React.ReactNode
+  location: string
+  startDate: string
+  status: string
+  waiting: { owner: Owner; text: string }
+  risk: { atRisk: boolean; label: string }
+}) {
+  return (
+    <tr className="cursor-pointer hover:bg-slate-50" onClick={props.onOpen}>
+      <td className="px-5 py-4">
+        <div className="flex items-center gap-3">
+          <Avatar name={props.name} size="sm" />
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 whitespace-nowrap">
+              <button
+                type="button"
+                className="cursor-pointer font-medium text-slate-900 hover:text-brand-800 hover:underline"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  props.onOpen()
+                }}
+              >
+                {props.name}
+              </button>
+              {props.tag}
+            </div>
+            <div className="truncate text-xs text-slate-600">{props.title}</div>
+          </div>
+        </div>
+      </td>
+      <td className="whitespace-nowrap px-5 py-4 text-slate-700">{props.location}</td>
+      <td className="whitespace-nowrap px-5 py-4 text-slate-700">{formatShortDate(props.startDate)}</td>
+      <td className="px-5 py-4">
+        <Badge>{props.status}</Badge>
+      </td>
+      <td className="px-5 py-4">
+        <Badge tone={ownerTone[props.waiting.owner]}>{props.waiting.text}</Badge>
+      </td>
+      <td className="px-5 py-4">
+        <Badge tone={props.risk.atRisk ? 'danger' : 'success'} icon={props.risk.atRisk ? 'alert' : 'check'}>
+          {props.risk.label}
+        </Badge>
+      </td>
+    </tr>
+  )
+}

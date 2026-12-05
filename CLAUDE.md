@@ -1,0 +1,182 @@
+# CLAUDE.md: Pebl × HRConnect embed prototype
+
+You are building a clickable prototype for a Senior PM case study panel at Pebl (an AI-first Employer of Record, formerly Velocity Global). The panel is product, engineering and design leaders. They will see this for the first time, live, during a 30-minute presentation. It must make sense in seconds and never break.
+
+This is a demo, not a product. No backend, no real auth, no real API calls. Everything runs in the browser from mock data.
+
+## 1. The case in one paragraph
+
+HRConnect is a fictional mid-market HRIS with 4,000+ customers. It wants Pebl's EOR service embedded as a native, co-branded "Hire internationally" experience: an HR admin starts an EOR hire, executes a compliant contract, tracks onboarding and manages time off, all inside HRConnect. Our thesis: self-service is the game. Everything is configuration and feature flags. Anything custom is built once as a capability and switched on per customer when they buy it. AI does the setup and the advising that people do today.
+
+## 2. Who we are designing for
+
+**Priya Shah**, Head of People at a 400-person software company. Team of 6. She lives in HRConnect and configured it herself. She wants control, fit with her setup, certainty before committing, one workforce, and to look good to her CEO.
+
+> "I don't need another vendor. I need my system to just do this."
+
+**Maria Costa**, senior engineer in Lisbon, Priya's new hire. She wants to feel she joined the company, not an agency.
+
+> "Who do I actually work for?"
+
+## 3. The demo story (the happy path)
+
+Monday, 9:04 am. The CEO messages Priya: "We found a great engineer in Lisbon. Can we get her started March 1?"
+
+1. Priya opens HRConnect → People → Add employee. She picks Portugal as work country.
+2. HRConnect knows the company has no entity in Portugal. An inline banner appears: "You don't have an entity in Portugal. Hire through Pebl. See cost and timeline instantly."
+3. Instant answer (no account, no sales call): total monthly and annual cost, earliest start date, what Portuguese law requires, and a recommendation drawn from similar companies. She shares the estimate with Finance in one click.
+4. Hire flow (Pebl component, themed as HRConnect): pre-filled from HRConnect. Schema-driven country fields. Guardrails block anything unlawful and explain why in plain language. Consultant tips appear inline.
+5. First-hire activation: click-through terms (no MSA, no sales call), company details pre-filled from HRConnect, deposit shown clearly.
+6. Her own approval chain applies automatically: "Routed to Dana Lee (Finance) per your approval rules." Dana approves.
+7. Tracker: stages, whose move it is, start-date risk. Demo controls advance time: Pebl review → contract ready → sent to Maria → signed → onboarding → active.
+8. Maria's view (phone-width): co-branded welcome, her named Pebl HR specialist, checklist, contract signing.
+9. Directory: Maria appears like every other employee, tagged "EOR · Pebl". Headcount and cost include her.
+10. Settings → Entitlements: Priya turns on Time off sync. A Time off tab appears on Maria's profile. That one toggle demonstrates the whole configuration thesis.
+
+Target: the full story runs in 6 to 7 minutes with a presenter clicking.
+
+## 4. Design rules (every screen must pass these)
+
+- Fit her setup, don't replace it. Her approval chains, roles and fields carry over automatically.
+- Answer first, commit later. Cost, timeline and legality before any account, contract or sales call.
+- One workforce, everywhere. International hires look and feel like every other employee.
+- Make her look good. Every screen helps her give a confident yes to her CEO.
+- Learn from every customer, and recommend. Suggest what similar companies do (pay, benefits, approvals, next step).
+- Act like a consultant, not a form. Flag problems early, explain plainly, recommend the fix, human specialist one click away.
+- Fast to deploy. Partner live in weeks, customer on in minutes, first quote in seconds.
+
+## 5. Screens to build
+
+Build in this priority order. P0 must be done before anything in P1.
+
+| # | Screen | Priority | Notes |
+|---|---|---|---|
+| 1 | HRConnect app shell | P0 | Left nav: Home, People, Hiring, Time off, Reports, Settings. Top bar with company name "Northwind Labs" and Priya's avatar |
+| 2 | People list + Add employee | P0 | Country select triggers the EOR banner for countries without an entity |
+| 3 | Instant answer panel | P0 | Cost breakdown, earliest start, legal must-knows, recommendation, "Share estimate" |
+| 4 | Hire flow (4 steps) | P0 | Role & start date → Compensation (live cost) → Country terms & eligibility → Review & submit |
+| 5 | First-hire activation | P0 | Terms checkbox, pre-filled company details, deposit amount and why |
+| 6 | Approval routing | P0 | Shows Priya's existing rule and approver; a demo button approves as Dana |
+| 7 | Onboarding tracker | P0 | Table of hires; detail drawer with timeline, "waiting on" owner, start-date risk |
+| 8 | Directory with Maria | P0 | Same card style as everyone; "EOR · Pebl" tag; headcount and cost update |
+| 9 | Settings → Entitlements & feature flags | P0 | Toggles (see section 7); toggling changes the app live |
+| 10 | Maria's employee view | P1 | Phone-width frame; welcome, specialist, checklist, sign contract |
+| 11 | Consultant alerts | P1 | e.g. "Salary is 12% below the market median for this role in Lisbon"; "Start date at risk: deposit unpaid" |
+| 12 | Contractor conversion | P1 | Behind a flag: "You pay 3 contractors in Brazil. See misclassification risk and the cost to convert" |
+| 13 | Ask Alfie (hire by intent) | P2 | Text box: "Hire Maria Costa in Lisbon at €60k starting March 1, reports to Sam" → pre-fills the flow. Mocked parsing is fine |
+| 14 | Partner console (HRConnect admin) | P2 | Branding, enabled modules, entry points. Shows configuration once per partner |
+
+## 6. Hire status model
+
+Use one state machine everywhere (tracker, Maria's view, directory):
+
+```
+draft → submitted → in_review → (changes_requested → submitted) → contract_ready
+→ approved_by_customer → sent_to_employee → signed → onboarding → active
+cancelled is reachable from any state before active
+```
+
+Each status has: label, plain-language description, owner ("Waiting on you", "Waiting on Pebl", "Waiting on Maria"), and an expected duration.
+
+Blockers are first-class: deposit unpaid blocks approved_by_customer → sent_to_employee. Show it as "Waiting on you: pay deposit", never as Pebl being slow.
+
+## 7. Configuration model (three layers)
+
+Put all of this in one typed config file (`src/config/flags.ts`) so the presenter can show it.
+
+| Layer | Who sets it | Examples |
+|---|---|---|
+| Partner (HRConnect) | Pebl and HRConnect, once | brand colors, enabled modules, entry points, support routing |
+| Customer (Northwind Labs) | Priya, self-serve | eor_hiring, time_off_sync, contractor_conversion, ask_alfie, consultant_alerts, approval rules, who can hire |
+| Country (Pebl-owned) | Never the customer | required fields, legal limits, self-serve vs assisted, contract template id |
+
+Rule to show in the UI: customers configure preferences above the legal floor, never below it. Flags decide what is offered, never what is legal.
+
+## 8. Mock data
+
+Put mock data in `src/data/`. Label every money figure in the UI as "Estimate · illustrative". Do not present these numbers as real Pebl pricing or legal advice.
+
+- Company: Northwind Labs, 400 employees, entities in United States and United Kingdom only.
+- Approval rule: international hires over $50k go to Finance (Dana Lee), then Priya.
+- People: about 12 employees with realistic names, titles, departments and managers. Sam Rivera is Head of Engineering.
+- Candidate: Maria Costa, Senior Software Engineer, Lisbon, Portugal, €60,000 base, reports to Sam Rivera.
+- Pebl fee: "from $399 per employee per month" (Pebl's published starting price).
+- Countries (self-serve): Portugal, Germany, Brazil, India, Canada. One assisted example: Nigeria ("A Pebl specialist completes this hire. Expect 5 to 7 business days").
+
+Portugal rules for the demo (illustrative; mark as such):
+
+- Salary paid in 14 instalments (12 monthly plus holiday and Christmas allowances).
+- Employer social security about 23.75%.
+- Paid annual leave minimum: 22 working days.
+- Probation: typically 90 days; up to 180 days for senior technical roles.
+- Earliest start: about 10 business days from submission.
+
+Build the cost calculator as a pure function `estimateCost(country, salary, options)` returning gross, employer contributions, Pebl fee, monthly total, annual total, with currency and a USD equivalent at a fixed, labeled rate.
+
+## 9. Visual direction
+
+- HRConnect is fictional: a clean, calm SaaS look. One brand color (deep teal) and neutral grays. System font stack.
+- The Pebl component inherits HRConnect's theme tokens (color, radius, font), plus a small "Powered by Pebl" text mark. Do not copy Pebl's real logo or brand assets; use plain text.
+- Plain language everywhere. No lorem ipsum. Every number has a unit. Every error explains the rule.
+- Desktop first at 1440×900 (projector), still usable at 1280×720. Maria's view is a 390px phone frame.
+- Accessible: real buttons and labels, visible focus, color never the only signal.
+
+## 10. Presenter controls
+
+A small floating "Demo" button (bottom-right, toggled with the D key) opens a drawer with:
+
+- Reset demo (back to Monday 9:04 am, Maria not yet hired).
+- Jump to step 1 to 10 from section 3.
+- Advance time (moves the current hire to its next status).
+- Toggle flags (same as Settings, for speed).
+- Show config (renders the flags file, to explain the configuration model).
+
+State lives in memory and resets on reload. Wrap any localStorage use in try/catch.
+
+## 11. Tech stack
+
+- Vite + React + TypeScript + Tailwind CSS. React Router (hash router, so GitHub Pages works).
+- No backend. No external API calls. No analytics.
+- Small, readable components. A reviewer may open the code during Q&A.
+
+```
+src/
+  app/            shell, routes
+  components/     shared UI
+  features/
+    people/       list, add employee, directory
+    quote/        instant answer, cost calculator
+    hire-flow/    the 4-step Pebl component
+    activation/   first-hire activation
+    tracker/      status model, tracker, drawer
+    employee/     Maria's view
+    settings/     entitlements and flags
+    alfie/        hire by intent (P2)
+  config/flags.ts
+  data/           company, people, countries
+  demo/           presenter controls
+```
+
+## 12. Deploy
+
+Deploy to GitHub Pages under the user's GitHub account (github.com/AngadGunbharit) as `pebl-hrconnect-embed`, with a GitHub Actions workflow. Set Vite base to `/pebl-hrconnect-embed/`. Confirm with the user before pushing or creating the repo.
+
+## 13. Definition of done
+
+- [ ] The full happy path in section 3 clicks through with no dead ends, in under 7 minutes.
+- [ ] Toggling time_off_sync adds the Time off tab live; toggling it off removes it.
+- [ ] Unlawful input is blocked with a plain-language reason (e.g. probation of 240 days in Portugal).
+- [ ] Deposit-unpaid blocker shows as "Waiting on you".
+- [ ] Every money figure is labeled "Estimate · illustrative".
+- [ ] Reset demo returns to the starting state.
+- [ ] npm run build passes with no TypeScript errors; no console errors in the browser.
+- [ ] Screenshots of each P0 screen at 1440×900 checked by eye (use Playwright if available).
+- [ ] Deployed URL works in a fresh incognito window.
+
+## 14. Working agreement
+
+- Build P0 end to end first, then P1, then P2. Show the user the running app after P0.
+- Ask before adding dependencies beyond the stack above.
+- When unsure about a product decision, choose the option that best fits the seven design rules, then note the choice in DECISIONS.md with one line of reasoning.
+- The MVP scope may change. If the user edits section 5, follow the new table.
+- Design direction comes from the ui-ux-pro-max skill (slate neutrals, minimal motion, SVG icons, WCAG AA), with the spec's deep teal + system fonts taking precedence.

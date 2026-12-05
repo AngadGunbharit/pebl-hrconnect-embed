@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Theme tokens are written to :root from partner.theme at startup (src/app/theme.ts).
+   These are fallbacks only. */
+:root {
+  --brand-50: #effaf9;
+  --brand-100: #d1f0ec;
+  --brand-200: #a3e0d9;
+  --brand-500: #148a83;
+  --brand-600: #0e7470;
+  --brand-700: #0b5f5c;
+  --brand-800: #0a4d4b;
+  --brand-900: #083b3a;
+  --radius: 10px;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-slate-50 font-sans text-slate-900 antialiased;
+}
+
+/* Visible focus for keyboard users, everywhere. */
+:focus-visible {
+  outline: 2px solid var(--brand-500);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

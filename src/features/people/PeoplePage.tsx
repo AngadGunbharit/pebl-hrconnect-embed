@@ -1,0 +1,85 @@
+import { useMemo, useState } from 'react'
+import { useStore } from '../../app/store'
+import { Icon } from '../../components/Icon'
+import { ButtonLink, Card, EstimateTag, PageHeader } from '../../components/ui'
+import { formatMoney, formatNumber } from '../../lib/money'
+import { PersonCard } from './PersonCard'
+import { useWorkforce } from './workforce'
+
+export function PeoplePage() {
+  const { state } = useStore()
+  const { people, headcount, annualCostUsd, hire, hireCostUsd } = useWorkforce()
+  const [query, setQuery] = useState('')
+
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    // Newest first, so a new hire is easy to spot, but in the same list as everyone.
+    const sorted = [...people].sort((a, b) => b.startDate.localeCompare(a.startDate))
+    return q ? sorted.filter((p) => `${p.name} ${p.title} ${p.department} ${p.city}`.toLowerCase().includes(q)) : sorted
+  }, [people, query])
+
+  const countries = new Set(people.map((p) => p.country)).size
+
+  return (
+    <>
+      <PageHeader
+        title="People"
+        subtitle="Everyone at Northwind Labs, wherever they work and however they're employed."
+        actions={
+          <ButtonLink to="/people/new" icon="plus">
+            Add employee
+          </ButtonLink>
+        }
+      />
+
+      <div className="mb-6 grid grid-cols-3 gap-4">
+        <Stat label="Headcount" value={`${formatNumber(headcount)} people`} note={hire ? `Includes ${hire.firstName} ${hire.lastName} (EOR · Pebl)` : 'Across all entities'} />
+        <Stat
+          label="Annual people cost"
+          value={formatMoney(annualCostUsd, 'USD', { compact: true })}
+          note={hire ? `Includes ${formatMoney(hireCostUsd, 'USD')} for ${hire.firstName}` : 'Salary, taxes and benefits'}
+          estimate
+        />
+        <Stat label="Countries" value={`${countries} countries`} note={hire ? 'United States, United Kingdom, Portugal' : 'United States, United Kingdom'} />
+      </div>
+
+      <div className="mb-4 flex items-center justify-between">
+        <div className="relative w-80">
+          <Icon name="search" className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+          <label htmlFor="people-search" className="sr-only">
+            Search people
+          </label>
+          <input
+            id="people-search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search by name, title or city"
+            className="w-full rounded-theme border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+          />
+        </div>
+        <span className="text-sm text-slate-600">
+          Showing {shown.length} of {formatNumber(headcount)} people
+        </span>
+      </div>
+
+      <div className="grid grid-cols-4 gap-4">
+        {shown.map((p) => (
+          <PersonCard key={p.id} person={p} startsLater today={state.now} />
+        ))}
+      </div>
+    </>
+  )
+}
+
+function Stat({ label, value, note, estimate }: { label: string; value: string; note: string; estimate?: boolean }) {
+  return (
+    <Card className="p-5">
+      <div className="flex items-center justify-between">
+        <div className="text-sm text-slate-600">{label}</div>
+        {estimate && <EstimateTag />}
+      </div>
+      <div className="mt-1 text-2xl font-semibold text-slate-900">{value}</div>
+      <div className="mt-1 text-xs text-slate-500">{note}</div>
+    </Card>
+  )
+}

@@ -1,0 +1,46 @@
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { ToastProvider } from '../components/Toast'
+import { DemoControls } from '../demo/DemoControls'
+import { ActivationPage } from '../features/activation/ActivationPage'
+import { ApprovalPage } from '../features/activation/ApprovalPage'
+import { HireFlowPage } from '../features/hire-flow/HireFlowPage'
+import { HomePage } from '../features/home/HomePage'
+import { AddEmployeePage } from '../features/people/AddEmployeePage'
+import { PeoplePage } from '../features/people/PeoplePage'
+import { ProfilePage } from '../features/people/ProfilePage'
+import { QuotePage } from '../features/quote/QuotePage'
+import { ReportsPage } from '../features/reports/ReportsPage'
+import { SettingsPage } from '../features/settings/SettingsPage'
+import { TimeOffPage } from '../features/timeoff/TimeOffPage'
+import { TrackerPage } from '../features/tracker/TrackerPage'
+import { Shell } from './Shell'
+import { StoreProvider } from './store'
+
+export function App() {
+  return (
+    <StoreProvider>
+      <ToastProvider>
+        <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <Routes>
+            <Route element={<Shell />}>
+              <Route index element={<HomePage />} />
+              <Route path="people" element={<PeoplePage />} />
+              <Route path="people/new" element={<AddEmployeePage />} />
+              <Route path="people/:id" element={<ProfilePage />} />
+              <Route path="quote/:country" element={<QuotePage />} />
+              <Route path="hire/activate" element={<ActivationPage />} />
+              <Route path="hire/approval" element={<ApprovalPage />} />
+              <Route path="hire/:country" element={<HireFlowPage />} />
+              <Route path="hiring" element={<TrackerPage />} />
+              <Route path="time-off" element={<TimeOffPage />} />
+              <Route path="reports" element={<ReportsPage />} />
+              <Route path="settings" element={<SettingsPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Route>
+          </Routes>
+          <DemoControls />
+        </HashRouter>
+      </ToastProvider>
+    </StoreProvider>
+  )
+}
