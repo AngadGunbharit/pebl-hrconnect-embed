@@ -20,16 +20,16 @@ Each step gives:
 
 ---
 
-## 0:00 to 0:25 · Step 1: The CEO's message
+## 0:00 to 0:25 · Step 1: The CEO's hiring request
 
-- **Do:** Start on Home. Point at the CEO's message.
+- **Do:** Start on Home. Point at the **Hiring request** card, marked "Waiting on you".
 - **Say:** "This is Priya, Head of People at Northwind Labs: 400 people, entities in the US and UK only. It's Monday at 9:04. Her CEO has found an engineer in Lisbon and wants her by March 1. Today, that means a new vendor, a sales call and a week of email. Watch what happens inside the HR system she already uses."
-- **Point at:** "Can we get her started March 1?"
+- **Point at:** "Can we get her started March 1?", and the details below it (candidate, role, Lisbon, March 1, reports to Sam). It came in by email; HRConnect turned it into an action item.
 
 ## 0:25 to 0:50 · Step 2: Add employee, Portugal
 
-- **Do:** People → **Add employee** → set Work country to **Portugal**.
-- **Say:** "She starts where she always does, Add employee. HRConnect knows there's no entity in Portugal, so it offers the answer right here, in her flow. She never goes looking for a vendor."
+- **Do:** Click **Start hire**. Add employee opens with Maria's details and Portugal already filled in. (Backup: People → **Add employee** → set Work country to **Portugal**.)
+- **Say:** "One click from the request, and she's where she always starts, Add employee. HRConnect knows there's no entity in Portugal, so it offers the answer right here, in her flow. She never goes looking for a vendor."
 - **Point at:** the banner: "You don't have an entity in Portugal. Hire through Pebl."
 - **Do:** **See cost and timeline**.
 

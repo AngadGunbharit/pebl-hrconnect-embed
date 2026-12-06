@@ -22,7 +22,7 @@ HRConnect is a fictional mid-market HRIS with 4,000+ customers. It wants Pebl's 
 
 Monday, 9:04 am. The CEO messages Priya: "We found a great engineer in Lisbon. Can we get her started March 1?"
 
-1. Priya opens HRConnect → People → Add employee. She picks Portugal as work country.
+1. Priya opens HRConnect. The CEO's ask is a Hiring request on Home ("Waiting on you", received by email). Start hire opens Add employee with Maria's details and Portugal filled in (or People → Add employee → Portugal).
 2. HRConnect knows the company has no entity in Portugal. An inline banner appears: "You don't have an entity in Portugal. Hire through Pebl. See cost and timeline instantly."
 3. Instant answer (no account, no sales call): total monthly and annual cost, earliest start date and what Portuguese law requires. She shares the estimate with Finance in one click; Finance gets a snapshot of the numbers as quoted. (Recommendations drawn from similar companies are a future concept, M4.)
 4. Hire flow (Pebl component, themed as HRConnect): pre-filled from HRConnect. Schema-driven country fields. Guardrails block anything unlawful and explain why in plain language. Essential employment alerts appear inline; pay benchmarks do not in the MVP.

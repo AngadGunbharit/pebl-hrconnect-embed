@@ -7,9 +7,9 @@ import { useToast } from '../../components/Toast'
 import { SelectField, TextField } from '../../components/form'
 import { Button, ButtonLink, Callout, Card, PageHeader, PoweredByPebl } from '../../components/ui'
 import { countryConfig, type CountryCode } from '../../config/flags'
-import { company, hasEntity } from '../../data/company'
+import { ceoMessage, company, hasEntity } from '../../data/company'
 import { countries, workCountries } from '../../data/countries'
-import { candidate, people } from '../../data/people'
+import { candidate, findPerson, people } from '../../data/people'
 import { assessFeasibility } from '../quote/feasibility'
 import { FeasibilityCard, formatEarliest } from '../quote/FeasibilityCard'
 import { t, tr } from '../../i18n'
@@ -31,6 +31,12 @@ export function AddEmployeePage() {
         <Icon name="arrowLeft" className="h-4 w-4" /> {t('nav.people')}
       </Link>
       <PageHeader title={t('add.title')} subtitle={t('add.subtitle')} />
+      {params.get('from') === 'request' && (
+        <p className="mb-4 flex items-center gap-2 rounded-theme bg-slate-100 px-4 py-3 text-sm text-slate-700">
+          <Icon name="briefcase" className="h-4 w-4 shrink-0 text-slate-500" />
+          {t('add.fromRequest', { name: findPerson(ceoMessage.fromId)?.name ?? '' })}
+        </p>
+      )}
 
       <Card className="p-6">
         <div className="grid grid-cols-2 gap-4">

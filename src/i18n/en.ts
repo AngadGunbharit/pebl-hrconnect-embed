@@ -1051,6 +1051,18 @@ export const en = {
   'org.reports.other': "{count} direct reports",
   'org.joins': "Joins {date}",
   'org.summary': "You report to {manager}. {reports}.",
+  'home.request': "Hiring request",
+  'home.requestFrom': "From {name}, {title}",
+  'home.requestVia': "Received by email · {time}",
+  'home.reqCandidate': "Candidate",
+  'home.reqRole': "Role",
+  'home.reqLocation': "Location",
+  'home.reqStart': "Target start",
+  'home.reqManager': "Reports to",
+  'home.startHire': "Start hire",
+  'home.hireStarted': "Hire started",
+  'home.openHire': "Open in Hiring",
+  'add.fromRequest': "From {name}'s hiring request. The details are filled in; change anything you need.",
 } as const
 
 export type MessageKey = keyof typeof en

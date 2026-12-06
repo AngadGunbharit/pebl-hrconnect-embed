@@ -8,7 +8,7 @@ import { Avatar, Badge, ButtonLink, Card } from '../../components/ui'
 import { ceoMessage, entityWorkforce } from '../../data/company'
 import { countries } from '../../data/countries'
 import { nativeHires } from '../../data/hires'
-import { findPerson } from '../../data/people'
+import { candidate, findPerson } from '../../data/people'
 import { formatShortDate } from '../../lib/dates'
 import { formatNumber } from '../../lib/money'
 import { headcountLine, useWorkforce } from '../people/workforce'
@@ -20,7 +20,6 @@ import { t, tp, tr } from '../../i18n'
 /** HRConnect's home. One workforce: domestic and international in the same view. Not a Pebl dashboard. */
 export function HomePage() {
   const { state } = useStore()
-  const ceo = findPerson(ceoMessage.fromId)!
   const hire = useHrHire()
   const alerts = useAlerts()
   const { activeHeadcount, upcomingCount, activeHire, upcomingHire } = useWorkforce()
@@ -40,29 +39,7 @@ export function HomePage() {
       </div>
 
       <div className="grid grid-cols-3 gap-6">
-        <Card className="col-span-2 p-6">
-          <div className="flex items-center gap-2 text-[17px] font-semibold text-slate-900">
-            <Icon name="message" className="h-4 w-4" /> {t('home.messages')}
-          </div>
-          <div className="mt-4 flex gap-4">
-            <Avatar name={ceo.name} />
-            <div className="flex-1">
-              <div className="flex items-baseline gap-2">
-                <span className="font-semibold text-slate-900">{ceo.name}</span>
-                <span className="text-xs text-slate-500">{ceo.title}</span>
-                <span className="ml-auto text-xs text-slate-500">{ceoMessage.time}</span>
-              </div>
-              <p className="mt-1 rounded-theme rounded-tl-none bg-slate-100 px-4 py-3 text-[15px] text-slate-900">{ceoMessage.text}</p>
-              {!hire && (
-                <div className="mt-4">
-                  <ButtonLink to="/people/new" icon="plus">
-                    {t('add.title')}
-                  </ButtonLink>
-                </div>
-              )}
-            </div>
-          </div>
-        </Card>
+        <HiringRequestCard />
         {featureOn(state, 'eor_hiring') ? <ExpandCard /> : <div />}
       </div>
 
@@ -112,6 +89,73 @@ export function HomePage() {
         </Card>
       )}
     </div>
+  )
+}
+
+/**
+ * The CEO's ask arrives as a hiring request: an action item with whose move it is, not a chat.
+ * Start hire opens Add employee with the request's details and Portugal already chosen.
+ */
+function HiringRequestCard() {
+  const hire = useHrHire()
+  const ceo = findPerson(ceoMessage.fromId)!
+  const manager = findPerson(candidate.managerId)!
+  const started = !!hire && hire.status !== 'cancelled'
+  const rows: [string, string][] = [
+    [t('home.reqCandidate'), `${candidate.firstName} ${candidate.lastName}`],
+    [t('home.reqRole'), candidate.title],
+    [t('home.reqLocation'), `${candidate.city}, ${countries[candidate.country].name}`],
+    [t('home.reqStart'), formatShortDate(candidate.startDate)],
+    [t('home.reqManager'), manager.name],
+  ]
+  return (
+    <Card className="col-span-2 p-6">
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="flex items-center gap-2 text-[17px] font-semibold text-slate-900">
+          <Icon name="briefcase" className="h-4 w-4" /> {t('home.request')}
+        </h2>
+        {started ? (
+          <Badge tone="success" icon="check">
+            {t('home.hireStarted')}
+          </Badge>
+        ) : (
+          <Badge tone="warning" icon="flag">
+            {t('timeoff.waitingOnYou')}
+          </Badge>
+        )}
+      </div>
+      <div className="mt-4 flex gap-4">
+        <Avatar name={ceo.name} />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-baseline gap-2">
+            <span className="text-sm font-semibold text-slate-900">{t('home.requestFrom', { name: ceo.name, title: ceo.title })}</span>
+            <span className="ml-auto flex shrink-0 items-center gap-1 text-xs text-slate-500">
+              <Icon name="mail" className="h-3.5 w-3.5" /> {t('home.requestVia', { time: ceoMessage.time })}
+            </span>
+          </div>
+          <p className="mt-1 text-[15px] text-slate-700">“{ceoMessage.text}”</p>
+          <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-3 border-t border-slate-100 pt-4 text-sm">
+            {rows.map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-xs text-slate-500">{label}</dt>
+                <dd className="mt-0.5 whitespace-nowrap font-medium text-slate-900">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-5">
+            {started ? (
+              <ButtonLink to={hire.status === 'draft' ? '/hire/approval' : '/hiring?hire=current'} variant="secondary" iconRight="arrowRight">
+                {t('home.openHire')}
+              </ButtonLink>
+            ) : (
+              <ButtonLink to={`/people/new?country=${candidate.country}&from=request`} icon="plus">
+                {t('home.startHire')}
+              </ButtonLink>
+            )}
+          </div>
+        </div>
+      </div>
+    </Card>
   )
 }
 
