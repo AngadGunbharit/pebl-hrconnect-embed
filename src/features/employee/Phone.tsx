@@ -301,7 +301,7 @@ function ContractScreen({ hire, onBack, onReadFull }: { hire: Hire; onBack: () =
           type="checkbox"
           checked={accepted}
           onChange={(e) => setAccepted(e.target.checked)}
-          className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[var(--brand-700)]"
+          className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-brand-700"
         />
         I have read the contract and agree to its terms.
       </label>
@@ -384,7 +384,7 @@ function TaskForm({ task, onBack }: { task: EmployeeTask; onBack: () => void }) 
                 id={`task-${f.id}`}
                 value={values[f.id]}
                 onChange={(e) => setValues((v) => ({ ...v, [f.id]: e.target.value }))}
-                className="mt-1.5 block min-h-[48px] w-full cursor-pointer rounded-xl border border-slate-300 bg-white px-3 text-base focus:outline-none focus:ring-2 focus:ring-brand-500"
+                className="mt-1.5 block min-h-[48px] w-full cursor-pointer rounded-xl border border-slate-300 bg-surface px-3 text-base focus:outline-none focus:ring-2 focus:ring-brand-500"
               >
                 {f.options!.map((o) => (
                   <option key={o}>{o}</option>

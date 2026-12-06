@@ -92,7 +92,7 @@ export function QuotePage() {
                   type="checkbox"
                   checked={benefit}
                   onChange={(e) => setBenefit(e.target.checked)}
-                  className="h-4 w-4 cursor-pointer accent-[var(--brand-700)]"
+                  className="h-4 w-4 cursor-pointer accent-brand-700"
                 />
                 <span>
                   Add {c.popularBenefit.label.toLowerCase()} ({formatMoney(c.popularBenefit.monthly, c.currency)} a month){' '}

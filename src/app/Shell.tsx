@@ -9,6 +9,7 @@ import { AlertsBell } from '../features/alerts/AlertList'
 import { nativeHires } from '../data/hires'
 import { useHrHire } from '../features/sync/SyncStatus'
 import { headcountLine, useWorkforce } from '../features/people/workforce'
+import { useColorScheme } from './colorScheme'
 import { useStore } from './store'
 
 const nav: { to: string; label: string; icon: IconName }[] = [
@@ -51,8 +52,8 @@ export function Shell() {
           <HRConnectLogo />
         </div>
 
-        <div className="mx-3 mb-4 flex items-center gap-3 rounded-theme border border-slate-200 bg-white px-3 py-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-slate-900 text-xs font-semibold text-white" aria-hidden>
+        <div className="mx-3 mb-4 flex items-center gap-3 rounded-theme border border-slate-200 bg-surface px-3 py-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-slate-900 text-xs font-semibold text-slate-50" aria-hidden>
             {initials(company.name)}
           </span>
           <div className="min-w-0 leading-tight">
@@ -70,7 +71,7 @@ export function Shell() {
                   end={item.to === '/'}
                   className={({ isActive }) =>
                     `relative flex items-center gap-3 rounded-theme px-3 py-2.5 text-sm font-medium transition-colors duration-150 ${
-                      isActive ? 'bg-white text-slate-900 shadow-[0_0_0_1px_theme(colors.slate.200)]' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      isActive ? 'bg-surface text-slate-900 ring-1 ring-slate-200' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                     }`
                   }
                 >
@@ -101,7 +102,7 @@ export function Shell() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* z-30 keeps the header and its alerts popover above page content. */}
-        <header className="relative z-30 flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-8">
+        <header className="relative z-30 flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-surface px-8">
           <div className="flex items-center gap-4">
             <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm">
               <span className="text-slate-500">{company.name}</span>
@@ -114,6 +115,7 @@ export function Shell() {
             </span>
           </div>
           <div className="flex items-center gap-3">
+            <ColorSchemeToggle />
             <AlertsBell />
             <span className="h-6 w-px bg-slate-200" aria-hidden />
             <div className="flex items-center gap-3">
@@ -132,5 +134,22 @@ export function Shell() {
         </main>
       </div>
     </div>
+  )
+}
+
+function ColorSchemeToggle() {
+  const { scheme, toggle } = useColorScheme()
+  const dark = scheme === 'dark'
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-pressed={dark}
+      aria-label="Dark mode"
+      title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+      className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-slate-600 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900"
+    >
+      <Icon name={dark ? 'sun' : 'moon'} className="h-5 w-5" />
+    </button>
   )
 }

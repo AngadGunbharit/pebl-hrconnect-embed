@@ -122,7 +122,7 @@ function ExpandCard() {
       <div className="mt-5">
         <Link
           to="/people/new"
-          className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-brand-800 transition-[background-color,transform] duration-150 hover:bg-brand-50 active:translate-y-px"
+          className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full bg-[#ffffff] px-4 py-2 text-sm font-semibold text-[#0a4d4b] transition-[background-color,transform] duration-150 hover:bg-[#effaf9] active:translate-y-px"
         >
           <Icon name="globe" className="h-4 w-4" />
           Hire internationally

@@ -1,3 +1,5 @@
+@import './theme-colors.css';
+
 /* Fustat, SIL Open Font License 1.1 (src/assets/fonts/OFL.txt). Self-hosted: no runtime calls to a font service. */
 @font-face {
   font-family: 'Fustat';
@@ -22,17 +24,29 @@
 
 /* Theme tokens are written to :root from partner.theme at startup (src/app/theme.ts).
    These are fallbacks only. */
+/* Fallbacks until src/app/theme.ts writes the partner theme. */
 :root {
-  --brand-50: #effaf9;
-  --brand-100: #d1f0ec;
-  --brand-200: #a3e0d9;
-  --brand-500: #148a83;
-  --brand-600: #0e7470;
-  --brand-700: #0b5f5c;
-  --brand-800: #0a4d4b;
-  --brand-900: #083b3a;
+  --brand-50: 239 250 249;
+  --brand-100: 209 240 236;
+  --brand-200: 163 224 217;
+  --brand-500: 20 138 131;
+  --brand-600: 14 116 112;
+  --brand-700: 11 95 92;
+  --brand-800: 10 77 75;
+  --brand-900: 8 59 58;
   --radius: 14px;
   --font-sans: Fustat, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: light;
+}
+
+/* Dark mode: teal used as text (links, badges, labels) gets a light teal so it reads on the dark ground.
+   Solid teal fills keep the partner colour (white text stays 4.5:1 or more). */
+.dark {
+  color-scheme: dark;
+}
+.dark :is(.text-brand-600, .text-brand-700, .text-brand-800, .text-brand-900),
+.dark :is(.hover\:text-brand-800:hover, .group:hover .group-hover\:text-brand-800) {
+  color: #7fd6cb;
 }
 
 html,
@@ -78,13 +92,13 @@ h3 {
 
 /* Visible focus for keyboard users, everywhere. */
 :focus-visible {
-  outline: 2px solid var(--brand-500);
+  outline: 2px solid rgb(var(--brand-500));
   outline-offset: 2px;
 }
 
 /* On dark surfaces (sidebar, teal cards) the teal ring is below 3:1. Use a light one. */
 .on-dark :focus-visible {
-  outline-color: var(--brand-200);
+  outline-color: #a3e0d9;
 }
 
 @media (prefers-reduced-motion: reduce) {

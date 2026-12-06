@@ -109,3 +109,10 @@ Product choices made while building, each tied to the design rules in CLAUDE.md 
 - Buttons are pills; badges keep small corners so they don't read as buttons. Radius 14px.
 - No tabular figures: Fustat's tnum also makes spaces and punctuation fixed-width.
 - Taken from the reference: proportions, type treatment, pill buttons, hairlines, spacing. Not taken: its code, copy, imagery, dark theme or effects.
+
+## Dark mode
+
+- A sun/moon switch in the header. Light by default so the demo opens the same way every time; the choice is saved in localStorage (try/catch).
+- Built as a theme system, not per-screen overrides: every colour is a CSS variable of "r g b" channels with a light and a dark value (scripts/gen-theme-colors.mjs writes src/theme-colors.css). Tailwind's opacity modifiers still work.
+- Dark neutrals are near-black and off-white, after he2.ai. Status tints become dark tints with light text.
+- Teal fills keep the partner colour in both modes, so the primary button is HRConnect teal everywhere; teal text gets a light teal on dark. The partner theme now writes a stylesheet (both modes) instead of inline styles, so HRConnect's teal still drives the embedded Pebl component.

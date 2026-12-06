@@ -50,7 +50,7 @@ export function TimeOffSection({ hire, onBack }: { hire: Hire; onBack: () => voi
           <label htmlFor="to-type" className="block text-sm font-medium text-slate-800">
             Type
           </label>
-          <select id="to-type" className="mt-1 block min-h-[48px] w-full rounded-xl border border-slate-300 bg-white px-3 text-base">
+          <select id="to-type" className="mt-1 block min-h-[48px] w-full rounded-xl border border-slate-300 bg-surface px-3 text-base">
             <option>Annual leave</option>
           </select>
         </div>

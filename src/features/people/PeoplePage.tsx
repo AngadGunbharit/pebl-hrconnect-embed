@@ -90,7 +90,7 @@ export function PeoplePage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by name, title or city"
-            className="w-full rounded-theme border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="w-full rounded-theme border border-slate-300 bg-surface py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
         </div>
         <span className="text-sm text-slate-600">

@@ -136,7 +136,7 @@ export function HireDrawer({ onClose }: { onClose: () => void }) {
               {!isLast && <span className={`absolute left-[11px] top-6 h-full w-0.5 ${isDone ? 'bg-brand-600' : 'bg-slate-200'}`} aria-hidden />}
               <span
                 className={`relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
-                  isDone ? 'bg-brand-600 text-white' : isCurrent ? 'border-2 border-brand-600 bg-white' : 'border-2 border-slate-300 bg-white'
+                  isDone ? 'bg-brand-600 text-white' : isCurrent ? 'border-2 border-brand-600 bg-surface' : 'border-2 border-slate-300 bg-surface'
                 }`}
               >
                 {isDone && <Icon name="check" className="h-3.5 w-3.5" />}

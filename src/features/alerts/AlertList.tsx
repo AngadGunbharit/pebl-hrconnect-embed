@@ -70,13 +70,13 @@ export function AlertsBell() {
       >
         <Icon name="bell" />
         {alerts.length > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-600 px-1 text-xs font-semibold text-white">
+          <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-700 px-1 text-xs font-semibold text-slate-50">
             {alerts.length}
           </span>
         )}
       </button>
       {open && (
-        <div className="absolute right-0 top-11 z-30 w-[420px] rounded-theme border border-slate-200 bg-white p-4 shadow-xl">
+        <div className="absolute right-0 top-11 z-30 w-[420px] rounded-theme border border-slate-200 bg-surface p-4 shadow-xl">
           <div className="flex items-center justify-between">
             <div className="font-semibold text-slate-900">Advice for you</div>
             <span className="text-xs text-slate-500">From your Pebl consultant</span>

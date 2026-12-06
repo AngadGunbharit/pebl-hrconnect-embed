@@ -24,7 +24,7 @@ export function PeblFrame({
   aside?: ReactNode
 }) {
   return (
-    <section className="rounded-theme border border-slate-200 bg-white shadow-sm">
+    <section className="rounded-theme border border-slate-200 bg-surface shadow-sm">
       <header className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-4">
         <div>
           <div className="flex items-center gap-1.5 text-xs font-medium text-brand-700">

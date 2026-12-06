@@ -126,7 +126,7 @@ export function CompensationStep({ form, update, errors, country }: StepProps) {
               type="checkbox"
               checked={form.includePopularBenefit}
               onChange={(e) => update({ includePopularBenefit: e.target.checked })}
-              className="mt-0.5 h-4 w-4 cursor-pointer accent-[var(--brand-700)]"
+              className="mt-0.5 h-4 w-4 cursor-pointer accent-brand-700"
             />
             <span>
               <span className="font-medium text-slate-900">{c.popularBenefit.label}</span>{' '}

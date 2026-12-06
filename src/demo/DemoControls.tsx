@@ -67,7 +67,7 @@ export function DemoControls() {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="fixed bottom-5 right-5 z-30 flex cursor-pointer items-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-lg hover:bg-slate-800"
+        className="fixed bottom-5 right-5 z-30 flex cursor-pointer items-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-50 shadow-lg hover:bg-slate-800"
         aria-label="Open demo controls (D)"
       >
         <Icon name="play" className="h-4 w-4" /> Demo

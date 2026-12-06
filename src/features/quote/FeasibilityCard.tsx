@@ -5,10 +5,10 @@ import { formatDate, formatShortDate } from '../../lib/dates'
 import type { Feasibility, FeasibilityTier } from './feasibility'
 
 const STYLE: Record<FeasibilityTier, { box: string; icon: IconName; pill: string }> = {
-  eligible: { box: 'border-emerald-200 bg-emerald-50', icon: 'check', pill: 'bg-emerald-700 text-white' },
-  conditions: { box: 'border-amber-200 bg-amber-50', icon: 'alert', pill: 'bg-amber-600 text-white' },
+  eligible: { box: 'border-emerald-200 bg-emerald-50', icon: 'check', pill: 'bg-emerald-700 text-slate-50' },
+  conditions: { box: 'border-amber-200 bg-amber-50', icon: 'alert', pill: 'bg-amber-700 text-slate-50' },
   // Blue, not red: a specialist review is a route, not a refusal.
-  specialist: { box: 'border-sky-200 bg-sky-50', icon: 'headset', pill: 'bg-sky-700 text-white' },
+  specialist: { box: 'border-sky-200 bg-sky-50', icon: 'headset', pill: 'bg-sky-700 text-slate-50' },
 }
 
 /** "Mon, Mar 1, 2027", or "Mar 29 to Apr 26" for a range. */

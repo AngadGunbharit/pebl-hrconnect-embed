@@ -23,7 +23,7 @@ export function EmployeeView() {
           What the new hire sees on her phone. It's Pebl's flow, branded as Northwind Labs. It shares one hire and one status
           with Priya's tracker.
         </p>
-        <div className="mt-6 rounded-theme border border-slate-200 bg-white p-4 text-sm">
+        <div className="mt-6 rounded-theme border border-slate-200 bg-surface p-4 text-sm">
           <div className="text-[17px] font-semibold text-slate-900">Status, shared with the tracker</div>
           <div className="mt-2 font-medium text-slate-900">{hire ? statusLabel(hire.status, hire.firstName) : 'No hire yet'}</div>
           {hire && <p className="mt-1 text-slate-600">{statusDescription(hire.status, hire.firstName)}</p>}
@@ -31,13 +31,13 @@ export function EmployeeView() {
       </aside>
 
       <div
-        className="relative w-[390px] shrink-0 overflow-hidden rounded-[44px] border-[10px] border-slate-900 bg-white shadow-2xl"
+        className="relative w-[390px] shrink-0 overflow-hidden rounded-[44px] border-[10px] border-[#1b1a17] bg-surface shadow-2xl dark:ring-1 dark:ring-slate-300"
         style={{ height: 800 }}
         aria-label="Maria's phone"
       >
-        <div className="flex h-8 items-center justify-between bg-white px-6 text-xs font-semibold text-slate-900" aria-hidden>
+        <div className="flex h-8 items-center justify-between bg-surface px-6 text-xs font-semibold text-slate-900" aria-hidden>
           <span>9:41</span>
-          <span className="h-5 w-24 rounded-full bg-slate-900" />
+          <span className="h-5 w-24 rounded-full bg-[#1b1a17]" />
           <span>5G</span>
         </div>
         <div className="h-[calc(100%-2rem)] overflow-y-auto">

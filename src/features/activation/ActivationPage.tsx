@@ -81,7 +81,7 @@ export function ActivationPage() {
             type="checkbox"
             checked={agreed}
             onChange={(ev) => setAgreed(ev.target.checked)}
-            className="mt-0.5 h-4 w-4 cursor-pointer accent-[var(--brand-700)]"
+            className="mt-0.5 h-4 w-4 cursor-pointer accent-brand-700"
           />
           <span className="text-slate-800">
             I agree to the{' '}
@@ -136,7 +136,7 @@ function Row({ label, value }: { label: string; value: string }) {
 function Choice({ checked, onChange, label, note }: { checked: boolean; onChange: () => void; label: string; note: string }) {
   return (
     <label className={`flex cursor-pointer items-start gap-3 rounded-theme border p-3 ${checked ? 'border-brand-500 bg-brand-50' : 'border-slate-200'}`}>
-      <input type="radio" name="deposit" checked={checked} onChange={onChange} className="mt-0.5 h-4 w-4 cursor-pointer accent-[var(--brand-700)]" />
+      <input type="radio" name="deposit" checked={checked} onChange={onChange} className="mt-0.5 h-4 w-4 cursor-pointer accent-brand-700" />
       <span>
         <span className="font-medium text-slate-900">{label}</span>
         <span className="block text-slate-600">{note}</span>

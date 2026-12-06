@@ -8,9 +8,9 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 
 const variants: Record<Variant, string> = {
   primary: 'bg-brand-700 text-white hover:bg-brand-800 disabled:bg-slate-200 disabled:text-slate-600',
-  secondary: 'bg-white text-slate-900 border border-slate-300 hover:border-slate-900 disabled:text-slate-500 disabled:hover:border-slate-300',
+  secondary: 'bg-surface text-slate-900 border border-slate-300 hover:border-slate-900 disabled:text-slate-500 disabled:hover:border-slate-300',
   ghost: 'text-brand-700 hover:bg-brand-50 disabled:text-slate-500',
-  danger: 'bg-white text-red-700 border border-red-200 hover:bg-red-50',
+  danger: 'bg-surface text-red-700 border border-red-200 hover:bg-red-50',
 }
 
 const base =
@@ -55,7 +55,7 @@ export function ButtonLink({
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-theme border border-slate-200 bg-white ${className}`}>{children}</div>
+    <div className={`rounded-theme border border-slate-200 bg-surface ${className}`}>{children}</div>
   )
 }
 
@@ -145,7 +145,7 @@ export function Callout({
   return (
     // A white panel with a coloured edge and icon; the words stay in ink. Tone shows in two ways (edge + icon), never colour alone.
     <div
-      className={`flex gap-3 rounded-theme border border-slate-200 border-l-[3px] bg-white p-4 ${calloutEdge[tone]}`}
+      className={`flex gap-3 rounded-theme border border-slate-200 border-l-[3px] bg-surface p-4 ${calloutEdge[tone]}`}
       role={tone === 'danger' ? 'alert' : undefined}
     >
       <Icon name={icon ?? defaultIcon[tone]} className={`mt-0.5 h-5 w-5 shrink-0 ${calloutIcon[tone]}`} />
@@ -221,7 +221,7 @@ export function Toggle({
       }`}
     >
       <span
-        className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-150 ${
+        className={`inline-block h-5 w-5 transform rounded-full bg-surface shadow transition-transform duration-150 ${
           checked ? 'translate-x-5' : 'translate-x-0.5'
         }`}
       />
@@ -258,13 +258,13 @@ export function Drawer({
   useEffect(() => ref.current?.focus(), [])
   return (
     <div className="fixed inset-0 z-40 flex justify-end">
-      <div className="fade-enter absolute inset-0 bg-slate-900/30 backdrop-blur-[2px]" onClick={onClose} aria-hidden />
+      <div className="fade-enter absolute inset-0 bg-black/40 backdrop-blur-[2px]" onClick={onClose} aria-hidden />
       <div
         ref={ref}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        className={`drawer-enter relative flex h-full max-w-full flex-col bg-white shadow-2xl outline-none ${width}`}
+        className={`drawer-enter relative flex h-full max-w-full flex-col bg-surface shadow-2xl outline-none ${width}`}
       >
         <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
           <div className="text-base font-semibold text-slate-900">{title}</div>
@@ -297,13 +297,13 @@ export function Modal({
   useEffect(() => ref.current?.focus(), [])
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
-      <div className="fade-enter absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]" onClick={onClose} aria-hidden />
+      <div className="fade-enter absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={onClose} aria-hidden />
       <div
         ref={ref}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        className={`modal-enter relative flex max-h-full w-full flex-col rounded-theme bg-white shadow-2xl outline-none ${width}`}
+        className={`modal-enter relative flex max-h-full w-full flex-col rounded-theme bg-surface shadow-2xl outline-none ${width}`}
       >
         <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
           <div className="text-base font-semibold text-slate-900">{title}</div>
