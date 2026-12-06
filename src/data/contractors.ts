@@ -1,4 +1,5 @@
 import type { CountryCode } from '../config/flags'
+import { t } from '../i18n'
 
 /** Contractors Northwind pays through HRConnect Payments. Illustrative. */
 export interface Contractor {
@@ -56,13 +57,10 @@ export const contractors: Contractor[] = [
   },
 ]
 
-export const SIGNAL_LABELS: Record<keyof Contractor['signals'], string> = {
-  fullTime: 'Works full time (about 40 hours a week)',
-  overAYear: 'Has worked for you for over a year',
-  managedDaily: 'Managed day to day by your manager',
-  companyEquipment: 'Uses your laptop and accounts',
-  exclusive: 'Works only for you',
-}
+/** The five misclassification signs, in display order. Text: signal.<key> in the dictionary. */
+export const SIGNALS: (keyof Contractor['signals'])[] = ['fullTime', 'overAYear', 'managedDaily', 'companyEquipment', 'exclusive']
+
+export const signalLabel = (s: keyof Contractor['signals']) => t(`signal.${s}`)
 
 export function contractorRisk(k: Contractor): { level: 'high' | 'medium' | 'low'; count: number } {
   const count = Object.values(k.signals).filter(Boolean).length

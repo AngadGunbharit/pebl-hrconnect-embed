@@ -5,6 +5,8 @@ import { estimateCost } from '../quote/estimateCost'
 import { confirmedHire } from '../sync/events'
 import { balance, type TimeOffRequest } from '../timeoff/requests'
 import { hasReached, type Hire } from '../tracker/status'
+import { t } from '../../i18n'
+import { formatNumber } from '../../lib/money'
 
 export const HIRE_PERSON_ID = 'maria-costa'
 
@@ -67,5 +69,5 @@ export function useWorkforce() {
 
 /** "400 active · 1 upcoming", or "401 active". */
 export function headcountLine(active: number, upcoming: number): string {
-  return upcoming ? `${active} active · ${upcoming} upcoming` : `${active} active`
+  return upcoming ? t('headcount.activeUpcoming', { active: formatNumber(active), upcoming }) : t('headcount.active', { active: formatNumber(active) })
 }

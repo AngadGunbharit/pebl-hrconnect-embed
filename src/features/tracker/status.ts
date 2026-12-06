@@ -11,6 +11,8 @@ import { findPerson } from '../../data/people'
 import { addBusinessDays, formatDate, parseDate, toISODate } from '../../lib/dates'
 import { estimateCost } from '../quote/estimateCost'
 import { TASK_COUNT, tasksLeft } from '../employee/tasks'
+import { t } from '../../i18n'
+import type { MessageKey } from '../../i18n/en'
 
 export type HireStatus =
   | 'draft'
@@ -37,84 +39,33 @@ export interface StatusInfo {
   businessDays: number
 }
 
+/** Text comes from the dictionary (status.<id>.label, .description, .expected), in the current language. */
+const info = (id: HireStatus, owner: Owner, businessDays: number): StatusInfo => ({
+  owner,
+  businessDays,
+  get label() {
+    return t(`status.${id}.label` as MessageKey)
+  },
+  get description() {
+    return t(`status.${id}.description` as MessageKey)
+  },
+  get expected() {
+    return t(`status.${id}.expected` as MessageKey)
+  },
+})
+
 export const STATUS: Record<HireStatus, StatusInfo> = {
-  draft: {
-    label: 'Draft',
-    description: 'The hire is being prepared and goes through your approval chain before Pebl sees it.',
-    owner: 'you',
-    expected: 'Until your approvers sign off',
-    businessDays: 0,
-  },
-  submitted: {
-    label: 'Submitted',
-    description: 'Pebl has the hire and is starting its compliance review.',
-    owner: 'pebl',
-    expected: 'A few minutes',
-    businessDays: 0,
-  },
-  in_review: {
-    label: 'Pebl review',
-    description: 'Pebl checks the terms against local law and drafts the employment contract.',
-    owner: 'pebl',
-    expected: 'About 2 business days',
-    businessDays: 2,
-  },
-  changes_requested: {
-    label: 'Changes requested',
-    description: 'Pebl needs a change before drafting the contract. The reason is shown with the request.',
-    owner: 'you',
-    expected: 'Until you reply',
-    businessDays: 0,
-  },
-  contract_ready: {
-    label: 'Contract ready',
-    description: 'The employment contract is ready for you to check and approve.',
-    owner: 'you',
-    expected: 'Usually the same day',
-    businessDays: 1,
-  },
-  approved_by_customer: {
-    label: 'Approved by you',
-    description: 'You approved the contract. Pebl sends it to {name} once the deposit is paid.',
-    owner: 'pebl',
-    expected: 'Same day',
-    businessDays: 0,
-  },
-  sent_to_employee: {
-    label: 'Sent to {name}',
-    description: '{name} has the contract and a welcome pack to review and sign.',
-    owner: 'employee',
-    expected: 'Usually 1 to 2 business days',
-    businessDays: 2,
-  },
-  signed: {
-    label: 'Signed',
-    description: '{name} signed. Pebl registers the employment with social security and payroll.',
-    owner: 'pebl',
-    expected: 'About 1 business day',
-    businessDays: 1,
-  },
-  onboarding: {
-    label: 'Onboarding',
-    description: '{name} completes the onboarding checklist. Pebl sets up payroll and benefits.',
-    owner: 'employee',
-    expected: 'Until the start date',
-    businessDays: 3,
-  },
-  active: {
-    label: 'Active',
-    description: '{name} is employed through Pebl and paid on local payroll.',
-    owner: 'none',
-    expected: 'Done',
-    businessDays: 0,
-  },
-  cancelled: {
-    label: 'Cancelled',
-    description: 'This hire was cancelled. Nothing further will happen.',
-    owner: 'none',
-    expected: 'Closed',
-    businessDays: 0,
-  },
+  draft: info('draft', 'you', 0),
+  submitted: info('submitted', 'pebl', 0),
+  in_review: info('in_review', 'pebl', 2),
+  changes_requested: info('changes_requested', 'you', 0),
+  contract_ready: info('contract_ready', 'you', 1),
+  approved_by_customer: info('approved_by_customer', 'pebl', 0),
+  sent_to_employee: info('sent_to_employee', 'employee', 2),
+  signed: info('signed', 'pebl', 1),
+  onboarding: info('onboarding', 'employee', 3),
+  active: info('active', 'none', 0),
+  cancelled: info('cancelled', 'none', 0),
 }
 
 /** The happy path, in order. Used for timelines and progress. */
@@ -158,11 +109,11 @@ export function hireName(h: Hire): string {
   return `${h.firstName} ${h.lastName}`
 }
 
-export function statusLabel(status: HireStatus, firstName = 'employee'): string {
+export function statusLabel(status: HireStatus, firstName = t('status.employeeFallback')): string {
   return STATUS[status].label.replace('{name}', firstName)
 }
 
-export function statusDescription(status: HireStatus, firstName = 'the employee'): string {
+export function statusDescription(status: HireStatus, firstName = t('status.theEmployeeFallback')): string {
   return STATUS[status].description.replace(/\{name\}/g, firstName)
 }
 
@@ -201,8 +152,8 @@ export function blockerFor(h: Hire): Blocker | null {
   if (h.status === 'approved_by_customer' && !h.depositPaid) {
     return {
       code: 'deposit_unpaid',
-      label: 'Waiting on you: pay deposit',
-      detail: `Pebl sends the contract to ${h.firstName} as soon as the deposit arrives.`,
+      label: t('blocker.deposit.label'),
+      detail: t('blocker.deposit.detail', { name: h.firstName }),
     }
   }
   return null
@@ -215,30 +166,30 @@ export function waitingOn(h: Hire): { owner: Owner; text: string } {
   switch (h.status) {
     case 'draft': {
       const next = nextApprover(h)
-      if (!next) return { owner: 'you', text: 'Waiting on you: submit' }
+      if (!next) return { owner: 'you', text: t('waiting.youSubmit') }
       const person = findPerson(next.personId)
       return next.personId === 'priya-shah'
-        ? { owner: 'you', text: 'Waiting on you: final approval' }
-        : { owner: 'you', text: `Waiting on ${person?.name} (${next.role})` }
+        ? { owner: 'you', text: t('waiting.youFinalApproval') }
+        : { owner: 'you', text: t('waiting.onPersonRole', { name: person?.name ?? '', role: next.role }) }
     }
     case 'changes_requested':
-      return { owner: 'you', text: 'Waiting on you: reply to Pebl' }
+      return { owner: 'you', text: t('waiting.youReplyPebl') }
     case 'contract_ready':
-      return { owner: 'you', text: 'Waiting on you: approve contract' }
+      return { owner: 'you', text: t('waiting.youApproveContract') }
     case 'sent_to_employee':
-      return { owner: 'employee', text: `Waiting on ${h.firstName}: sign contract` }
+      return { owner: 'employee', text: t('waiting.employeeSign', { name: h.firstName }) }
     case 'signed':
     case 'onboarding': {
       const left = tasksLeft(h.tasksDone)
-      if (left > 0) return { owner: 'employee', text: `Waiting on ${h.firstName}: ${left} of ${TASK_COUNT} tasks left` }
-      return h.status === 'signed' ? { owner: 'pebl', text: 'Waiting on Pebl' } : { owner: 'none', text: 'Ready for day one' }
+      if (left > 0) return { owner: 'employee', text: t('waiting.employeeTasks', { name: h.firstName, left, total: TASK_COUNT }) }
+      return h.status === 'signed' ? { owner: 'pebl', text: t('waiting.pebl') } : { owner: 'none', text: t('waiting.readyDayOne') }
     }
     case 'active':
-      return { owner: 'none', text: 'Complete' }
+      return { owner: 'none', text: t('waiting.complete') }
     case 'cancelled':
-      return { owner: 'none', text: 'Cancelled' }
+      return { owner: 'none', text: t('waiting.cancelled') }
     default:
-      return { owner: 'pebl', text: 'Waiting on Pebl' }
+      return { owner: 'pebl', text: t('waiting.pebl') }
   }
 }
 
@@ -268,15 +219,15 @@ function remainingBusinessDays(status: HireStatus): number {
 
 export function startDateRisk(h: Hire, now: string): Risk {
   const start = formatDate(h.startDate)
-  if (h.status === 'active') return { atRisk: false, label: 'Started', reason: `Started on ${start}.` }
-  if (h.status === 'cancelled') return { atRisk: false, label: 'Cancelled', reason: 'No start date.' }
+  if (h.status === 'active') return { atRisk: false, label: t('risk.started'), reason: t('risk.startedOn', { date: start }) }
+  if (h.status === 'cancelled') return { atRisk: false, label: t('risk.cancelled'), reason: t('risk.noStart') }
 
   const blocker = blockerFor(h)
   if (blocker) {
     return {
       atRisk: true,
-      label: 'Start date at risk',
-      reason: `Deposit unpaid. Pay it today to keep ${start}. Each day it waits moves the contract back a day.`,
+      label: t('risk.atRisk'),
+      reason: t('risk.depositReason', { date: start }),
     }
   }
 
@@ -284,11 +235,11 @@ export function startDateRisk(h: Hire, now: string): Risk {
   if (toISODate(projected) > h.startDate) {
     return {
       atRisk: true,
-      label: 'Start date at risk',
-      reason: `At the usual pace ${h.firstName} is ready by ${formatDate(projected)}, after the ${start} start.`,
+      label: t('risk.atRisk'),
+      reason: t('risk.paceReason', { name: h.firstName, ready: formatDate(projected), date: start }),
     }
   }
-  return { atRisk: false, label: 'On track', reason: `On track for ${start}. Ready by ${formatDate(projected)} at the usual pace.` }
+  return { atRisk: false, label: t('risk.onTrack'), reason: t('risk.onTrackReason', { date: start, ready: formatDate(projected) }) }
 }
 
 /** When advancing time, how far the demo clock moves. */

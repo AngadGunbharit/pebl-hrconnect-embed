@@ -6,6 +6,8 @@ import { findPerson } from '../../data/people'
 import { formatDate } from '../../lib/dates'
 import { useWorkforce } from '../people/workforce'
 import { RequestSync } from '../sync/SyncStatus'
+import { t, tp, tr } from '../../i18n'
+import { leaveTypeLabel } from './requests'
 
 export function TimeOffPage() {
   const { state, dispatch } = useStore()
@@ -20,20 +22,22 @@ export function TimeOffPage() {
 
   return (
     <>
-      <PageHeader title="Time off" subtitle="Requests and upcoming time off across the company." />
+      <PageHeader title={t('nav.timeOff')} subtitle={t('timeoff.subtitle')} />
       {hiddenEor && (
         <p className="mb-4 rounded-theme bg-slate-100 px-4 py-3 text-sm text-slate-700">
-          Time off for international employees is managed by Pebl.{' '}
-          <Link to="/settings" className="font-medium text-brand-700 hover:underline">
-            Turn on Time off sync
-          </Link>{' '}
-          to see it here.
+          {tr('timeoff.hidden', {
+            link: (
+              <Link to="/settings" className="font-medium text-brand-700 hover:underline">
+                {t('timeoff.turnOn')}
+              </Link>
+            ),
+          })}
         </p>
       )}
 
       {pending.length > 0 && (
         <section className="mb-6">
-          <h2 className="mb-3 text-[17px] font-semibold text-slate-900">Pending approval</h2>
+          <h2 className="mb-3 text-[17px] font-semibold text-slate-900">{t('timeoff.pending')}</h2>
           <Card>
             <ul className="divide-y divide-slate-100">
               {pending.map((r) => {
@@ -44,34 +48,34 @@ export function TimeOffPage() {
                     <Avatar name={person?.name ?? ''} size="sm" />
                     <div className="flex-1">
                       <div className="flex items-center gap-2 font-medium text-slate-900">
-                        {person?.name} <Badge tone="brand">EOR · Pebl</Badge>
+                        {person?.name} <Badge tone="brand">{t('card.eor')}</Badge>
                       </div>
                       <div className="text-sm text-slate-600">
-                        {r.type} · {formatDate(r.from)} to {formatDate(r.to)} · {r.days} working days
+                        {leaveTypeLabel(r.type)} · {t('profile.range', { from: formatDate(r.from), to: formatDate(r.to) })} · {tp('to.workingDaysCount', r.days)}
                       </div>
                       <div className="mt-0.5 text-xs text-slate-500">
-                        Approver: {approver.name}, {person?.name.split(' ')[0]}'s manager, per your time off rule. You see it as an admin.
+                        {t('timeoff.approverNote', { approver: approver.name, name: person?.name.split(' ')[0] ?? '' })}
                       </div>
                     </div>
                     <Badge tone="warning" icon="clock">
-                      Waiting on {approver.name.split(' ')[0]}
+                      {t('to.waitingOn', { name: approver.name.split(' ')[0] })}
                     </Badge>
                     <Button
                       variant="secondary"
                       onClick={() => {
                         dispatch({ type: 'decideTimeOff', id: r.id, approve: false })
-                        toast('Request declined. Maria is notified.', 'info')
+                        toast(t('timeoff.declined'), 'info')
                       }}
                     >
-                      Decline
+                      {t('timeoff.decline')}
                     </Button>
                     <Button
                       onClick={() => {
                         dispatch({ type: 'decideTimeOff', id: r.id, approve: true })
-                        toast(`Approved. ${person?.name.split(' ')[0]}'s balance is updated and Pebl payroll is told.`)
+                        toast(t('timeoff.approvedToast', { name: person?.name.split(' ')[0] ?? '' }))
                       }}
                     >
-                      Approve as {approver.name.split(' ')[0]} (demo)
+                      {t('timeoff.approveAs', { name: approver.name.split(' ')[0] })}
                     </Button>
                   </li>
                 )
@@ -81,7 +85,7 @@ export function TimeOffPage() {
         </section>
       )}
 
-      <h2 className="mb-3 text-[17px] font-semibold text-slate-900">Approved</h2>
+      <h2 className="mb-3 text-[17px] font-semibold text-slate-900">{t('timeoff.approved')}</h2>
       <Card>
         <ul className="divide-y divide-slate-100">
           {rows.map((r) => (
@@ -90,13 +94,13 @@ export function TimeOffPage() {
               <div className="flex-1">
                 <div className="font-medium text-slate-900">{r.person.name}</div>
                 <div className="text-sm text-slate-600">
-                  {r.type} · {formatDate(r.from)} to {formatDate(r.to)}
+                  {leaveTypeLabel(r.type)} · {t('profile.range', { from: formatDate(r.from), to: formatDate(r.to) })}
                 </div>
                 {r.requestId && <RequestSyncById id={r.requestId} />}
               </div>
-              {r.person.employment === 'eor' && <Badge tone="brand">EOR · Pebl</Badge>}
+              {r.person.employment === 'eor' && <Badge tone="brand">{t('card.eor')}</Badge>}
               <Badge tone="success" icon="check">
-                Approved · {r.days} {r.days === 1 ? 'day' : 'days'}
+                {t('profile.approvedDays', { days: tp('common.days', r.days) })}
               </Badge>
             </li>
           ))}

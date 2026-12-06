@@ -9,6 +9,8 @@
 import type { TimeOffRequest } from '../timeoff/requests'
 import { EMPLOYEE_TASKS } from '../employee/tasks'
 import { statusLabel, type Hire, type HireStatus } from '../tracker/status'
+import { t, tp, type Vars } from '../../i18n'
+import type { MessageKey } from '../../i18n/en'
 
 export type SyncEventStatus = 'delivered' | 'failed' | 'queued'
 
@@ -16,8 +18,8 @@ export interface SyncEvent {
   id: string
   /** Technical name, shown small for engineers. */
   name: 'hire.submitted' | 'hire.status_changed' | 'onboarding.task_completed' | 'time_off.requested' | 'time_off.approved' | 'time_off.declined'
-  /** Plain-language description, what Priya reads. */
-  label: string
+  /** Plain-language description, what Priya reads: a dictionary key, shown in the current language (eventLabel). */
+  text: { key: MessageKey; vars?: Vars; taskId?: string }
   at: string
   status: SyncEventStatus
   attempts: number
@@ -36,16 +38,18 @@ export interface SyncState {
 
 export const initialSync: SyncState = { failNext: false, events: [] }
 
-const PLAIN: Partial<Record<HireStatus, (first: string) => string>> = {
-  submitted: (n) => `${n}'s hire was sent to Pebl`,
-  in_review: (n) => `Pebl started reviewing ${n}'s hire`,
-  contract_ready: (n) => `${n}'s contract is ready for your approval`,
-  approved_by_customer: (n) => `You approved ${n}'s contract`,
-  sent_to_employee: (n) => `Contract sent to ${n}`,
-  signed: (n) => `${n} signed the contract`,
-  onboarding: (n) => `${n} finished all onboarding tasks`,
-  active: (n) => `${n} started work`,
-  cancelled: (n) => `${n}'s hire was cancelled`,
+/** Statuses with their own sentence in the event log (sync.<status>); the rest use sync.statusFallback. */
+const PLAIN: HireStatus[] = ['submitted', 'in_review', 'contract_ready', 'approved_by_customer', 'sent_to_employee', 'signed', 'onboarding', 'active', 'cancelled']
+
+/** The event's sentence in the current language. */
+export function eventLabel(e: SyncEvent): string {
+  const vars: Vars = { ...e.text.vars }
+  if (e.text.taskId) vars.task = EMPLOYEE_TASKS.find((x) => x.id === e.text.taskId)?.label ?? e.text.taskId
+  if (e.text.key === 'sync.statusFallback' && e.hireTo) vars.status = statusLabel(e.hireTo, String(vars.name))
+  if (typeof vars.days === 'number') vars.days = tp('common.days', vars.days)
+  if (e.text.key === 'sync.requested' || e.text.key === 'sync.approved' || e.text.key === 'sync.declined')
+    vars.name = vars.name === '' ? t('sync.employee') : vars.name
+  return t(e.text.key, vars)
 }
 
 interface Snapshot {
@@ -63,14 +67,13 @@ export function recordSync<S extends Snapshot>(prev: S, next: S): S {
 
   if (b && a?.id === b.id) {
     const newTasks = b.tasksDone.filter((t) => !a.tasksDone.includes(t))
-    for (const t of newTasks) {
-      const task = EMPLOYEE_TASKS.find((x) => x.id === t)
-      drafts.push({ name: 'onboarding.task_completed', label: `${b.firstName} completed: ${task?.label ?? t}` })
+    for (const id of newTasks) {
+      drafts.push({ name: 'onboarding.task_completed', text: { key: 'sync.taskDone', vars: { name: b.firstName }, taskId: id } })
     }
     if (a.status !== b.status && b.status !== 'draft') {
       drafts.push({
         name: b.status === 'submitted' ? 'hire.submitted' : 'hire.status_changed',
-        label: PLAIN[b.status]?.(b.firstName) ?? `${b.firstName}'s hire: ${statusLabel(b.status, b.firstName)}`,
+        text: { key: PLAIN.includes(b.status) ? (`sync.${b.status}` as MessageKey) : 'sync.statusFallback', vars: { name: b.firstName } },
         hireFrom: a.status,
         hireTo: b.status,
       })
@@ -81,12 +84,12 @@ export function recordSync<S extends Snapshot>(prev: S, next: S): S {
   for (const r of next.timeOffRequests) {
     if (r.channel !== 'hrconnect') continue
     const before = prev.timeOffRequests.find((x) => x.id === r.id)
-    const who = b?.firstName ?? 'Employee'
-    if (!before) drafts.push({ name: 'time_off.requested', label: `${who} requested ${r.days} days off`, requestId: r.id })
+    const who = b?.firstName ?? ''
+    if (!before) drafts.push({ name: 'time_off.requested', text: { key: 'sync.requested', vars: { name: who, days: r.days } }, requestId: r.id })
     else if (before.status === 'pending' && r.status !== 'pending')
       drafts.push({
         name: r.status === 'approved' ? 'time_off.approved' : 'time_off.declined',
-        label: `${who}'s ${r.days} days off ${r.status === 'approved' ? 'approved' : 'declined'}`,
+        text: { key: r.status === 'approved' ? 'sync.approved' : 'sync.declined', vars: { name: who, days: r.days } },
         requestId: r.id,
       })
   }

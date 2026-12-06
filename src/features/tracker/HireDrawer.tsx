@@ -6,7 +6,7 @@ import { SpecialistButton } from '../../components/pebl'
 import { useToast } from '../../components/Toast'
 import { Badge, Button, ButtonLink, Callout, Drawer, EstimateTag } from '../../components/ui'
 import { countries } from '../../data/countries'
-import { formatDate, formatShortDate, parseDate } from '../../lib/dates'
+import { formatDate, formatShortDate, formatTime } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
 import { estimateCost } from '../quote/estimateCost'
 import type { NativeHire } from '../../data/hires'
@@ -22,6 +22,7 @@ import {
   statusLabel,
   waitingOn,
 } from './status'
+import { t, tr } from '../../i18n'
 
 export function HireDrawer({ onClose }: { onClose: () => void }) {
   const { state, dispatch } = useStore()
@@ -40,19 +41,19 @@ export function HireDrawer({ onClose }: { onClose: () => void }) {
     <Drawer
       title={
         <div className="flex items-center gap-2">
-          {hireName(hire)} <Badge tone="brand">EOR · Pebl</Badge>
+          {hireName(hire)} <Badge tone="brand">{t('card.eor')}</Badge>
         </div>
       }
       onClose={onClose}
       width="w-[560px]"
       footer={
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <PoweredByPebl />
-          <div className="flex gap-2">
+          <div className="ml-auto flex gap-2 [&>button]:whitespace-nowrap">
             <SpecialistButton />
             {hire.status !== 'active' && hire.status !== 'cancelled' && (
               <Button variant="danger" onClick={() => setConfirmCancel(true)}>
-                Cancel hire
+                {t('drawer.cancelHire')}
               </Button>
             )}
           </div>
@@ -60,17 +61,19 @@ export function HireDrawer({ onClose }: { onClose: () => void }) {
       }
     >
       <p className="text-sm text-slate-600">
-        {hire.title} · {hire.city}, {countries[hire.country].name} · Starts {formatDate(hire.startDate)}
+        {t('drawer.meta', { title: hire.title, city: hire.city, country: countries[hire.country].name, date: formatDate(hire.startDate) })}
       </p>
       <HireSyncLine />
 
       {/* Whose move it is, and what to do about it. */}
       <div className="mt-5 space-y-3">
         {stuck && (
-          <Callout tone="warning" icon="clock" title="Sync delayed. We'll retry automatically. Nothing is lost.">
-            Pebl has an update for {hire.firstName} that hasn't reached HRConnect yet. Until it arrives, you see the last status Pebl
-            confirmed: <span className="font-medium">{statusLabel(hire.status, hire.firstName)}</span>. Next automatic retry in about{' '}
-            {AUTO_RETRY_MS / 1000} seconds.
+          <Callout tone="warning" icon="clock" title={t('drawer.syncDelayed')}>
+            {tr('drawer.syncBody', {
+              name: hire.firstName,
+              status: <span className="font-medium">{statusLabel(hire.status, hire.firstName)}</span>,
+              seconds: AUTO_RETRY_MS / 1000,
+            })}
             <div className="mt-3">
               <RetryButton id={stuck.id} />
             </div>
@@ -87,10 +90,10 @@ export function HireDrawer({ onClose }: { onClose: () => void }) {
               <Button
                 onClick={() => {
                   dispatch({ type: 'approveContract' })
-                  toast('Contract approved.')
+                  toast(t('drawer.contractApproved'))
                 }}
               >
-                Approve contract
+                {t('drawer.approveContract')}
               </Button>
             </div>
           )}
@@ -99,10 +102,10 @@ export function HireDrawer({ onClose }: { onClose: () => void }) {
               <Button
                 onClick={() => {
                   dispatch({ type: 'payDeposit' })
-                  toast(`Deposit paid. Contract sent to ${hire.firstName}.`)
+                  toast(t('drawer.depositPaid', { name: hire.firstName }))
                 }}
               >
-                Pay deposit · {formatMoney(e.monthlyTotal, e.currency)}
+                {t('drawer.payDeposit', { amount: formatMoney(e.monthlyTotal, e.currency) })}
               </Button>
               <EstimateTag />
             </div>
@@ -119,12 +122,12 @@ export function HireDrawer({ onClose }: { onClose: () => void }) {
       {hasReached(hire, 'sent_to_employee') && (
         <div className="mt-3">
           <ButtonLink to="/employee" variant="secondary" icon="phone">
-            View as {hire.firstName}
+            {t('drawer.viewAs', { name: hire.firstName })}
           </ButtonLink>
         </div>
       )}
 
-      <h3 className="mt-6 text-sm font-semibold text-slate-900">Timeline</h3>
+      <h3 className="mt-6 text-sm font-semibold text-slate-900">{t('drawer.timeline')}</h3>
       <ol className="mt-3">
         {HAPPY_PATH.map((s, i) => {
           const at = reached(s)
@@ -146,10 +149,10 @@ export function HireDrawer({ onClose }: { onClose: () => void }) {
                 <div className="flex items-center justify-between gap-2">
                   <span className={`text-sm ${isCurrent ? 'font-semibold text-slate-900' : isDone ? 'text-slate-800' : 'text-slate-500'}`}>
                     {statusLabel(s, hire.firstName)}
-                    {isCurrent && <span className="sr-only"> (current)</span>}
+                    {isCurrent && <span className="sr-only">{t('drawer.current')}</span>}
                   </span>
                   <span className="text-xs text-slate-500">
-                    {at ? `${formatShortDate(at)}, ${timeOf(at)}` : isCurrent ? 'Now' : STATUS[s].expected}
+                    {at ? `${formatShortDate(at)}, ${formatTime(at)}` : isCurrent ? t('drawer.now') : STATUS[s].expected}
                   </span>
                 </div>
                 {isCurrent && <p className="mt-0.5 text-xs text-slate-600">{statusDescription(s, hire.firstName)}</p>}
@@ -158,12 +161,12 @@ export function HireDrawer({ onClose }: { onClose: () => void }) {
           )
         })}
       </ol>
-      {hire.status === 'cancelled' && <Callout tone="neutral" title="This hire was cancelled." />}
+      {hire.status === 'cancelled' && <Callout tone="neutral" title={t('drawer.cancelled')} />}
 
       {confirmCancel && (
         <div className="mt-4 rounded-theme border border-red-200 bg-red-50 p-4 text-sm">
-          <p className="font-medium text-red-900">Cancel {hireName(hire)}'s hire?</p>
-          <p className="mt-1 text-red-900">Pebl stops all work. If the contract was sent, {hire.firstName} is told it's withdrawn.</p>
+          <p className="font-medium text-red-900">{t('drawer.cancelQ', { name: hireName(hire) })}</p>
+          <p className="mt-1 text-red-900">{t('drawer.cancelBody', { name: hire.firstName })}</p>
           <div className="mt-3 flex gap-2">
             <Button
               variant="danger"
@@ -172,10 +175,10 @@ export function HireDrawer({ onClose }: { onClose: () => void }) {
                 setConfirmCancel(false)
               }}
             >
-              Yes, cancel hire
+              {t('drawer.yesCancel')}
             </Button>
             <Button variant="secondary" onClick={() => setConfirmCancel(false)}>
-              Keep hire
+              {t('drawer.keep')}
             </Button>
           </div>
         </div>
@@ -184,19 +187,15 @@ export function HireDrawer({ onClose }: { onClose: () => void }) {
   )
 }
 
-function timeOf(iso: string): string {
-  return new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' }).format(parseDate(iso)).toLowerCase()
-}
-
 export function NativeHireDrawer({ hire, onClose }: { hire: NativeHire; onClose: () => void }) {
   return (
     <Drawer title={hire.name} onClose={onClose}>
       <p className="text-sm text-slate-600">
-        {hire.title} · {hire.city}, {countries[hire.country].name} · Starts {formatDate(hire.startDate)}
+        {t('drawer.meta', { title: hire.title, city: hire.city, country: countries[hire.country].name, date: formatDate(hire.startDate) })}
       </p>
       <div className="mt-5">
         <Callout tone={hire.owner === 'you' ? 'warning' : 'info'} title={hire.waiting}>
-          Hired through your {hire.country} entity, using the standard HRConnect onboarding flow.
+          {t('drawer.native', { country: hire.country })}
         </Callout>
       </div>
     </Drawer>

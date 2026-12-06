@@ -1,4 +1,5 @@
 import type { CountryCode } from '../config/flags'
+import { t } from '../i18n'
 
 export interface Person {
   id: string
@@ -57,7 +58,13 @@ export const candidate = {
 /** Maria's named Pebl HR specialist (fictional). */
 export const specialist = {
   name: 'Inês Ferreira',
-  role: 'Pebl HR specialist, Portugal',
-  languages: 'Portuguese, English',
-  responseTime: 'Replies within 4 business hours',
+  get role() {
+    return t('specialist.role')
+  },
+  get languages() {
+    return t('specialist.languages')
+  },
+  get responseTime() {
+    return t('specialist.responseTime')
+  },
 }

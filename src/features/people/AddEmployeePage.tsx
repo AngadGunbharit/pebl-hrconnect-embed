@@ -12,6 +12,8 @@ import { countries, workCountries } from '../../data/countries'
 import { candidate, people } from '../../data/people'
 import { assessFeasibility } from '../quote/feasibility'
 import { FeasibilityCard, formatEarliest } from '../quote/FeasibilityCard'
+import { t, tr } from '../../i18n'
+import { formatNumber } from '../../lib/money'
 
 export function AddEmployeePage() {
   const [params] = useSearchParams()
@@ -26,23 +28,23 @@ export function AddEmployeePage() {
   return (
     <div className="max-w-3xl">
       <Link to="/people" className="mb-4 inline-flex items-center gap-1 text-sm text-slate-600 hover:text-slate-900">
-        <Icon name="arrowLeft" className="h-4 w-4" /> People
+        <Icon name="arrowLeft" className="h-4 w-4" /> {t('nav.people')}
       </Link>
-      <PageHeader title="Add employee" subtitle="Start with the basics. HRConnect tells you what's possible in each country." />
+      <PageHeader title={t('add.title')} subtitle={t('add.subtitle')} />
 
       <Card className="p-6">
         <div className="grid grid-cols-2 gap-4">
-          <TextField id="first" label="First name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
-          <TextField id="last" label="Last name" value={lastName} onChange={(e) => setLastName(e.target.value)} />
-          <TextField id="title" label="Job title" value={title} onChange={(e) => setTitle(e.target.value)} />
+          <TextField id="first" label={t('hire.firstName')} value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+          <TextField id="last" label={t('hire.lastName')} value={lastName} onChange={(e) => setLastName(e.target.value)} />
+          <TextField id="title" label={t('hire.jobTitle')} value={title} onChange={(e) => setTitle(e.target.value)} />
           <SelectField
             id="country"
-            label="Work country"
+            label={t('add.country')}
             value={country}
             onChange={(e) => setCountry(e.target.value as CountryCode)}
-            hint="Where the employee will live and work."
+            hint={t('add.countryHint')}
           >
-            <option value="">Select a country</option>
+            <option value="">{t('add.selectCountry')}</option>
             {workCountries.map((c) => (
               <option key={c} value={c}>
                 {countries[c].name}
@@ -56,7 +58,7 @@ export function AddEmployeePage() {
             <CountryOutcome
               country={country}
               onEntityContinue={() => {
-                toast(`${firstName} ${lastName} added to ${company.name}. (Demo: the standard HRConnect flow continues here.)`)
+                toast(t('add.added', { name: `${firstName} ${lastName}`, company: company.name }))
                 navigate('/people')
               }}
             />
@@ -64,8 +66,12 @@ export function AddEmployeePage() {
         )}
       </Card>
       <p className="mt-3 text-xs text-slate-500">
-        {company.name} has entities in {company.entities.map((c) => countries[c].name).join(' and ')}. {people.length} of{' '}
-        {company.headcount} people shown in this demo.
+        {t('add.entitiesFoot', {
+          company: company.name,
+          countries: company.entities.map((c) => countries[c].name).join(t('add.and')),
+          shown: people.length,
+          total: formatNumber(company.headcount),
+        })}
       </p>
     </div>
   )
@@ -80,10 +86,10 @@ function CountryOutcome({ country, onEntityContinue }: { country: CountryCode; o
       <div className="flex items-center justify-between rounded-theme bg-slate-50 p-4">
         <p className="text-sm text-slate-700">
           <Icon name="building" className="mr-1.5 inline h-4 w-4 align-[-3px]" />
-          You have an entity in {name}. Continue with your usual HRConnect onboarding.
+          {t('add.haveEntity', { country: name })}
         </p>
         <Button onClick={onEntityContinue} iconRight="arrowRight">
-          Continue
+          {t('common.continue')}
         </Button>
       </div>
     )
@@ -93,14 +99,14 @@ function CountryOutcome({ country, onEntityContinue }: { country: CountryCode; o
     return (
       <Callout
         tone="warning"
-        title={`You don't have an entity in ${name}.`}
+        title={t('add.noEntity', { country: name })}
         action={
           <ButtonLink to="/settings" variant="secondary">
-            Open Settings
+            {t('add.openSettings')}
           </ButtonLink>
         }
       >
-        International hiring is turned off for {company.name}. An admin can turn it on in Settings → Entitlements.
+        {t('add.eorOff', { company: company.name })}
       </Callout>
     )
   }
@@ -110,9 +116,9 @@ function CountryOutcome({ country, onEntityContinue }: { country: CountryCode; o
       <div className="rounded-theme border border-brand-200 bg-brand-50 p-5">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <div className="font-semibold text-slate-900">You don't have an entity in {name}. Pebl can hire for you.</div>
+            <div className="font-semibold text-slate-900">{t('add.assistedTitle', { country: name })}</div>
             <p className="mt-1 text-sm text-slate-700">
-              A Pebl specialist completes this hire. Expect 5 to 7 business days.
+              {t('add.assistedBody')}
             </p>
           </div>
           <PoweredByPebl />
@@ -121,7 +127,7 @@ function CountryOutcome({ country, onEntityContinue }: { country: CountryCode; o
           <AssistedFeasibility country={country} />
         </div>
         <div className="mt-4">
-          <SpecialistButton label="Request a specialist" variant="primary" />
+          <SpecialistButton label={t('add.requestSpecialist')} variant="primary" />
         </div>
       </div>
     )
@@ -134,10 +140,10 @@ function CountryOutcome({ country, onEntityContinue }: { country: CountryCode; o
           <Icon name="globe" className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" />
           <div>
             <div className="font-semibold text-slate-900">
-              You don't have an entity in {name}. Hire through Pebl.
+              {t('add.bannerTitle', { country: name })}
             </div>
             <p className="mt-1 text-sm text-slate-700">
-              See cost and timeline instantly, before you commit to anything.
+              {t('add.bannerBody')}
             </p>
           </div>
         </div>
@@ -145,7 +151,7 @@ function CountryOutcome({ country, onEntityContinue }: { country: CountryCode; o
       </div>
       <div className="mt-4 flex gap-2 pl-8">
         <ButtonLink to={`/quote/${country}`} iconRight="arrowRight">
-          See cost and timeline
+          {t('add.bannerCta')}
         </ButtonLink>
       </div>
     </div>
@@ -158,7 +164,7 @@ function AssistedFeasibility({ country }: { country: CountryCode }) {
   return (
     <FeasibilityCard f={f} showSpecialist={false}>
       <p className="mt-3 text-sm text-slate-800">
-        Earliest start: <span className="font-semibold">{formatEarliest(f.earliest)}</span>.
+        {tr('hire.earliestStart', { date: <span className="font-semibold">{formatEarliest(f.earliest)}</span> })}
       </p>
     </FeasibilityCard>
   )

@@ -11,10 +11,11 @@ import { formatMoney } from '../../lib/money'
 import { hasReached, statusLabel, type Hire } from '../tracker/status'
 import { EMPLOYEE_TASKS, TASK_COUNT, tasksLeft, type EmployeeTask } from './tasks'
 import { TimeOffSection } from './TimeOffSection'
+import { intlLocale, t, tp } from '../../i18n'
 
 type Screen = { name: 'home' } | { name: 'contract' } | { name: 'fullContract' } | { name: 'task'; task: EmployeeTask } | { name: 'timeoff' }
 
-export const SENSITIVE_NOTE = "Your bank and ID details go to Pebl only. Northwind Labs sees that they're complete, not the details."
+const sensitiveNote = () => t('phone.sensitive')
 
 /** Mobile button: 48px tall, full width. */
 const primaryBtn =
@@ -54,11 +55,11 @@ function NotYet() {
       <Brand />
       <p className="mt-6 text-sm text-slate-600">
         {hire && hire.status !== 'cancelled'
-          ? `Maria's welcome opens when her contract is ready. Right now: ${statusLabel(hire.status, hire.firstName).toLowerCase()}.`
-          : 'No hire in progress yet. Start one from Add employee.'}
+          ? t('phone.notYet', { status: statusLabel(hire.status, hire.firstName).toLocaleLowerCase(intlLocale()) })
+          : t('phone.noHire')}
       </p>
       <ButtonLink to={hire ? '/hiring?hire=current' : '/people/new'} variant="secondary" className="mt-6">
-        {hire ? 'Open the tracker' : 'Add employee'}
+        {hire ? t('phone.openTracker') : t('add.title')}
       </ButtonLink>
     </div>
   )
@@ -75,7 +76,7 @@ export function Brand() {
   )
 }
 
-export function BackButton({ onClick, label = 'Back' }: { onClick: () => void; label?: string }) {
+export function BackButton({ onClick, label = t('common.back') }: { onClick: () => void; label?: string }) {
   return (
     <button type="button" onClick={onClick} className="flex min-h-[44px] cursor-pointer items-center gap-1 text-sm font-medium text-slate-700">
       <Icon name="arrowLeft" className="h-4 w-4" /> {label}
@@ -102,21 +103,20 @@ function HomeScreen({ hire, go }: { hire: Hire; go: (s: Screen) => void }) {
       </div>
 
       <section className="rounded-2xl bg-brand-700 p-5 text-white">
-        <h2 className="text-2xl font-semibold leading-tight">Welcome to Northwind Labs, {hire.firstName}.</h2>
+        <h2 className="text-2xl font-semibold leading-tight">{t('phone.welcome', { name: hire.firstName })}</h2>
         <p className="mt-2 text-[15px] leading-snug text-brand-50">
-          {hire.title}, on {manager?.name.split(' ')[0]}'s {hire.department} team.
+          {t('phone.team', { title: hire.title, manager: manager?.name.split(' ')[0] ?? '', department: hire.department })}
         </p>
         <div className="mt-4 flex items-center gap-2 text-sm">
           <Icon name="calendar" className="h-4 w-4" />
-          {hire.status === 'active' ? `Started ${formatDate(hire.startDate)}` : `First day: ${formatDate(hire.startDate)}`}
+          {t(hire.status === 'active' ? 'phone.started' : 'phone.firstDay', { date: formatDate(hire.startDate) })}
         </div>
       </section>
 
       <section className="rounded-2xl border border-slate-200 p-4">
-        <h3 className="font-semibold text-slate-900">Who do I work for?</h3>
+        <h3 className="font-semibold text-slate-900">{t('phone.whoTitle')}</h3>
         <p className="mt-1 text-[15px] leading-snug text-slate-700">
-          You work for {company.name}. Pebl is your legal employer in {countries[hire.country].name}, which means Pebl runs
-          your contract, payroll and benefits under Portuguese law.
+          {t('phone.whoBody', { company: company.name, country: countries[hire.country].name })}
         </p>
       </section>
 
@@ -127,8 +127,8 @@ function HomeScreen({ hire, go }: { hire: Hire; go: (s: Screen) => void }) {
           className="flex min-h-[56px] w-full cursor-pointer items-center justify-between rounded-2xl bg-amber-50 p-4 text-left ring-1 ring-amber-200"
         >
           <span>
-            <span className="block font-semibold text-amber-950">Your contract is ready to sign</span>
-            <span className="block text-sm text-amber-900">Takes about 3 minutes</span>
+            <span className="block font-semibold text-amber-950">{t('phone.contractReady')}</span>
+            <span className="block text-sm text-amber-900">{t('phone.threeMin')}</span>
           </span>
           <Icon name="chevronRight" className="h-5 w-5 text-amber-900" />
         </button>
@@ -136,18 +136,18 @@ function HomeScreen({ hire, go }: { hire: Hire; go: (s: Screen) => void }) {
 
       <section className="rounded-2xl border border-slate-200 p-4">
         <div className="flex items-center justify-between">
-          <h3 className="font-semibold text-slate-900">{left === 0 ? 'Ready for day one' : 'Before day one'}</h3>
+          <h3 className="font-semibold text-slate-900">{left === 0 ? t('phone.readyDayOne') : t('phone.beforeDayOne')}</h3>
           <span className="text-sm text-slate-600">
-            {done} of {TASK_COUNT} done
+            {t('phone.doneOf', { done, total: TASK_COUNT })}
           </span>
         </div>
-        <div className="mt-2 h-2 rounded-full bg-slate-100" role="progressbar" aria-valuemin={0} aria-valuemax={TASK_COUNT} aria-valuenow={done} aria-label="Onboarding progress">
+        <div className="mt-2 h-2 rounded-full bg-slate-100" role="progressbar" aria-valuemin={0} aria-valuemax={TASK_COUNT} aria-valuenow={done} aria-label={t('phone.progress')}>
           <div className="h-2 rounded-full bg-brand-600 transition-all duration-300" style={{ width: `${(done / TASK_COUNT) * 100}%` }} />
         </div>
         {left === 0 ? (
           <p className="mt-3 flex items-start gap-2 text-sm text-emerald-800">
             <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0" />
-            All set. Your laptop ships this week, and Sam will see you on {formatDate(hire.startDate)}.
+            {t('phone.allSet', { date: formatDate(hire.startDate) })}
           </p>
         ) : (
           <ul className="mt-3 space-y-1">
@@ -170,9 +170,9 @@ function HomeScreen({ hire, go }: { hire: Hire; go: (s: Screen) => void }) {
                     <span className="min-w-0 flex-1">
                       <span className={`block text-sm font-medium ${isDone ? 'text-slate-500 line-through' : 'text-slate-900'}`}>
                         {task.label}
-                        <span className="sr-only">{isDone ? ' (done)' : ' (to do)'}</span>
+                        <span className="sr-only">{isDone ? t('phone.srDone') : t('phone.srTodo')}</span>
                       </span>
-                      <span className="block text-xs text-slate-600">{!signed ? 'Opens after you sign' : task.detail}</span>
+                      <span className="block text-xs text-slate-600">{!signed ? t('phone.afterSign') : task.detail}</span>
                     </span>
                     {signed && !isDone && <Icon name="chevronRight" className="h-4 w-4 text-slate-400" />}
                   </button>
@@ -183,7 +183,7 @@ function HomeScreen({ hire, go }: { hire: Hire; go: (s: Screen) => void }) {
         )}
         <p className="mt-3 flex items-start gap-1.5 text-xs text-slate-500">
           <Icon name="lock" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          {SENSITIVE_NOTE}
+          {sensitiveNote()}
         </p>
       </section>
 
@@ -196,8 +196,8 @@ function HomeScreen({ hire, go }: { hire: Hire; go: (s: Screen) => void }) {
           <span className="flex items-center gap-3">
             <Icon name="calendar" className="h-5 w-5 text-brand-700" />
             <span>
-              <span className="block font-semibold text-slate-900">Time off</span>
-              <span className="block text-sm text-slate-600">Request leave and see your balance</span>
+              <span className="block font-semibold text-slate-900">{t('nav.timeOff')}</span>
+              <span className="block text-sm text-slate-600">{t('phone.timeOffSub')}</span>
             </span>
           </span>
           <Icon name="chevronRight" className="h-5 w-5 text-slate-400" />
@@ -205,25 +205,25 @@ function HomeScreen({ hire, go }: { hire: Hire; go: (s: Screen) => void }) {
       )}
 
       <section className="rounded-2xl border border-slate-200 p-4">
-        <h3 className="font-semibold text-slate-900">Your Pebl HR specialist</h3>
+        <h3 className="font-semibold text-slate-900">{t('phone.specialist')}</h3>
         <div className="mt-3 flex items-center gap-3">
           <Avatar name={specialist.name} tone="brand" />
           <div className="text-sm">
             <div className="font-medium text-slate-900">{specialist.name}</div>
             <div className="text-slate-600">
-              Speaks {specialist.languages}. {specialist.responseTime}.
+              {t('phone.speaks', { languages: specialist.languages, responseTime: specialist.responseTime })}
             </div>
           </div>
         </div>
         <button
           type="button"
-          onClick={() => toast(`Welcome call booked with ${specialist.name.split(' ')[0]}: ${formatDate(call)}, 10:00 Lisbon time.`)}
+          onClick={() => toast(t('phone.callBooked', { name: specialist.name.split(' ')[0], date: formatDate(call) }))}
           className="mt-3 flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 hover:bg-slate-50"
         >
-          <Icon name="calendar" className="h-4 w-4" /> Book welcome call
+          <Icon name="calendar" className="h-4 w-4" /> {t('phone.bookCall')}
         </button>
         <p className="mt-2 text-xs text-slate-500">
-          For pay, contract or benefit questions. Questions about your work go to {manager?.name.split(' ')[0]}.
+          {t('phone.specialistFor', { manager: manager?.name.split(' ')[0] ?? '' })}
         </p>
       </section>
     </div>
@@ -243,25 +243,26 @@ function ContractScreen({ hire, onBack, onReadFull }: { hire: Hire; onBack: () =
   const instalment = Math.round(hire.salary / c.instalments)
 
   const rows: [string, React.ReactNode][] = [
-    ['Role', `${hire.title}, ${hire.department}`],
-    ['Start date', formatDate(hire.startDate)],
+    [t('hire.role'), `${hire.title}, ${hire.department}`],
+    [t('hire.startDate'), formatDate(hire.startDate)],
     [
-      'Salary',
+      t('contract.salary'),
       <>
-        {formatMoney(hire.salary, c.currency)} a year, in {c.instalments} payments of {formatMoney(instalment, c.currency)} <EstimateTag />
+        {t('contract.salaryValue', { amount: formatMoney(hire.salary, c.currency), n: c.instalments, instalment: formatMoney(instalment, c.currency) })}{' '}
+        <EstimateTag />
       </>,
     ],
-    ['Paid leave', `${hire.terms.annualLeaveDays} working days a year`],
-    ['Probation', `${hire.terms.probationDays} days`],
-    ['Notice', '30 days from you during your first 2 years'],
-    ['Employer', `Pebl, on behalf of ${company.name}`],
+    [t('contract.leave'), t('contract.leaveValue', { days: hire.terms.annualLeaveDays })],
+    [t('profile.probation'), tp('common.days', Number(hire.terms.probationDays))],
+    [t('contract.notice'), t('contract.noticeValue')],
+    [t('contract.employer'), t('contract.employerValue', { company: company.name })],
   ]
 
   return (
     <div className="px-5 pb-8 pt-3">
       <BackButton onClick={onBack} />
-      <h2 className="text-xl font-semibold text-slate-900">Your employment contract</h2>
-      <p className="mt-1 text-sm text-slate-600">The summary first. Checked against Portuguese law by Pebl.</p>
+      <h2 className="text-xl font-semibold text-slate-900">{t('contract.title')}</h2>
+      <p className="mt-1 text-sm text-slate-600">{t('contract.summary')}</p>
 
       <dl className="mt-4 divide-y divide-slate-100 rounded-2xl border border-slate-200 px-4">
         {rows.map(([label, value]) => (
@@ -278,13 +279,13 @@ function ContractScreen({ hire, onBack, onReadFull }: { hire: Hire; onBack: () =
         className="mt-3 flex min-h-[48px] w-full cursor-pointer items-center justify-between rounded-xl border border-slate-300 px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50"
       >
         <span className="flex items-center gap-2">
-          <Icon name="file" className="h-4 w-4" /> Read full contract
+          <Icon name="file" className="h-4 w-4" /> {t('contract.readFull')}
         </span>
         <Icon name="chevronRight" className="h-4 w-4" />
       </button>
 
       <label htmlFor="signature" className="mt-5 block text-sm font-medium text-slate-800">
-        Type your full name to sign
+        {t('contract.typeName')}
       </label>
       <input
         id="signature"
@@ -294,7 +295,7 @@ function ContractScreen({ hire, onBack, onReadFull }: { hire: Hire; onBack: () =
         autoComplete="name"
         className="mt-1.5 block min-h-[48px] w-full rounded-xl border border-slate-300 px-4 font-serif text-lg italic focus:outline-none focus:ring-2 focus:ring-brand-500"
       />
-      {signature && !nameMatches && <p className="mt-1.5 text-xs text-slate-600">Type your name exactly as it appears: {fullName}.</p>}
+      {signature && !nameMatches && <p className="mt-1.5 text-xs text-slate-600">{t('contract.exact', { name: fullName })}</p>}
 
       <label className="mt-3 flex min-h-[44px] cursor-pointer items-start gap-3 text-sm text-slate-800">
         <input
@@ -303,7 +304,7 @@ function ContractScreen({ hire, onBack, onReadFull }: { hire: Hire; onBack: () =
           onChange={(e) => setAccepted(e.target.checked)}
           className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-brand-700"
         />
-        I have read the contract and agree to its terms.
+        {t('contract.agree')}
       </label>
 
       <button
@@ -311,12 +312,12 @@ function ContractScreen({ hire, onBack, onReadFull }: { hire: Hire; onBack: () =
         disabled={!accepted || !nameMatches}
         onClick={() => {
           dispatch({ type: 'signContract' })
-          toast('Contract signed. Welcome to Northwind Labs!')
+          toast(t('contract.signed'))
           onBack()
         }}
         className={`mt-4 ${primaryBtn}`}
       >
-        Sign
+        {t('contract.sign')}
       </button>
     </div>
   )
@@ -325,20 +326,20 @@ function ContractScreen({ hire, onBack, onReadFull }: { hire: Hire; onBack: () =
 function FullContract({ hire, onBack }: { hire: Hire; onBack: () => void }) {
   const c = countries[hire.country]
   const sections: [string, string][] = [
-    ['1. Parties', `Pebl (the Employer) employs ${hire.firstName} ${hire.lastName} (the Employee) to work for ${company.name} (the Client) in ${c.name}.`],
-    ['2. Role and place of work', `The Employee works as ${hire.title} in ${hire.city}, reporting day to day to a manager at ${company.name}.`],
-    ['3. Start date and term', `Employment starts on ${formatDate(hire.startDate)} and has no fixed end date.`],
-    ['4. Pay', `${formatMoney(hire.salary, c.currency)} gross a year, paid in ${c.instalments} instalments, including holiday and Christmas allowances.`],
-    ['5. Working time', `${hire.terms.weeklyHours} hours a week, Monday to Friday.`],
-    ['6. Holidays', `${hire.terms.annualLeaveDays} working days of paid leave a year, plus public holidays.`],
-    ['7. Probation', `The first ${hire.terms.probationDays} days are a probation period.`],
-    ['8. Ending employment', 'Either side may end employment with the notice required by Portuguese law.'],
+    [t('contract.s1'), t('contract.s1b', { name: `${hire.firstName} ${hire.lastName}`, company: company.name, country: c.name })],
+    [t('contract.s2'), t('contract.s2b', { title: hire.title, city: hire.city, company: company.name })],
+    [t('contract.s3'), t('contract.s3b', { date: formatDate(hire.startDate) })],
+    [t('contract.s4'), t('contract.s4b', { amount: formatMoney(hire.salary, c.currency), n: c.instalments })],
+    [t('contract.s5'), t('contract.s5b', { hours: hire.terms.weeklyHours })],
+    [t('contract.s6'), t('contract.s6b', { days: hire.terms.annualLeaveDays })],
+    [t('contract.s7'), t('contract.s7b', { days: hire.terms.probationDays })],
+    [t('contract.s8'), t('contract.s8b')],
   ]
   return (
     <div className="px-5 pb-8 pt-3">
-      <BackButton onClick={onBack} label="Back to summary" />
-      <div className="rounded-xl bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900">Sample text for this demo. Not a real contract.</div>
-      <h2 className="mt-3 text-xl font-semibold text-slate-900">Employment contract</h2>
+      <BackButton onClick={onBack} label={t('contract.backSummary')} />
+      <div className="rounded-xl bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900">{t('contract.sample')}</div>
+      <h2 className="mt-3 text-xl font-semibold text-slate-900">{t('contract.heading')}</h2>
       <div className="mt-3 space-y-3 text-sm leading-relaxed text-slate-700">
         {sections.map(([title, body]) => (
           <section key={title}>
@@ -366,7 +367,7 @@ function TaskForm({ task, onBack }: { task: EmployeeTask; onBack: () => void }) 
         e.preventDefault()
         if (!complete) return
         dispatch({ type: 'completeEmployeeTask', id: task.id })
-        toast(`${task.label}: done.`)
+        toast(t('task.done', { task: task.label }))
         onBack()
       }}
     >
@@ -401,15 +402,15 @@ function TaskForm({ task, onBack }: { task: EmployeeTask; onBack: () => void }) 
           </div>
         ))}
       </div>
-      <p className="mt-3 text-xs text-slate-500">Sample values for the demo.</p>
+      <p className="mt-3 text-xs text-slate-500">{t('task.sampleValues')}</p>
       {task.sensitive && (
         <p className="mt-3 flex items-start gap-1.5 rounded-xl bg-slate-50 p-3 text-xs text-slate-700">
           <Icon name="lock" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          {SENSITIVE_NOTE}
+          {sensitiveNote()}
         </p>
       )}
       <button type="submit" disabled={!complete} className={`mt-5 ${primaryBtn}`}>
-        Save
+        {t('common.save')}
       </button>
     </form>
   )

@@ -3,6 +3,7 @@ import { Icon, type IconName } from '../../components/Icon'
 import { SpecialistButton } from '../../components/pebl'
 import { formatDate, formatShortDate } from '../../lib/dates'
 import type { Feasibility, FeasibilityTier } from './feasibility'
+import { t } from '../../i18n'
 
 const STYLE: Record<FeasibilityTier, { box: string; icon: IconName; pill: string }> = {
   eligible: { box: 'border-emerald-200 bg-emerald-50', icon: 'check', pill: 'bg-emerald-700 text-slate-50' },
@@ -13,13 +14,13 @@ const STYLE: Record<FeasibilityTier, { box: string; icon: IconName; pill: string
 
 /** "Mon, Mar 1, 2027", or "Mar 29 to Apr 26" for a range. */
 export function formatEarliest(e: Feasibility['earliest']): string {
-  return e.to ? `${formatShortDate(e.from)} to ${formatShortDate(e.to)}` : formatDate(e.from)
+  return e.to ? t('feas.range', { from: formatShortDate(e.from), to: formatShortDate(e.to) }) : formatDate(e.from)
 }
 
 export function FeasibilityCard({ f, children, showSpecialist = true }: { f: Feasibility; children?: ReactNode; showSpecialist?: boolean }) {
   const s = STYLE[f.tier]
   return (
-    <section className={`rounded-theme border p-5 ${s.box}`} aria-label={`Feasibility: ${f.label}`}>
+    <section className={`rounded-theme border p-5 ${s.box}`} aria-label={t('feas.aria', { label: f.label })}>
       <div className="flex items-center gap-2">
         <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${s.pill}`}>
           <Icon name={s.icon} className="h-3.5 w-3.5" />
@@ -47,7 +48,7 @@ export function FeasibilityCard({ f, children, showSpecialist = true }: { f: Fea
               <span>
                 <span className="text-slate-900">{c.issue}</span>
                 <span className="mt-0.5 block text-slate-700">
-                  <span className="font-semibold">Fix:</span> {c.fix}
+                  <span className="font-semibold">{t('feas.fix')}</span> {c.fix}
                 </span>
               </span>
             </li>
@@ -59,10 +60,10 @@ export function FeasibilityCard({ f, children, showSpecialist = true }: { f: Fea
 
       {f.tier === 'specialist' && showSpecialist && (
         <div className="mt-3">
-          <SpecialistButton label="Talk to a specialist" variant="secondary" />
+          <SpecialistButton label={t('feas.talk')} variant="secondary" />
         </div>
       )}
-      <p className="mt-3 text-xs text-slate-600">Estimate · illustrative · not legal advice</p>
+      <p className="mt-3 text-xs text-slate-600">{t('feas.footnote')}</p>
     </section>
   )
 }

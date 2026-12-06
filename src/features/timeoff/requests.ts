@@ -5,6 +5,8 @@
 import { countryConfig, customer } from '../../config/flags'
 import { formatDate, parseDate } from '../../lib/dates'
 import type { Hire } from '../tracker/status'
+import { t } from '../../i18n'
+import type { MessageKey } from '../../i18n/en'
 
 export interface TimeOffRequest {
   id: string
@@ -56,16 +58,18 @@ export function balance(hire: Hire, requests: TimeOffRequest[]) {
 }
 
 export function validateRequest(hire: Hire, requests: TimeOffRequest[], from: string, to: string): string | undefined {
-  if (!from || !to) return 'Pick the first and last day of your leave.'
-  if (from < hire.startDate) return `Leave can start from your first day, ${formatDate(hire.startDate)}.`
-  if (to < from) return 'The last day must be on or after the first day.'
+  if (!from || !to) return t('leave.pickDays')
+  if (from < hire.startDate) return t('leave.fromFirstDay', { date: formatDate(hire.startDate) })
+  if (to < from) return t('leave.lastAfterFirst')
   const days = countWorkingDays(from, to)
-  if (days === 0) return 'These dates fall on a weekend. Pick at least one working day.'
+  if (days === 0) return t('leave.weekend')
   const { available } = balance(hire, requests)
-  if (days > available) return `You have ${available} working days available. This request needs ${days}.`
+  if (days > available) return t('leave.notEnough', { available, days })
   return undefined
 }
 
 /** Consultant tip, illustrative: leave in the year of hire in Portugal. */
-export const PORTUGAL_ACCRUAL_TIP =
-  'In Portugal, leave in your year of hire builds up at 2 working days per full month worked, up to 20, and can usually be taken after 6 months. Pebl checks this when it reviews your request.'
+export const portugalAccrualTip = () => t('leave.ptTip')
+
+/** Leave types are stored in English ("Vacation") and shown in the current language. */
+export const leaveTypeLabel = (type: string) => t(`leave.${type}` as MessageKey)

@@ -11,14 +11,17 @@ import { useHrHire } from '../features/sync/SyncStatus'
 import { headcountLine, useWorkforce } from '../features/people/workforce'
 import { useColorScheme } from './colorScheme'
 import { useStore } from './store'
+import { LOCALES, t, tr, useLocale, type Locale } from '../i18n'
+import type { MessageKey } from '../i18n/en'
+import { findPerson } from '../data/people'
 
-const nav: { to: string; label: string; icon: IconName }[] = [
-  { to: '/', label: 'Home', icon: 'home' },
-  { to: '/people', label: 'People', icon: 'users' },
-  { to: '/hiring', label: 'Hiring', icon: 'briefcase' },
-  { to: '/time-off', label: 'Time off', icon: 'calendar' },
-  { to: '/reports', label: 'Reports', icon: 'chart' },
-  { to: '/settings', label: 'Settings', icon: 'settings' },
+const nav: { to: string; label: MessageKey; icon: IconName }[] = [
+  { to: '/', label: 'nav.home', icon: 'home' },
+  { to: '/people', label: 'nav.people', icon: 'users' },
+  { to: '/hiring', label: 'nav.hiring', icon: 'briefcase' },
+  { to: '/time-off', label: 'nav.timeOff', icon: 'calendar' },
+  { to: '/reports', label: 'nav.reports', icon: 'chart' },
+  { to: '/settings', label: 'nav.settings', icon: 'settings' },
 ]
 
 const initials = (name: string) =>
@@ -31,10 +34,10 @@ const initials = (name: string) =>
 /** Breadcrumb label for the current route: the nav section it belongs to. */
 function useSection(): string {
   const { pathname } = useLocation()
-  if (pathname.startsWith('/quote') || pathname.startsWith('/hire')) return 'Hire internationally'
-  if (pathname.startsWith('/credits')) return 'Credits'
+  if (pathname.startsWith('/quote') || pathname.startsWith('/hire')) return t('nav.hireInternationally')
+  if (pathname.startsWith('/credits')) return t('nav.credits')
   const first = `/${pathname.split('/')[1] ?? ''}`
-  return nav.find((n) => n.to === first)?.label ?? 'Home'
+  return t(nav.find((n) => n.to === first)?.label ?? 'nav.home')
 }
 
 export function Shell() {
@@ -63,7 +66,7 @@ export function Shell() {
           </div>
         </div>
 
-        <nav aria-label="Main" className="flex-1 px-3 py-2">
+        <nav aria-label={t('nav.main')} className="flex-1 px-3 py-2">
           <ul className="space-y-0.5">
             {nav.map((item) => (
               <li key={item.to}>
@@ -80,10 +83,10 @@ export function Shell() {
                     <>
                       {isActive && <span className="absolute inset-y-2 left-0 w-[3px] rounded-r bg-brand-600" aria-hidden />}
                       <Icon name={item.icon} className={`h-5 w-5 ${isActive ? 'text-brand-700' : 'text-slate-500'}`} />
-                      {item.label}
+                      {t(item.label)}
                       {item.to === '/hiring' && needsYou > 0 && (
                         <span className="ml-auto rounded-md bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-900">
-                          {needsYou} for you
+                          {t('nav.forYou', { n: needsYou })}
                         </span>
                       )}
                     </>
@@ -97,11 +100,11 @@ export function Shell() {
         <div className="mx-6 mb-5 space-y-1 text-xs text-slate-600">
           {state.flags.eor_hiring && (
             <p>
-              International hiring by <span className="font-semibold text-slate-900">Pebl</span>
+              {tr('shell.internationalBy', { pebl: <span className="font-semibold text-slate-900">Pebl</span> })}
             </p>
           )}
           <NavLink to="/credits" className="inline-block hover:text-slate-900 hover:underline">
-            Credits
+            {t('nav.credits')}
           </NavLink>
         </div>
       </aside>
@@ -110,17 +113,18 @@ export function Shell() {
         {/* z-30 keeps the header and its alerts popover above page content. */}
         <header className="relative z-30 flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-surface px-8">
           <div className="flex items-center gap-4">
-            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm">
+            <nav aria-label={t('nav.breadcrumb')} className="flex items-center gap-2 text-sm">
               <span className="text-slate-500">{company.name}</span>
               <Icon name="chevronRight" className="h-4 w-4 text-slate-400" />
               <span className="font-semibold text-slate-900">{section}</span>
             </nav>
-            <span className="text-xs text-slate-600" aria-label="Demo clock">
+            <span className="text-xs text-slate-600" aria-label={t('shell.demoClock')}>
               <Icon name="clock" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />
               {formatClock(state.now)}
             </span>
           </div>
           <div className="flex items-center gap-3">
+            <LanguagePicker />
             <ColorSchemeToggle />
             <AlertsBell />
             <span className="h-6 w-px bg-slate-200" aria-hidden />
@@ -128,7 +132,7 @@ export function Shell() {
               <Avatar name="Priya Shah" size="sm" tone="brand" />
               <div className="text-sm leading-tight">
                 <div className="font-medium text-slate-900">Priya Shah</div>
-                <div className="text-xs text-slate-500">Head of People · Admin</div>
+                <div className="text-xs text-slate-500">{findPerson('priya-shah')?.title} · {t('shell.admin')}</div>
               </div>
             </div>
           </div>
@@ -151,11 +155,33 @@ function ColorSchemeToggle() {
       type="button"
       onClick={toggle}
       aria-pressed={dark}
-      aria-label="Dark mode"
-      title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+      aria-label={t('shell.darkMode')}
+      title={dark ? t('shell.toLight') : t('shell.toDark')}
       className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-slate-600 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900"
     >
       <Icon name={dark ? 'sun' : 'moon'} className="h-5 w-5" />
     </button>
+  )
+}
+
+/** The language of the whole app: labels, dates, numbers, money and country names. */
+function LanguagePicker() {
+  const { locale, setLocale } = useLocale()
+  return (
+    <label className="relative flex items-center">
+      <span className="sr-only">{t('shell.language')}</span>
+      <Icon name="globe" className="pointer-events-none absolute left-3 h-4 w-4 text-slate-500" />
+      <select
+        value={locale}
+        onChange={(e) => setLocale(e.target.value as Locale)}
+        className="h-10 cursor-pointer appearance-none rounded-full border border-slate-200 bg-surface pl-9 pr-4 text-sm text-slate-900 transition-colors duration-150 hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
+      >
+        {LOCALES.map((l) => (
+          <option key={l.id} value={l.id} lang={l.intl}>
+            {l.label}
+          </option>
+        ))}
+      </select>
+    </label>
   )
 }

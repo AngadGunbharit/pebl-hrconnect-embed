@@ -1,4 +1,6 @@
 import type { CountryCode } from '../config/flags'
+import { t } from '../i18n'
+import { formatTime } from '../lib/dates'
 
 export const company = {
   name: 'Northwind Labs',
@@ -32,6 +34,10 @@ export const DEMO_START = '2027-02-15T09:04:00Z'
 
 export const ceoMessage = {
   fromId: 'alex-morgan',
-  time: '9:04 am',
-  text: 'We found a great engineer in Lisbon. Can we get her started March 1?',
+  get time() {
+    return formatTime(DEMO_START)
+  },
+  get text() {
+    return t('ceo.text')
+  },
 }

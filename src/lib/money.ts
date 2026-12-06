@@ -1,5 +1,7 @@
+import { intlLocale } from '../i18n'
+
 export function formatMoney(amount: number, currency: string, opts: { compact?: boolean } = {}): string {
-  return new Intl.NumberFormat('en-US', {
+  return new Intl.NumberFormat(intlLocale(), {
     style: 'currency',
     currency,
     maximumFractionDigits: opts.compact ? 1 : 0,
@@ -9,5 +11,5 @@ export function formatMoney(amount: number, currency: string, opts: { compact?: 
 }
 
 export function formatNumber(n: number): string {
-  return new Intl.NumberFormat('en-US').format(n)
+  return new Intl.NumberFormat(intlLocale()).format(n)
 }

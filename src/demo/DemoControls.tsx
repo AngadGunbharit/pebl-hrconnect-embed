@@ -9,6 +9,7 @@ import { FlagToggles } from '../features/settings/SettingsPage'
 import { blockerFor, nextApprover, nextStatus, statusLabel } from '../features/tracker/status'
 import { formatClock } from '../lib/dates'
 import { DEMO_STEPS } from './seeds'
+import { t } from '../i18n'
 
 /** Presenter controls. Floating button bottom-right; the D key toggles the drawer. */
 export function DemoControls() {
@@ -20,8 +21,8 @@ export function DemoControls() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement
-      const typing = t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable
+      const el = e.target as HTMLElement
+      const typing = el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable
       if (typing || e.metaKey || e.ctrlKey || e.altKey) return
       if (e.key === 'd' || e.key === 'D') setOpen((o) => !o)
     }
@@ -46,14 +47,14 @@ export function DemoControls() {
   const approver = hire?.status === 'draft' ? nextApprover(hire) : undefined
   const blocker = hire ? blockerFor(hire) : null
   const advanceHint = !hire
-    ? 'No hire yet'
+    ? t('demo.noHire')
     : blocker
-      ? `Blocked: ${blocker.label}`
+      ? t('demo.blocked', { label: blocker.label })
       : approver
-        ? `Next: approval by ${approver.role}`
+        ? t('demo.nextApproval', { role: approver.role })
         : next
-          ? `Next: ${statusLabel(next, hire.firstName)}`
-          : 'Nothing left to advance'
+          ? t('demo.next', { status: statusLabel(next, hire.firstName) })
+          : t('demo.nothingLeft')
 
   const jump = (n: number) => {
     const step = DEMO_STEPS.find((s) => s.n === n)!
@@ -68,17 +69,17 @@ export function DemoControls() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         className="fixed bottom-5 right-5 z-30 flex cursor-pointer items-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-50 shadow-lg hover:bg-slate-800"
-        aria-label="Open demo controls (D)"
+        aria-label={t('demo.open')}
       >
-        <Icon name="play" className="h-4 w-4" /> Demo
+        <Icon name="play" className="h-4 w-4" /> {t('demo.button')}
         <kbd className="rounded bg-slate-700 px-1.5 text-xs font-medium">D</kbd>
       </button>
 
       {open && (
-        <Drawer title="Demo controls" onClose={() => setOpen(false)} width="w-[400px]">
+        <Drawer title={t('demo.title')} onClose={() => setOpen(false)} width="w-[400px]">
           <div className="space-y-6">
             <section>
-              <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Clock</div>
+              <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t('demo.clock')}</div>
               <div className="mt-1 text-sm font-medium text-slate-900">{formatClock(state.now)}</div>
               <div className="mt-3 flex gap-2">
                 <Button
@@ -88,10 +89,10 @@ export function DemoControls() {
                     dispatch({ type: 'reset' })
                     navigate('/')
                     setOpen(false)
-                    toast('Demo reset to Monday, 9:04 am.', 'info')
+                    toast(t('demo.resetToast'), 'info')
                   }}
                 >
-                  Reset demo
+                  {t('demo.reset')}
                 </Button>
                 <Button
                   icon="fastForward"
@@ -100,17 +101,17 @@ export function DemoControls() {
                     dispatch({ type: 'advance' })
                   }}
                 >
-                  Advance time
+                  {t('demo.advance')}
                 </Button>
               </div>
               <p className="mt-2 text-xs text-slate-600" role="status">
-                {hire && `Now: ${statusLabel(hire.status, hire.firstName)}. `}
+                {hire && t('demo.now', { status: statusLabel(hire.status, hire.firstName) })}
                 {advanceHint}
               </p>
             </section>
 
             <section>
-              <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Integration</div>
+              <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t('demo.integration')}</div>
               <div className="mt-2 flex items-center gap-2">
                 <Button
                   variant="secondary"
@@ -118,45 +119,45 @@ export function DemoControls() {
                   disabled={state.sync.failNext}
                   onClick={() => {
                     dispatch({ type: 'simulateSyncFailure', on: true })
-                    toast('The next update from Pebl will fail to reach HRConnect.', 'info')
+                    toast(t('demo.failToast'), 'info')
                   }}
                 >
-                  Simulate sync failure
+                  {t('demo.simulate')}
                 </Button>
                 {state.sync.failNext && (
                   <Button variant="ghost" onClick={() => dispatch({ type: 'simulateSyncFailure', on: false })}>
-                    Undo
+                    {t('demo.undo')}
                   </Button>
                 )}
               </div>
               <p className="mt-2 text-xs text-slate-600" role="status">
                 {state.sync.failNext
-                  ? 'Armed: the next status change will fail, then retry automatically after a few seconds.'
-                  : 'Makes the next status change fail to reach HRConnect.'}
+                  ? t('demo.armed')
+                  : t('demo.failHint')}
               </p>
             </section>
 
             <section>
-              <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Jump to step</div>
+              <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t('demo.jump')}</div>
               <StepList steps={DEMO_STEPS.filter((s) => !s.branch)} onJump={jump} />
-              <div className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-500">Optional branches</div>
+              <div className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-500">{t('demo.branches')}</div>
               <StepList steps={DEMO_STEPS.filter((s) => s.branch)} onJump={jump} />
             </section>
 
             <section>
-              <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Feature flags · Northwind Labs</div>
+              <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t('demo.flags')}</div>
               <FlagToggles dense />
             </section>
 
             <Button variant="secondary" icon="code" onClick={() => setShowConfig(true)} className="w-full">
-              Show config (flags.ts)
+              {t('demo.showConfig')}
             </Button>
           </div>
         </Drawer>
       )}
 
       {showConfig && (
-        <Modal title="src/config/flags.ts · three configuration layers" onClose={() => setShowConfig(false)} width="max-w-4xl">
+        <Modal title={t('demo.configTitle')} onClose={() => setShowConfig(false)} width="max-w-4xl">
           <pre className="max-h-[70vh] overflow-auto rounded-theme bg-slate-900 p-4 text-xs leading-relaxed text-slate-100">
             <code>{flagsSource}</code>
           </pre>
@@ -181,7 +182,7 @@ function StepList({ steps, onJump }: { steps: typeof DEMO_STEPS; onJump: (n: num
               {s.n}
             </span>
             {s.label}
-            {s.pending && <span className="ml-auto text-xs">Next build</span>}
+            {s.pending && <span className="ml-auto text-xs">{t('demo.nextBuild')}</span>}
           </button>
         </li>
       ))}

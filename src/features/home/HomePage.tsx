@@ -14,6 +14,7 @@ import { headcountLine, useWorkforce } from '../people/workforce'
 import { firstUndelivered } from '../sync/events'
 import { useHrHire } from '../sync/SyncStatus'
 import { hasReached, hireName, startDateRisk, statusLabel, waitingOn, type Owner } from '../tracker/status'
+import { t, tp, tr } from '../../i18n'
 
 /** HRConnect's home. One workforce: domestic and international in the same view. Not a Pebl dashboard. */
 export function HomePage() {
@@ -33,14 +34,14 @@ export function HomePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[34px] font-semibold leading-tight text-slate-900">Good morning, Priya</h1>
-        <p className="mt-2 text-[15px] text-slate-600">Here's what needs you today.</p>
+        <h1 className="text-[34px] font-semibold leading-tight text-slate-900">{t('home.greeting', { name: 'Priya' })}</h1>
+        <p className="mt-2 text-[15px] text-slate-600">{t('home.today')}</p>
       </div>
 
       <div className="grid grid-cols-3 gap-6">
         <Card className="col-span-2 p-6">
           <div className="flex items-center gap-2 text-[17px] font-semibold text-slate-900">
-            <Icon name="message" className="h-4 w-4" /> Messages
+            <Icon name="message" className="h-4 w-4" /> {t('home.messages')}
           </div>
           <div className="mt-4 flex gap-4">
             <Avatar name={ceo.name} />
@@ -54,7 +55,7 @@ export function HomePage() {
               {!hire && (
                 <div className="mt-4">
                   <ButtonLink to="/people/new" icon="plus">
-                    Add employee
+                    {t('add.title')}
                   </ButtonLink>
                 </div>
               )}
@@ -67,31 +68,31 @@ export function HomePage() {
       <div className="grid grid-cols-3 gap-6">
         <Card className="col-span-2 p-6">
           <div className="flex items-baseline justify-between gap-4">
-            <h2 className="text-[17px] font-semibold text-slate-900">Needs your attention</h2>
+            <h2 className="text-[17px] font-semibold text-slate-900">{t('home.attention')}</h2>
             <Link to="/hiring" className="text-xs font-medium text-brand-700 hover:underline">
-              {inPipeline} hires in progress
+              {tp('home.inProgress', inPipeline)}
             </Link>
           </div>
           <AttentionList />
         </Card>
         <Card className="p-6">
-          <h2 className="text-[17px] font-semibold text-slate-900">Workforce</h2>
+          <h2 className="text-[17px] font-semibold text-slate-900">{t('home.workforce')}</h2>
           <p className="mt-3 flex items-baseline gap-2">
             <span className="text-4xl font-semibold tracking-tight text-slate-900">{formatNumber(activeHeadcount)}</span>
-            <span className="text-sm text-slate-600">active employees</span>
+            <span className="text-sm text-slate-600">{t('home.activeEmployees')}</span>
           </p>
           <p className="mt-1 text-xs text-slate-600">
-            {upcomingCount ? headcountLine(activeHeadcount, upcomingCount) : `In ${byCountry.length} countries: ${byCountry.map((c) => countries[c.code].name).join(', ')}`}
+            {upcomingCount ? headcountLine(activeHeadcount, upcomingCount) : t('home.inCountries', { n: byCountry.length, list: byCountry.map((c) => countries[c.code].name).join(', ') })}
           </p>
           <WorkforceBars rows={byCountry} />
           {upcomingHire && (
             <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-600">
               <Icon name="calendar" className="h-3.5 w-3.5" />
-              +1 upcoming in {countries[upcomingHire.country].name}, starts {formatShortDate(upcomingHire.startDate)}
+              {t('home.upcomingIn', { country: countries[upcomingHire.country].name, date: formatShortDate(upcomingHire.startDate) })}
             </p>
           )}
           <Link to="/reports" className="mt-4 inline-block text-sm font-medium text-brand-700 hover:underline">
-            Open headcount report
+            {t('home.openReport')}
           </Link>
         </Card>
       </div>
@@ -100,9 +101,9 @@ export function HomePage() {
         <Card className="p-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-[17px] font-semibold text-slate-900">
-              <Icon name="lightbulb" className="h-4 w-4" /> Advice for you
+              <Icon name="lightbulb" className="h-4 w-4" /> {t('alert.adviceTitle')}
             </div>
-            <span className="text-xs text-slate-500">From your Pebl consultant</span>
+            <span className="text-xs text-slate-500">{t('alert.fromConsultant')}</span>
           </div>
           <AlertList alerts={alerts} />
         </Card>
@@ -115,9 +116,9 @@ function ExpandCard() {
   return (
     <section className="on-dark flex flex-col justify-between rounded-theme bg-brand-800 p-6 text-white">
       <div>
-        <h2 className="text-[15px] font-semibold">Expand your workforce</h2>
-        <p className="mt-3 text-[15px] font-medium">Hire in countries where you don't have an entity.</p>
-        <p className="mt-1 text-sm text-white/85">See cost, timing and what local law requires in seconds.</p>
+        <h2 className="text-[15px] font-semibold">{t('home.expand')}</h2>
+        <p className="mt-3 text-[15px] font-medium">{t('home.expandBody')}</p>
+        <p className="mt-1 text-sm text-white/85">{t('home.expandSub')}</p>
       </div>
       <div className="mt-5">
         <Link
@@ -125,10 +126,10 @@ function ExpandCard() {
           className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full bg-[#ffffff] px-4 py-2 text-sm font-semibold text-[#0a4d4b] transition-[background-color,transform] duration-150 hover:bg-[#effaf9] active:translate-y-px"
         >
           <Icon name="globe" className="h-4 w-4" />
-          Hire internationally
+          {t('nav.hireInternationally')}
         </Link>
         <p className="mt-3 text-xs text-white/85">
-          Global employment powered by <span className="font-semibold text-white">Pebl</span>
+          {tr('home.poweredBy', { pebl: <span className="font-semibold text-white">Pebl</span> })}
         </p>
       </div>
     </section>
@@ -144,10 +145,10 @@ function WorkforceBars({ rows }: { rows: { code: CountryCode; people: number; eo
           <div className="flex items-center justify-between text-sm">
             <span className="flex items-center gap-2 text-slate-800">
               {countries[r.code].name}
-              {r.eor && <Badge tone="brand">EOR · Pebl</Badge>}
+              {r.eor && <Badge tone="brand">{t('card.eor')}</Badge>}
             </span>
             <span className="text-slate-900">
-              {formatNumber(r.people)} {r.people === 1 ? 'person' : 'people'}
+              {tp('people.count', r.people, { count: formatNumber(r.people) })}
             </span>
           </div>
           <div className="mt-1.5 h-2 rounded-full bg-slate-100" aria-hidden>
@@ -186,8 +187,8 @@ function useAttentionItems(): AttentionItem[] {
       id: 'eor-hire',
       name: hireName(hire),
       where: countries[hire.country].name,
-      tag: <Badge tone="brand">EOR · Pebl</Badge>,
-      what: `${statusLabel(hire.status, hire.firstName)} · Target start ${formatShortDate(hire.startDate)}${risk.atRisk ? ' · at risk' : ''}`,
+      tag: <Badge tone="brand">{t('card.eor')}</Badge>,
+      what: t('home.what', { status: statusLabel(hire.status, hire.firstName), date: formatShortDate(hire.startDate) }) + (risk.atRisk ? t('home.atRisk') : ''),
       owner: w.owner,
       ownerText: w.text,
       to: hire.status === 'draft' ? '/hire/approval' : '/hiring?hire=current',
@@ -199,8 +200,8 @@ function useAttentionItems(): AttentionItem[] {
       id: h.id,
       name: h.name,
       where: countries[h.country].name,
-      tag: <Badge>{h.country} entity</Badge>,
-      what: `${h.status} · Target start ${formatShortDate(h.startDate)}`,
+      tag: <Badge>{t('card.entityShort', { country: h.country })}</Badge>,
+      what: t('home.what', { status: h.status, date: formatShortDate(h.startDate) }),
       owner: h.owner,
       ownerText: h.waiting,
       to: `/hiring?hire=${h.id}`,
@@ -212,12 +213,12 @@ function useAttentionItems(): AttentionItem[] {
       const approver = findPerson(r.approverId)
       items.push({
         id: r.id,
-        name: hire ? hireName(hire) : 'Employee',
+        name: hire ? hireName(hire) : t('sync.employee'),
         where: hire ? countries[hire.country].name : '',
-        tag: <Badge tone="brand">EOR · Pebl</Badge>,
-        what: `${r.days} days off requested · ${formatShortDate(r.from)} to ${formatShortDate(r.to)}`,
+        tag: <Badge tone="brand">{t('card.eor')}</Badge>,
+        what: t('home.daysRequested', { days: tp('common.days', r.days), from: formatShortDate(r.from), to: formatShortDate(r.to) }),
         owner: 'employee',
-        ownerText: `Waiting on ${approver?.name.split(' ')[0] ?? 'manager'}: approve`,
+        ownerText: t('home.waitApprove', { name: approver?.name.split(' ')[0] ?? t('home.manager') }),
         to: '/time-off',
       })
     }
@@ -226,12 +227,12 @@ function useAttentionItems(): AttentionItem[] {
   if (firstUndelivered(state.sync)) {
     items.push({
       id: 'sync',
-      name: 'Pebl sync',
-      where: 'Integration',
-      tag: <Badge tone="warning">Delayed</Badge>,
-      what: "An update hasn't reached HRConnect yet. Nothing is lost.",
+      name: t('home.syncName'),
+      where: t('home.integration'),
+      tag: <Badge tone="warning">{t('home.delayed')}</Badge>,
+      what: t('home.syncWhat'),
       owner: 'pebl',
-      ownerText: 'Waiting on Pebl: retrying',
+      ownerText: t('home.syncOwner'),
       to: '/settings',
     })
   }
@@ -242,7 +243,7 @@ function useAttentionItems(): AttentionItem[] {
 
 function AttentionList() {
   const items = useAttentionItems()
-  if (items.length === 0) return <p className="mt-4 text-sm text-slate-600">Nothing needs you right now.</p>
+  if (items.length === 0) return <p className="mt-4 text-sm text-slate-600">{t('alert.nothing')}</p>
   return (
     <ul className="mt-2 divide-y divide-slate-100">
       {items.map((i) => (

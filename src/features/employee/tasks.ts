@@ -2,6 +2,9 @@
  * Maria's onboarding tasks. Entered in Pebl's flow, inside her employee view.
  * Northwind Labs sees that each task is complete, never the details.
  */
+import { t } from '../../i18n'
+import type { MessageKey } from '../../i18n/en'
+
 export interface TaskField {
   id: string
   label: string
@@ -20,55 +23,53 @@ export interface EmployeeTask {
   fields: TaskField[]
 }
 
+/** A field whose label (and options) are read from the dictionary: task.<task>.<field>. */
+const field = (task: string, id: string, sample: string): TaskField => ({
+  id,
+  sample,
+  get label() {
+    return t(`task.${task}.${id}` as MessageKey)
+  },
+})
+
+/** A select: options are dictionary keys; the sample is the first option, in the current language. */
+const select = (task: string, id: string, options: string[]): TaskField => ({
+  id,
+  kind: 'select',
+  get label() {
+    return t(`task.${task}.${id}` as MessageKey)
+  },
+  get options() {
+    return options.map((o) => t(`task.${task}.opt.${o}` as MessageKey))
+  },
+  get sample() {
+    return this.options![0]
+  },
+})
+
+const task = (id: string, fields: TaskField[], sensitive = false): EmployeeTask => ({
+  id,
+  fields,
+  ...(sensitive ? { sensitive } : {}),
+  get label() {
+    return t(`task.${id}.label` as MessageKey)
+  },
+  get detail() {
+    return t(`task.${id}.detail` as MessageKey)
+  },
+})
+
+// Sample values are placeholders, never real data.
 export const EMPLOYEE_TASKS: EmployeeTask[] = [
-  {
-    id: 'personal',
-    label: 'Personal details',
-    detail: 'Address, phone and emergency contact.',
-    fields: [
-      { id: 'address', label: 'Home address', sample: 'Rua das Flores 12, 1200-195 Lisboa' },
-      { id: 'phone', label: 'Mobile phone', sample: '+351 912 345 678' },
-      { id: 'emergency', label: 'Emergency contact', sample: 'João Costa, +351 913 222 111' },
-    ],
-  },
-  {
-    id: 'bank',
-    label: 'Bank account',
-    detail: 'Where your salary is paid, 14 times a year.',
-    sensitive: true,
-    fields: [
-      { id: 'holder', label: 'Account holder', sample: 'Maria Costa' },
-      { id: 'iban', label: 'IBAN', sample: 'PT50 0000 0000 0000 0000 0000 0' },
-    ],
-  },
-  {
-    id: 'nif',
-    label: 'Tax number (NIF)',
-    detail: 'Pebl registers you with Portuguese tax and social security.',
-    fields: [
-      { id: 'nif', label: 'NIF', sample: '000 000 000' },
-      { id: 'niss', label: 'Social security number (NISS)', sample: '00000000000' },
-    ],
-  },
-  {
-    id: 'id',
-    label: 'ID and right to work',
-    detail: 'Confirms you can work in Portugal.',
-    sensitive: true,
-    fields: [
-      { id: 'doc', label: 'Document type', sample: 'Citizen card (Cartão de Cidadão)', kind: 'select', options: ['Citizen card (Cartão de Cidadão)', 'Passport', 'Residence permit'] },
-      { id: 'number', label: 'Document number', sample: '00000000 0 ZZ0' },
-    ],
-  },
-  {
-    id: 'benefits',
-    label: 'Benefits enrollment',
-    detail: 'Health plan and meal allowance.',
-    fields: [
-      { id: 'plan', label: 'Health plan', sample: 'Standard (you only)', kind: 'select', options: ['Standard (you only)', 'Family (you and dependants)', 'Decline'] },
-      { id: 'meal', label: 'Meal allowance', sample: 'Meal card', kind: 'select', options: ['Meal card', 'Paid with salary'] },
-    ],
-  },
+  task('personal', [
+    field('personal', 'address', 'Rua das Flores 12, 1200-195 Lisboa'),
+    field('personal', 'phone', '+351 912 345 678'),
+    field('personal', 'emergency', 'João Costa, +351 913 222 111'),
+  ]),
+  task('bank', [field('bank', 'holder', 'Maria Costa'), field('bank', 'iban', 'PT50 0000 0000 0000 0000 0000 0')], true),
+  task('nif', [field('nif', 'nif', '000 000 000'), field('nif', 'niss', '00000000000')]),
+  task('id', [select('id', 'doc', ['citizen', 'passport', 'permit']), field('id', 'number', '00000000 0 ZZ0')], true),
+  task('benefits', [select('benefits', 'plan', ['standard', 'family', 'decline']), select('benefits', 'meal', ['card', 'salary'])]),
 ]
 
 export const TASK_COUNT = EMPLOYEE_TASKS.length

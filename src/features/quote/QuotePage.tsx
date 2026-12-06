@@ -14,6 +14,7 @@ import { formatMoney } from '../../lib/money'
 import { assessFeasibility, SPONSORSHIP_WEEKS } from './feasibility'
 import { FeasibilityCard, formatEarliest } from './FeasibilityCard'
 import { ShareEstimateModal } from './ShareEstimateModal'
+import { intlLocale, t, tr } from '../../i18n'
 
 export function QuotePage() {
   const { country: param } = useParams()
@@ -45,27 +46,27 @@ export function QuotePage() {
   return (
     <>
       <PeblFrame
-        title={`Hiring in ${c.name}: your answer`}
-        subtitle="No account, no sales call, nothing to sign. Change the salary and everything updates."
+        title={t('quote.title', { country: c.name })}
+        subtitle={t('quote.subtitle')}
         aside={<SpecialistButton />}
       >
         <div className="grid grid-cols-5 gap-8">
           <div className="col-span-3 space-y-6">
             <div className="grid grid-cols-2 gap-4">
-              <TextField id="role" label="Role" value={candidate.title} readOnly hint={`${candidate.city}, ${c.name}`} />
+              <TextField id="role" label={t('hire.role')} value={candidate.title} readOnly hint={`${candidate.city}, ${c.name}`} />
               <TextField
                 id="salary"
-                label="Annual base salary"
+                label={t('hire.salary')}
                 type="number"
                 min={0}
                 step={1000}
                 value={salary || ''}
                 onChange={(e) => setSalary(Number(e.target.value))}
                 prefix={c.currency === 'EUR' ? '€' : undefined}
-                suffix={`${c.currency} / year`}
+                suffix={t('hire.perYearSuffix', { currency: c.currency })}
                 hint={
                   <>
-                    Market median {formatMoney(market.median, c.currency)} / year <EstimateTag className="ml-1" />
+                    {t('quote.marketMedian', { amount: formatMoney(market.median, c.currency) })} <EstimateTag className="ml-1" />
                   </>
                 }
               />
@@ -73,8 +74,8 @@ export function QuotePage() {
             {rtwField?.kind === 'select' && (
               <SelectField
                 id="rtw"
-                label={`${candidate.firstName}'s right to work in ${c.name}`}
-                hint="Changes the feasibility and the earliest start."
+                label={t('quote.rtwLabel', { name: candidate.firstName, country: c.name })}
+                hint={t('quote.rtwHint')}
                 value={rightToWork}
                 onChange={(e) => setRightToWork(e.target.value)}
               >
@@ -95,8 +96,8 @@ export function QuotePage() {
                   className="h-4 w-4 cursor-pointer accent-brand-700"
                 />
                 <span>
-                  Add {c.popularBenefit.label.toLowerCase()} ({formatMoney(c.popularBenefit.monthly, c.currency)} a month){' '}
-                  <span className="text-slate-500">· {c.popularBenefit.adoption} offer it</span>
+                  {t('quote.addBenefit', { benefit: c.popularBenefit.label.toLocaleLowerCase(intlLocale()), amount: formatMoney(c.popularBenefit.monthly, c.currency) })}{' '}
+                  <span className="text-slate-500">{t('quote.adoptionOffer', { adoption: c.popularBenefit.adoption })}</span>
                 </span>
               </label>
             )}
@@ -106,30 +107,30 @@ export function QuotePage() {
             <FeasibilityCard f={f} />
             <Card className="p-5">
               <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                <Icon name="calendar" className="h-4 w-4 text-brand-700" /> Earliest start
+                <Icon name="calendar" className="h-4 w-4 text-brand-700" /> {t('quote.earliestStart')}
               </div>
               <div className="mt-2 text-xl font-semibold text-slate-900">{formatEarliest(f.earliest)}</div>
               <p className={`mt-1 flex items-start gap-1.5 text-sm ${f.meetsRequest ? 'text-emerald-800' : 'text-amber-900'}`}>
                 <Icon name={f.meetsRequest ? 'check' : 'alert'} className="mt-0.5 h-4 w-4 shrink-0" />
                 {f.meetsRequest ? (
-                  `Yes: ${formatDate(requested)} works if you submit today.`
+                  t('quote.yesWorks', { date: formatDate(requested) })
                 ) : (
                   <span>
-                    <span className="line-through">{formatDate(requested)}</span> is no longer possible.{' '}
-                    {sponsor ? 'Tell your CEO: late March at the earliest.' : `${formatDate(f.earliest.from)} is the earliest.`}
+                    {tr('quote.noLonger', { date: <span className="line-through">{formatDate(requested)}</span> })}{' '}
+                    {sponsor ? t('quote.tellCeo') : t('quote.isEarliest', { date: formatDate(f.earliest.from) })}
                   </span>
                 )}
               </p>
               <p className="mt-1 text-xs text-slate-500">
                 {sponsor
-                  ? `About ${config.earliestStartBusinessDays} business days, plus ${SPONSORSHIP_WEEKS.min} to ${SPONSORSHIP_WEEKS.max} weeks for the work permit.`
-                  : `About ${config.earliestStartBusinessDays} business days from submission.`}
+                  ? t('quote.leadSponsor', { days: config.earliestStartBusinessDays ?? 10, ...SPONSORSHIP_WEEKS })
+                  : t('quote.lead', { days: config.earliestStartBusinessDays ?? 10 })}
               </p>
             </Card>
 
             <Card className="p-5">
               <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                <Icon name="shield" className="h-4 w-4 text-brand-700" /> What {c.name} law requires
+                <Icon name="shield" className="h-4 w-4 text-brand-700" /> {t('quote.lawRequires', { country: c.name })}
               </div>
               <ul className="mt-3 space-y-2 text-sm text-slate-700">
                 {c.mustKnows.map((m) => (
@@ -139,12 +140,12 @@ export function QuotePage() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 text-xs text-slate-500">Illustrative for this demo. Not legal advice.</p>
+              <p className="mt-3 text-xs text-slate-500">{t('quote.notLegal')}</p>
             </Card>
 
             <Card className="border-brand-200 bg-brand-50 p-5">
               <div className="flex items-center gap-2 text-sm font-semibold text-brand-900">
-                <Icon name="lightbulb" className="h-4 w-4" /> What similar companies do
+                <Icon name="lightbulb" className="h-4 w-4" /> {t('quote.similar')}
               </div>
               <p className="mt-2 text-sm text-slate-800">{c.recommendation}</p>
             </Card>
@@ -153,10 +154,10 @@ export function QuotePage() {
 
         <div className="mt-8 flex items-center justify-between border-t border-slate-200 pt-6">
           <Button variant="secondary" icon="share" onClick={() => setSharing(true)}>
-            {state.estimateSharedWith ? 'Shared with Finance' : 'Share estimate'}
+            {state.estimateSharedWith ? t('quote.shared') : t('quote.share')}
           </Button>
           <ButtonLink to={`/hire/${code}?salary=${salary}${benefit ? '&benefit=1' : ''}${rightToWork !== 'citizen' ? `&rtw=${rightToWork}` : ''}`} iconRight="arrowRight">
-            Start the hire
+            {t('quote.start')}
           </ButtonLink>
         </div>
       </PeblFrame>

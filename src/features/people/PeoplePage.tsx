@@ -7,6 +7,8 @@ import { formatShortDate } from '../../lib/dates'
 import { formatMoney, formatNumber } from '../../lib/money'
 import { PersonCard } from './PersonCard'
 import { useWorkforce } from './workforce'
+import { countryName, t, tp } from '../../i18n'
+import { company } from '../../data/company'
 
 export function PeoplePage() {
   const { state } = useStore()
@@ -26,11 +28,11 @@ export function PeoplePage() {
   return (
     <>
       <PageHeader
-        title="People"
-        subtitle="Everyone at Northwind Labs, wherever they work and however they're employed."
+        title={t('nav.people')}
+        subtitle={t('people.subtitle')}
         actions={
           <ButtonLink to="/people/new" icon="plus">
-            Add employee
+            {t('add.title')}
           </ButtonLink>
         }
       />
@@ -40,14 +42,14 @@ export function PeoplePage() {
           <div className="flex items-start gap-3">
             <Icon name="shield" className="mt-0.5 h-5 w-5 shrink-0 text-amber-800" />
             <div>
-              <div className="font-semibold text-amber-950">You pay {contractors.length} contractors in Brazil.</div>
-              <p className="text-sm text-amber-900">See misclassification risk and the cost to convert.</p>
+              <div className="font-semibold text-amber-950">{t('people.contractorsTitle', { count: contractors.length })}</div>
+              <p className="text-sm text-amber-900">{t('people.contractorsBody')}</p>
             </div>
           </div>
           <div className="flex items-center gap-4">
             <PoweredByPebl />
             <ButtonLink to="/people/contractors" variant="secondary" iconRight="arrowRight">
-              See risk and cost
+              {t('people.seeRisk')}
             </ButtonLink>
           </div>
         </div>
@@ -56,52 +58,56 @@ export function PeoplePage() {
       {/* One summary panel split by hairlines, not three boxed stat cards. */}
       <Card className="mb-6 grid grid-cols-3 divide-x divide-slate-200">
         <Stat
-          label="Active employees"
-          value={`${formatNumber(activeHeadcount)} people`}
+          label={t('people.active')}
+          value={tp('people.count', activeHeadcount, { count: formatNumber(activeHeadcount) })}
           note={
             upcomingHire
-              ? `+${upcomingCount} upcoming: ${upcomingHire.firstName} ${upcomingHire.lastName} starts ${formatShortDate(upcomingHire.startDate)}`
+              ? t('people.upcomingNote', { n: upcomingCount, name: `${upcomingHire.firstName} ${upcomingHire.lastName}`, date: formatShortDate(upcomingHire.startDate) })
               : activeHire
-                ? `Includes ${activeHire.firstName} ${activeHire.lastName} (EOR · Pebl)`
-                : 'Across all entities'
+                ? t('people.includesNote', { name: `${activeHire.firstName} ${activeHire.lastName}` })
+                : t('people.allEntities')
           }
         />
         <Stat
-          label="Monthly people cost (active)"
+          label={t('people.monthlyCost')}
           value={formatMoney(activeMonthlyCostUsd, 'USD', { compact: true })}
           note={
             upcomingHire
-              ? `Committed: +${formatMoney(committedMonthlyCostUsd, 'USD')} a month from ${formatShortDate(upcomingHire.startDate)}`
-              : 'Salary, taxes and benefits'
+              ? t('people.committedNote', { amount: formatMoney(committedMonthlyCostUsd, 'USD'), date: formatShortDate(upcomingHire.startDate) })
+              : t('people.costNote')
           }
           estimate
         />
-        <Stat label="Countries" value={`${countries} countries`} note={activeHire ? 'United States, United Kingdom, Portugal' : 'United States, United Kingdom'} />
+        <Stat
+          label={t('people.countries')}
+          value={tp('people.countriesValue', countries)}
+          note={[...company.entities, ...(activeHire ? [activeHire.country] : [])].map((c) => countryName(c)).join(', ')}
+        />
       </Card>
 
       <div className="mb-4 flex items-center justify-between">
         <div className="relative w-80">
           <Icon name="search" className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
           <label htmlFor="people-search" className="sr-only">
-            Search people
+            {t('people.search')}
           </label>
           <input
             id="people-search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by name, title or city"
+            placeholder={t('people.searchPlaceholder')}
             className="w-full rounded-theme border border-slate-300 bg-surface py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
         </div>
         <span className="text-sm text-slate-600">
-          Showing {shown.length} of {formatNumber(activeHeadcount)} active people
+          {t('people.showing', { n: shown.length, total: formatNumber(activeHeadcount) })}
         </span>
       </div>
 
       {upcoming.length > 0 && !query && (
         <section className="mb-6" aria-labelledby="upcoming-heading">
           <h2 id="upcoming-heading" className="mb-3 text-[17px] font-semibold text-slate-900">
-            Upcoming · signed, not started
+            {t('people.upcoming')}
           </h2>
           <div className="grid grid-cols-4 gap-4">
             {upcoming.map((p) => (
@@ -112,7 +118,7 @@ export function PeoplePage() {
       )}
 
       {upcoming.length > 0 && !query && (
-        <h2 className="mb-3 text-[17px] font-semibold text-slate-900">Active</h2>
+        <h2 className="mb-3 text-[17px] font-semibold text-slate-900">{t('people.activeHeading')}</h2>
       )}
       <div className="grid grid-cols-4 gap-4">
         {shown.map((p) => (

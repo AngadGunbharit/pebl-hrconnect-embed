@@ -10,6 +10,7 @@ import { formatDate } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
 import { confirmedHire } from '../sync/events'
 import { blockerFor, hasReached, startDateRisk } from '../tracker/status'
+import { intlLocale, t } from '../../i18n'
 
 export interface Alert {
   id: string
@@ -35,20 +36,20 @@ export function computeAlerts(state: DemoState): Alert[] {
       alerts.push({
         id: 'deposit',
         tone: 'danger',
-        title: 'Start date at risk: deposit unpaid',
-        detail: `Pebl sends ${hire.firstName}'s contract as soon as the deposit arrives. Paying today keeps ${formatDate(hire.startDate)}.`,
-        action: { label: 'Pay deposit', to: '/hiring?hire=current' },
+        title: t('alert.depositTitle'),
+        detail: t('alert.depositDetail', { name: hire.firstName, date: formatDate(hire.startDate) }),
+        action: { label: t('alert.payDeposit'), to: '/hiring?hire=current' },
       })
     } else if (risk.atRisk) {
-      alerts.push({ id: 'risk', tone: 'warning', title: risk.label, detail: risk.reason, action: { label: 'Open tracker', to: '/hiring?hire=current' } })
+      alerts.push({ id: 'risk', tone: 'warning', title: risk.label, detail: risk.reason, action: { label: t('alert.openTracker'), to: '/hiring?hire=current' } })
     }
     if (hire.status === 'contract_ready') {
       alerts.push({
         id: 'contract',
         tone: 'warning',
-        title: `${hire.firstName}'s contract is ready for you`,
-        detail: 'Approve it today and it reaches her the same day.',
-        action: { label: 'Review contract', to: '/hiring?hire=current' },
+        title: t('alert.contractTitle', { name: hire.firstName }),
+        detail: t('alert.contractDetail'),
+        action: { label: t('alert.reviewContract'), to: '/hiring?hire=current' },
       })
     }
   }
@@ -61,8 +62,8 @@ export function computeAlerts(state: DemoState): Alert[] {
         alerts.push({
           id: 'salary',
           tone: 'info',
-          title: `Salary is ${gap}% below the market median for this role in ${c.market.city}`,
-          detail: `Median ${formatMoney(c.market.median, c.currency)} a year. Offers below the median are declined more often. You can still change it before you approve the contract.`,
+          title: t('alert.salaryTitle', { pct: gap, city: c.market.city }),
+          detail: t('alert.salaryDetail', { amount: formatMoney(c.market.median, c.currency) }),
           hasMoney: true,
         })
       }
@@ -71,8 +72,8 @@ export function computeAlerts(state: DemoState): Alert[] {
       alerts.push({
         id: 'benefit',
         tone: 'info',
-        title: `${c.popularBenefit.adoption} add ${c.popularBenefit.label.toLowerCase()} in ${c.name}`,
-        detail: `About ${formatMoney(c.popularBenefit.monthly, c.currency)} a month. It's often the first thing candidates ask about.`,
+        title: t('alert.benefitTitle', { adoption: c.popularBenefit.adoption, benefit: c.popularBenefit.label.toLocaleLowerCase(intlLocale()), country: c.name }),
+        detail: t('alert.benefitDetail', { amount: formatMoney(c.popularBenefit.monthly, c.currency) }),
         hasMoney: true,
       })
     }
@@ -82,9 +83,9 @@ export function computeAlerts(state: DemoState): Alert[] {
     alerts.push({
       id: 'timeoff',
       tone: 'info',
-      title: `${hire.firstName}'s time off isn't in HRConnect yet`,
-      detail: 'Turn on Time off sync so her leave shows and gets approved like everyone else’s.',
-      action: { label: 'Open Settings', to: '/settings' },
+      title: t('alert.timeoffTitle', { name: hire.firstName }),
+      detail: t('alert.timeoffDetail'),
+      action: { label: t('add.openSettings'), to: '/settings' },
     })
   }
 
@@ -94,9 +95,9 @@ export function computeAlerts(state: DemoState): Alert[] {
       alerts.push({
         id: 'contractors',
         tone: 'warning',
-        title: `${atRisk.length} of your ${contractors.length} contractors in Brazil look like employees`,
-        detail: 'They work full time, under your managers, for over a year. That is a misclassification risk.',
-        action: { label: 'See risk and cost', to: '/people/contractors' },
+        title: t('alert.contractorsTitle', { n: atRisk.length, total: contractors.length }),
+        detail: t('alert.contractorsDetail'),
+        action: { label: t('people.seeRisk'), to: '/people/contractors' },
       })
     }
   }

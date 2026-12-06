@@ -3,6 +3,7 @@ import { Avatar, Badge } from '../../components/ui'
 import { countries } from '../../data/countries'
 import { findPerson, type Person } from '../../data/people'
 import { formatShortDate } from '../../lib/dates'
+import { t } from '../../i18n'
 
 /** The same card for every employee. EOR hires only differ by one tag. */
 export function PersonCard({ person, startsLater, today }: { person: Person; startsLater?: boolean; today: string }) {
@@ -22,22 +23,22 @@ export function PersonCard({ person, startsLater, today }: { person: Person; sta
       </div>
       <dl className="mt-3 space-y-1 text-xs text-slate-600">
         <div>
-          <dt className="sr-only">Department and manager</dt>
+          <dt className="sr-only">{t('card.deptManager')}</dt>
           <dd className="truncate">
             {person.department}
-            {manager && ` · Reports to ${manager.name}`}
+            {manager && t('card.reportsTo', { name: manager.name })}
           </dd>
         </div>
         <div>
-          <dt className="sr-only">Location</dt>
+          <dt className="sr-only">{t('card.location')}</dt>
           <dd>
             {person.city}, {countries[person.country].name}
           </dd>
         </div>
       </dl>
       <div className="mt-3 flex flex-wrap gap-1.5">
-        {person.employment === 'eor' ? <Badge tone="brand">EOR · Pebl</Badge> : <Badge>Employee · {person.country} entity</Badge>}
-        {notStarted && <Badge tone="info">Starts {formatShortDate(person.startDate)}</Badge>}
+        {person.employment === 'eor' ? <Badge tone="brand">{t('card.eor')}</Badge> : <Badge>{t('card.entity', { country: person.country })}</Badge>}
+        {notStarted && <Badge tone="info">{t('card.starts', { date: formatShortDate(person.startDate) })}</Badge>}
       </div>
     </Link>
   )

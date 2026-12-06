@@ -7,6 +7,7 @@ import { countryConfig, customer, type CountryCode } from '../../config/flags'
 import { countries } from '../../data/countries'
 import { addBusinessDays, toISODate } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
+import { t, tp } from '../../i18n'
 
 export type FeasibilityTier = 'eligible' | 'conditions' | 'specialist'
 
@@ -54,7 +55,6 @@ const plusDays = (iso: string, days: number) => {
 export function assessFeasibility(country: CountryCode, inputs: FeasibilityInputs): Feasibility {
   const cfg = countryConfig[country]
   const c = countries[country]
-  const name = inputs.firstName ?? 'This hire'
   const lead = cfg.earliestStartBusinessDays ?? 10
   const base = toISODate(addBusinessDays(inputs.now, lead))
   const reviewReasons: string[] = []
@@ -63,7 +63,7 @@ export function assessFeasibility(country: CountryCode, inputs: FeasibilityInput
 
   // ── Specialist review: assisted countries and visa sponsorship ──
   if (cfg.mode === 'assisted') {
-    reviewReasons.push(`Pebl completes hires in ${c.name} with a specialist. Expect ${ASSISTED_EXTRA_DAYS.min} to ${ASSISTED_EXTRA_DAYS.max} business days.`)
+    reviewReasons.push(t('feas.assisted', { country: c.name, ...ASSISTED_EXTRA_DAYS }))
     earliest = {
       from: toISODate(addBusinessDays(inputs.now, lead + ASSISTED_EXTRA_DAYS.min)),
       to: toISODate(addBusinessDays(inputs.now, lead + ASSISTED_EXTRA_DAYS.max)),
@@ -71,7 +71,9 @@ export function assessFeasibility(country: CountryCode, inputs: FeasibilityInput
   }
   if (inputs.rightToWork === 'sponsor') {
     reviewReasons.push(
-      `${name === 'This hire' ? 'This hire needs' : `${name} needs`} visa sponsorship. Pebl's immigration team handles the work permit, which adds ${SPONSORSHIP_WEEKS.min} to ${SPONSORSHIP_WEEKS.max} weeks.`,
+      inputs.firstName
+        ? t('feas.sponsorNamed', { name: inputs.firstName, ...SPONSORSHIP_WEEKS })
+        : t('feas.sponsorUnnamed', SPONSORSHIP_WEEKS),
     )
     earliest = { from: plusDays(base, SPONSORSHIP_WEEKS.min * 7), to: plusDays(base, SPONSORSHIP_WEEKS.max * 7) }
   }
@@ -83,20 +85,20 @@ export function assessFeasibility(country: CountryCode, inputs: FeasibilityInput
     conditions.push(
       inputs.title && SENIOR_TITLE.test(inputs.title)
         ? {
-            issue: `Probation over 90 days (${probation} days) is allowed only for senior or technical roles.`,
-            fix: `"${inputs.title}" qualifies. Keep the job description senior: Pebl checks it in review.`,
+            issue: t('feas.probSeniorIssue', { days: probation }),
+            fix: t('feas.probSeniorFix', { title: inputs.title }),
           }
         : {
-            issue: `Probation over 90 days needs a senior or technical role.`,
-            fix: 'Use 90 days, or update the title if the role really is senior.',
+            issue: t('feas.probJuniorIssue'),
+            fix: t('feas.probJuniorFix'),
           },
     )
   }
   if (c.market && inputs.salary && inputs.salary < c.market.median * (1 - BELOW_MEDIAN_THRESHOLD)) {
     const pct = Math.round(((c.market.median - inputs.salary) / c.market.median) * 100)
     conditions.push({
-      issue: `${formatMoney(inputs.salary, c.currency)} is ${pct}% below the ${c.market.city} median of ${formatMoney(c.market.median, c.currency)} for this role.`,
-      fix: `It's lawful. To win the candidate, similar companies offer close to ${formatMoney(c.market.median, c.currency)}.`,
+      issue: t('feas.payIssue', { amount: formatMoney(inputs.salary, c.currency), pct, city: c.market.city, median: formatMoney(c.market.median, c.currency) }),
+      fix: t('feas.payFix', { median: formatMoney(c.market.median, c.currency) }),
     })
   }
 
@@ -105,13 +107,13 @@ export function assessFeasibility(country: CountryCode, inputs: FeasibilityInput
 
   return {
     tier,
-    label: tier === 'eligible' ? 'Eligible' : tier === 'conditions' ? 'Eligible with conditions' : 'Specialist review needed',
+    label: t(tier === 'eligible' ? 'feas.eligible' : tier === 'conditions' ? 'feas.conditions' : 'feas.specialist'),
     summary:
       tier === 'eligible'
-        ? `Pebl can hire in ${c.name} on these terms. Nothing stands in the way.`
+        ? t('feas.eligibleSummary', { country: c.name })
         : tier === 'conditions'
-          ? `You can hire. Check ${conditions.length === 1 ? 'one thing' : `${conditions.length} things`} first.`
-          : 'A Pebl specialist will review this hire. Here is the timing to plan around.',
+          ? tp('feas.conditionsSummary', conditions.length)
+          : t('feas.specialistSummary'),
     conditions,
     reviewReasons,
     earliest,

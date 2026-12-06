@@ -123,3 +123,13 @@ Product choices made while building, each tied to the design rules in CLAUDE.md 
 - Downloaded once from Unsplash's image CDN (free-licence photos only; Unsplash+ is served elsewhere), face-centred at 128px WebP, self-hosted in src/assets/people (168 KB). No runtime calls to Unsplash.
 - Unsplash's site blocks automated search, so photographer names couldn't be looked up; the Credits page lists each photo's Unsplash id and the licence, and says plainly that the people pictured are not Northwind Labs staff. The Unsplash License doesn't require attribution.
 - Avatars are decorative (alt=""): the name is always written beside them. No portrait, initials as before.
+
+## Languages
+
+- A language picker in the header: English (default), Español, Português (Portugal), हिन्दी. Saved in localStorage (try/catch); the demo always opens in English unless the presenter chose otherwise.
+- Homegrown dictionary (src/i18n), no new dependency: `t()` for text, `tr()` for sentences holding links or bold words, `tp()` for plurals via Intl.PluralRules. English is typed `as const`, so a missing key in es/pt/hi fails the build.
+- Dates, numbers, money and country names come from Intl in the chosen locale (€ after the number in es/pt, lakh grouping not used for EUR). Hindi keeps Intl's own "am/pm".
+- Customer data stays in Northwind's language: names, job titles, departments, cities, entity names. Changing the UI language doesn't rewrite someone's HRIS records.
+- Country rules in flags.ts read their plain-language reasons through `t()` getters, so the config file stays the single source and still renders in each language.
+- The sync event log stores a message key and values, not text, so past events re-render when the language changes.
+- Translations were machine-drafted and not reviewed by native speakers; the Credits page says so. Hindi uses the system Devanagari font, since Fustat has no Devanagari glyphs.

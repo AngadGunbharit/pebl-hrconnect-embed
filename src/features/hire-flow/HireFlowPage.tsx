@@ -11,8 +11,9 @@ import { candidate } from '../../data/people'
 import { HIRE_PERSON_ID } from '../people/workforce'
 import { CompensationStep, ReviewStep, RoleStep, TermsStep } from './steps'
 import { initialTermValue, validateStep, type HireForm } from './validate'
+import { t, tp } from '../../i18n'
 
-const STEPS = ['Role & start date', 'Compensation', 'Country terms & eligibility', 'Review & submit']
+const STEPS = ['hire.step.role', 'hire.step.comp', 'hire.step.terms', 'hire.step.review'] as const
 
 export function HireFlowPage() {
   const { country: param } = useParams()
@@ -37,11 +38,11 @@ export function HireFlowPage() {
 
   return (
     <PeblFrame
-      title={`New hire in ${countries[code].name}`}
-      subtitle="Pre-filled from HRConnect. Pebl checks every term against local law as you go."
+      title={t('hire.title', { country: countries[code].name })}
+      subtitle={t('hire.subtitle')}
       aside={<SpecialistButton />}
     >
-      <ol className="mb-8 grid grid-cols-4 gap-2" aria-label="Steps">
+      <ol className="mb-8 grid grid-cols-4 gap-2" aria-label={t('hire.steps')}>
         {STEPS.map((label, i) => (
           <li key={label}>
             <button
@@ -54,7 +55,7 @@ export function HireFlowPage() {
               <div className={`h-1.5 rounded-full ${i <= step ? 'bg-brand-600' : 'bg-slate-200'}`} />
               <div className={`mt-2 flex items-center gap-1.5 text-sm ${i === step ? 'font-semibold text-slate-900' : 'text-slate-600'}`}>
                 {i < step ? <Icon name="check" className="h-4 w-4 text-brand-700" /> : <span className="text-xs">{i + 1}.</span>}
-                {label}
+                {t(label)}
               </div>
             </button>
           </li>
@@ -77,22 +78,22 @@ export function HireFlowPage() {
 
       <div className="mt-8 flex items-center justify-between border-t border-slate-200 pt-6">
         <Button variant="secondary" icon="arrowLeft" onClick={() => (step === 0 ? navigate(`/quote/${code}`) : setStep(step - 1))}>
-          Back
+          {t('common.back')}
         </Button>
         <div className="flex items-center gap-4">
           {errorCount > 0 && (
             <span className="flex items-center gap-1.5 text-sm text-red-700" role="status">
               <Icon name="alert" className="h-4 w-4" />
-              {errorCount === 1 ? '1 thing to fix before you continue' : `${errorCount} things to fix before you continue`}
+              {tp('hire.toFix', errorCount)}
             </span>
           )}
           {step < 3 ? (
             <Button disabled={errorCount > 0} iconRight="arrowRight" onClick={() => setStep(step + 1)}>
-              Continue
+              {t('common.continue')}
             </Button>
           ) : (
             <Button iconRight="arrowRight" onClick={submit}>
-              Submit for approval
+              {t('hire.submit')}
             </Button>
           )}
         </div>

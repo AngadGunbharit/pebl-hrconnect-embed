@@ -7,6 +7,7 @@ import { formatShortDate } from '../../lib/dates'
 import { HireSyncLine, useHrHire } from '../sync/SyncStatus'
 import { HireDrawer, NativeHireDrawer } from './HireDrawer'
 import { hireName, startDateRisk, statusLabel, waitingOn, type Owner } from './status'
+import { t } from '../../i18n'
 
 
 const ownerTone: Record<Owner, 'warning' | 'info' | 'neutral' | 'success'> = {
@@ -28,25 +29,25 @@ export function TrackerPage() {
   return (
     <>
       <PageHeader
-        title="Hiring"
-        subtitle="Every new hire in one place, whether they join your entity or through Pebl."
+        title={t('nav.hiring')}
+        subtitle={t('tracker.subtitle')}
         actions={
           <ButtonLink to="/people/new" icon="plus">
-            New hire
+            {t('tracker.newHire')}
           </ButtonLink>
         }
       />
       <Card className="overflow-x-auto">
         <table className="w-full text-sm">
-          <caption className="sr-only">New hires and their onboarding status</caption>
+          <caption className="sr-only">{t('tracker.caption')}</caption>
           <thead>
             <tr className="border-b border-slate-200 text-left text-xs font-medium text-slate-600">
-              <th scope="col" className="px-4 py-3">Hire</th>
-              <th scope="col" className="px-4 py-3">Location</th>
-              <th scope="col" className="whitespace-nowrap px-4 py-3">Start date</th>
-              <th scope="col" className="px-4 py-3">Status</th>
-              <th scope="col" className="px-4 py-3">Whose move</th>
-              <th scope="col" className="whitespace-nowrap px-4 py-3">Start date risk</th>
+              <th scope="col" className="px-4 py-3">{t('tracker.col.hire')}</th>
+              <th scope="col" className="px-4 py-3">{t('tracker.col.location')}</th>
+              <th scope="col" className="whitespace-nowrap px-4 py-3">{t('tracker.col.start')}</th>
+              <th scope="col" className="px-4 py-3">{t('tracker.col.status')}</th>
+              <th scope="col" className="px-4 py-3">{t('tracker.col.whose')}</th>
+              <th scope="col" className="whitespace-nowrap px-4 py-3">{t('tracker.col.risk')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -55,7 +56,7 @@ export function TrackerPage() {
                 onOpen={() => setParams({ hire: 'current' })}
                 name={hireName(hire)}
                 title={hire.title}
-                tag={<Badge tone="brand">EOR · Pebl</Badge>}
+                tag={<Badge tone="brand">{t('card.eor')}</Badge>}
                 location={`${hire.city}, ${countries[hire.country].name}`}
                 startDate={hire.startDate}
                 status={statusLabel(hire.status, hire.firstName)}
@@ -70,12 +71,12 @@ export function TrackerPage() {
                 onOpen={() => setParams({ hire: h.id })}
                 name={h.name}
                 title={h.title}
-                tag={<Badge>{h.country} entity</Badge>}
+                tag={<Badge>{t('card.entityShort', { country: h.country })}</Badge>}
                 location={`${h.city}, ${countries[h.country].name}`}
                 startDate={h.startDate}
                 status={h.status}
                 waiting={{ owner: h.owner, text: h.waiting }}
-                risk={{ atRisk: false, label: 'On track' }}
+                risk={{ atRisk: false, label: t('risk.onTrack') }}
               />
             ))}
           </tbody>

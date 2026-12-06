@@ -5,6 +5,7 @@ import { Button } from '../../components/ui'
 import { formatShortDate, parseDate } from '../../lib/dates'
 import type { TimeOffRequest } from '../timeoff/requests'
 import { confirmedHire, firstUndelivered, hireSyncState, requestSyncState, type SyncLineState } from './events'
+import { t } from '../../i18n'
 
 /** How long HRConnect waits before retrying a failed event on its own. */
 export const AUTO_RETRY_MS = 8000
@@ -12,9 +13,9 @@ export const AUTO_RETRY_MS = 8000
 /** "just now", "2 min ago", "3 h ago", or a date, against the demo clock. */
 export function relativeTime(at: string, now: string): string {
   const mins = Math.round((parseDate(now).getTime() - parseDate(at).getTime()) / 60000)
-  if (mins < 1) return 'just now'
-  if (mins < 60) return `${mins} min ago`
-  if (mins < 24 * 60) return `${Math.round(mins / 60)} h ago`
+  if (mins < 1) return t('sync.justNow')
+  if (mins < 60) return t('sync.minAgo', { n: mins })
+  if (mins < 24 * 60) return t('sync.hAgo', { n: Math.round(mins / 60) })
   return formatShortDate(at)
 }
 
@@ -30,8 +31,8 @@ export function SyncAgent() {
   const failedId = state.sync.events.find((e) => e.status === 'failed')?.id
   useEffect(() => {
     if (!failedId) return
-    const t = window.setTimeout(() => dispatch({ type: 'retrySync', id: failedId }), AUTO_RETRY_MS)
-    return () => window.clearTimeout(t)
+    const timer = window.setTimeout(() => dispatch({ type: 'retrySync', id: failedId }), AUTO_RETRY_MS)
+    return () => window.clearTimeout(timer)
   }, [failedId, dispatch])
   return null
 }
@@ -43,13 +44,13 @@ export function SyncLine({ state: s, className = '' }: { state: SyncLineState; c
     return (
       <p className={`flex items-center gap-1 text-xs font-medium text-amber-900 ${className}`} role="status">
         <Icon name="clock" className="h-3.5 w-3.5" />
-        Sync delayed: retrying
+        {t('sync.delayed')}
       </p>
     )
   return (
     <p className={`flex items-center gap-1 text-xs text-emerald-800 ${className}`}>
       <Icon name="check" className="h-3.5 w-3.5" />
-      Synced · {relativeTime(s.at, state.now)}
+      {t('sync.synced', { when: relativeTime(s.at, state.now) })}
     </p>
   )
 }
@@ -70,15 +71,15 @@ export function RetryButton({ id, variant = 'secondary' }: { id: string; variant
   const [syncing, setSyncing] = useState(false)
   useEffect(() => {
     if (!syncing) return
-    const t = window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
       dispatch({ type: 'retrySync', id })
       setSyncing(false)
     }, 700)
-    return () => window.clearTimeout(t)
+    return () => window.clearTimeout(timer)
   }, [syncing, id, dispatch])
   return (
     <Button variant={variant} icon="rotate" disabled={syncing} onClick={() => setSyncing(true)}>
-      {syncing ? 'Syncing…' : 'Retry now'}
+      {syncing ? t('sync.syncing') : t('sync.retry')}
     </Button>
   )
 }

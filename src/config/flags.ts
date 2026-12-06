@@ -9,7 +9,12 @@
  * Flags decide what is offered, never what is legal.
  *
  * All legal values are illustrative for this demo, not legal advice.
+ *
+ * Text a person reads (labels, legal reasons) is a dictionary key, so it follows the language picker.
  */
+
+import { countryName, t } from '../i18n'
+import type { MessageKey } from '../i18n/en'
 
 export type CountryCode = 'US' | 'GB' | 'PT' | 'DE' | 'BR' | 'IN' | 'CA' | 'NG'
 
@@ -109,6 +114,13 @@ export interface CustomerConfig {
   }
 }
 
+const approver = (personId: string, role: MessageKey) => ({
+  personId,
+  get role() {
+    return t(role)
+  },
+})
+
 export const customer: CustomerConfig = {
   id: 'northwind-labs',
   name: 'Northwind Labs',
@@ -122,16 +134,20 @@ export const customer: CustomerConfig = {
   approvalRules: [
     {
       id: 'intl-over-50k',
-      description: 'International hires over $50,000 a year go to Finance, then Head of People.',
+      get description() {
+        return t('rule.intlOver50k')
+      },
       thresholdUsd: 50_000,
       appliesTo: 'international_hires',
       approvers: [
-        { personId: 'dana-lee', role: 'Finance' },
-        { personId: 'priya-shah', role: 'Head of People' },
+        approver('dana-lee', 'role.finance'),
+        approver('priya-shah', 'role.headOfPeople'),
       ],
     },
   ],
-  whoCanHire: ['Head of People', 'People Operations'],
+  get whoCanHire() {
+    return [t('role.headOfPeople'), t('role.peopleOps')]
+  },
   policyDefaults: {
     annualLeaveDays: 25,
     probationDays: 90,
@@ -139,32 +155,23 @@ export const customer: CustomerConfig = {
 }
 
 /** Labels for Settings and the demo drawer. `available` = built in this prototype. */
+/** Flag names and descriptions come from the dictionary (flag.<key>.label), in the current language. */
+const flagMeta = (key: FlagKey, available: boolean) => ({
+  available,
+  get label() {
+    return t(`flag.${key}.label` as MessageKey)
+  },
+  get description() {
+    return t(`flag.${key}.description` as MessageKey)
+  },
+})
+
 export const FLAG_META: Record<FlagKey, { label: string; description: string; available: boolean }> = {
-  eor_hiring: {
-    label: 'International hiring',
-    description: 'Hire in countries where you have no entity, through Pebl as employer of record.',
-    available: true,
-  },
-  time_off_sync: {
-    label: 'Time off sync',
-    description: 'Manage time off for international employees here, synced to their local payroll.',
-    available: true,
-  },
-  consultant_alerts: {
-    label: 'Consultant alerts',
-    description: 'Inline advice on pay, start dates and what similar companies do.',
-    available: true,
-  },
-  contractor_conversion: {
-    label: 'Contractor conversion',
-    description: 'Spot contractors at misclassification risk and see the cost to convert them.',
-    available: true,
-  },
-  ask_alfie: {
-    label: 'Ask Alfie',
-    description: 'Describe a hire in one sentence and get a pre-filled hire flow.',
-    available: false,
-  },
+  eor_hiring: flagMeta('eor_hiring', true),
+  time_off_sync: flagMeta('time_off_sync', true),
+  consultant_alerts: flagMeta('consultant_alerts', true),
+  contractor_conversion: flagMeta('contractor_conversion', true),
+  ask_alfie: flagMeta('ask_alfie', false),
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -204,73 +211,122 @@ export interface CountryConfig {
   fields: FieldSchema[]
 }
 
-const probation = (typical: number, max: number, reason: string): FieldSchema => ({
+/** A limit whose plain-language reason is read from the dictionary when shown. */
+const limit = (value: number, key: MessageKey) => ({
+  value,
+  get reason() {
+    return t(key)
+  },
+})
+
+const probation = (typical: number, max: number, cc: CountryCode): FieldSchema => ({
   id: 'probationDays',
   kind: 'number',
-  label: 'Probation period',
-  unit: 'days',
-  help: `Typical: ${typical} days. Legal maximum: ${max} days.`,
-  min: { value: 0, reason: 'Probation cannot be negative.' },
-  max: { value: max, reason },
+  get label() {
+    return t('field.probation.label')
+  },
+  get unit() {
+    return t('field.unit.days')
+  },
+  get help() {
+    return t('field.probation.help', { typical, max })
+  },
+  min: limit(0, 'field.probation.negative'),
+  max: limit(max, `legal.${cc}.probation` as MessageKey),
   policyDefault: 'probationDays',
   default: typical,
 })
 
-const leave = (min: number, reason: string): FieldSchema => ({
+const leave = (min: number, cc: CountryCode): FieldSchema => ({
   id: 'annualLeaveDays',
   kind: 'number',
-  label: 'Paid annual leave',
-  unit: 'working days a year',
-  help: `Legal minimum: ${min} working days.`,
-  min: { value: min, reason },
-  max: { value: 40, reason: 'Above 40 days is unusual. Talk to your Pebl specialist first.' },
+  get label() {
+    return t('field.leave.label')
+  },
+  get unit() {
+    return t('field.unit.workingDaysYear')
+  },
+  get help() {
+    return t('field.leave.help', { min })
+  },
+  min: limit(min, `legal.${cc}.leave` as MessageKey),
+  max: limit(40, 'field.leave.tooHigh'),
   policyDefault: 'annualLeaveDays',
   default: min,
 })
 
-const hours = (max: number, reason: string): FieldSchema => ({
+const hours = (max: number, cc: CountryCode): FieldSchema => ({
   id: 'weeklyHours',
   kind: 'number',
-  label: 'Working hours',
-  unit: 'hours a week',
-  help: `Legal maximum: ${max} hours.`,
-  min: { value: 10, reason: 'Below 10 hours a week, talk to your Pebl specialist about part-time rules.' },
-  max: { value: max, reason },
+  get label() {
+    return t('field.hours.label')
+  },
+  get unit() {
+    return t('field.unit.hoursWeek')
+  },
+  get help() {
+    return t('field.hours.help', { max })
+  },
+  min: limit(10, 'field.hours.tooLow'),
+  max: limit(max, `legal.${cc}.hours` as MessageKey),
   default: Math.min(40, max),
+})
+
+/** A select option whose label (and note or warning) is read from the dictionary. */
+const option = (value: string, label: MessageKey, extra: { note?: MessageKey; warning?: MessageKey } = {}) => ({
+  value,
+  get label() {
+    return t(label)
+  },
+  get note() {
+    return extra.note && t(extra.note)
+  },
+  get warning() {
+    return extra.warning && t(extra.warning)
+  },
 })
 
 const contractType: FieldSchema = {
   id: 'contractType',
   kind: 'select',
-  label: 'Contract type',
-  help: 'Most companies hire on indefinite contracts.',
+  get label() {
+    return t('field.contract.label')
+  },
+  get help() {
+    return t('field.contract.help')
+  },
   options: [
-    { value: 'indefinite', label: 'Indefinite (permanent)' },
-    {
-      value: 'fixed',
-      label: 'Fixed term',
-      note: 'Fixed-term contracts need a lawful reason, such as covering a leave of absence.',
-    },
+    option('indefinite', 'field.contract.indefinite'),
+    option('fixed', 'field.contract.fixed', { note: 'field.contract.fixedNote' }),
   ],
   default: 'indefinite',
 }
 
-const rightToWork = (country: string): FieldSchema => ({
+const rightToWork = (cc: CountryCode): FieldSchema => ({
   id: 'rightToWork',
   kind: 'select',
-  label: `Right to work in ${country}`,
-  help: 'Pebl checks documents during onboarding. This tells us which route to plan for.',
+  get label() {
+    return t('field.rtw.label', { country: countryName(cc) })
+  },
+  get help() {
+    return t('field.rtw.help')
+  },
   options: [
-    { value: 'citizen', label: 'Citizen or permanent resident' },
-    { value: 'permit', label: 'Has a valid work permit' },
-    {
-      value: 'sponsor',
-      label: 'Needs visa sponsorship',
-      warning: 'Visa sponsorship adds 4 to 8 weeks. Your start date would move.',
-    },
+    option('citizen', 'field.rtw.citizen'),
+    option('permit', 'field.rtw.permit'),
+    option('sponsor', 'field.rtw.sponsor', { warning: 'field.rtw.sponsorWarning' }),
   ],
   default: 'citizen',
 })
+
+/** The standard field set: every self-serve country has these, with its own limits. */
+const standardFields = (cc: CountryCode, p: [number, number], leaveMin: number, maxHours: number) => [
+  contractType,
+  probation(p[0], p[1], cc),
+  leave(leaveMin, cc),
+  hours(maxHours, cc),
+  rightToWork(cc),
+]
 
 export const countryConfig: Record<CountryCode, CountryConfig> = {
   US: { code: 'US', mode: 'entity', fields: [] },
@@ -280,74 +336,37 @@ export const countryConfig: Record<CountryCode, CountryConfig> = {
     mode: 'self_serve',
     contractTemplateId: 'pt-indefinite-v4',
     earliestStartBusinessDays: 10,
-    minAnnualSalary: {
-      value: 12_180,
-      reason: 'Portugal has a national minimum wage of about €870 a month, paid 14 times a year (€12,180).',
-    },
-    fields: [
-      contractType,
-      probation(
-        90,
-        180,
-        'Portuguese law allows up to 180 days of probation, and only for senior or technical roles. Most companies use 90.',
-      ),
-      leave(22, 'Portuguese law requires at least 22 working days of paid leave a year.'),
-      hours(40, 'Portuguese law caps the normal working week at 40 hours.'),
-      rightToWork('Portugal'),
-    ],
+    minAnnualSalary: limit(12_180, 'legal.PT.minSalary'),
+    fields: standardFields('PT', [90, 180], 22, 40),
   },
   DE: {
     code: 'DE',
     mode: 'self_serve',
     contractTemplateId: 'de-indefinite-v3',
     earliestStartBusinessDays: 10,
-    minAnnualSalary: { value: 26_500, reason: 'Germany has a statutory minimum wage of about €12.80 an hour.' },
-    fields: [
-      contractType,
-      probation(180, 180, 'German law caps probation at 6 months (about 180 days).'),
-      leave(20, 'German law requires at least 20 working days of paid leave on a 5-day week.'),
-      hours(48, 'German law caps the working week at 48 hours.'),
-      rightToWork('Germany'),
-    ],
+    minAnnualSalary: limit(26_500, 'legal.DE.minSalary'),
+    fields: standardFields('DE', [180, 180], 20, 48),
   },
   BR: {
     code: 'BR',
     mode: 'self_serve',
     contractTemplateId: 'br-clt-v2',
     earliestStartBusinessDays: 12,
-    fields: [
-      contractType,
-      probation(90, 90, 'Brazilian law caps the trial period (contrato de experiência) at 90 days.'),
-      leave(22, 'Brazilian law requires 30 calendar days of paid vacation, about 22 working days.'),
-      hours(44, 'Brazilian law caps the working week at 44 hours.'),
-      rightToWork('Brazil'),
-    ],
+    fields: standardFields('BR', [90, 90], 22, 44),
   },
   IN: {
     code: 'IN',
     mode: 'self_serve',
     contractTemplateId: 'in-standard-v2',
     earliestStartBusinessDays: 8,
-    fields: [
-      contractType,
-      probation(90, 180, 'Probation in India is usually capped at 6 months in practice.'),
-      leave(15, 'Most Indian states require at least 15 working days of paid leave.'),
-      hours(48, 'Indian law caps the working week at 48 hours.'),
-      rightToWork('India'),
-    ],
+    fields: standardFields('IN', [90, 180], 15, 48),
   },
   CA: {
     code: 'CA',
     mode: 'self_serve',
     contractTemplateId: 'ca-on-v2',
     earliestStartBusinessDays: 7,
-    fields: [
-      contractType,
-      probation(90, 90, 'In Ontario, the statutory probation period is up to 3 months.'),
-      leave(10, 'Ontario requires at least 2 weeks (10 working days) of vacation.'),
-      hours(48, 'Ontario caps the working week at 48 hours without an agreement.'),
-      rightToWork('Canada'),
-    ],
+    fields: standardFields('CA', [90, 90], 10, 48),
   },
   NG: { code: 'NG', mode: 'assisted', contractTemplateId: 'ng-assisted-v1', fields: [] },
 }

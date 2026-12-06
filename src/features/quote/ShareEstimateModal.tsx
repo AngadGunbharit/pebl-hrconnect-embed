@@ -8,6 +8,7 @@ import { countries } from '../../data/countries'
 import { candidate, findPerson } from '../../data/people'
 import { formatMoney } from '../../lib/money'
 import { estimateCost } from './estimateCost'
+import { t } from '../../i18n'
 
 export function ShareEstimateModal({
   country,
@@ -25,27 +26,27 @@ export function ShareEstimateModal({
   const finance = findPerson(company.billingContactId)!
   const e = estimateCost(country, salary, { includePopularBenefit })
   const [note, setNote] = useState(
-    `Hi ${finance.name.split(' ')[0]}, Alex asked us to hire a ${candidate.title.toLowerCase()} in ${candidate.city} for March 1. Here's the full cost through Pebl. OK to go ahead?`,
+    () => t('share.note', { name: finance.name.split(' ')[0], role: candidate.title.toLowerCase(), city: candidate.city }),
   )
 
   return (
     <Modal
-      title="Share estimate with Finance"
+      title={t('share.title')}
       onClose={onClose}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Cancel
+            {t('common.cancel')}
           </Button>
           <Button
             icon="share"
             onClick={() => {
               dispatch({ type: 'shareEstimate', personId: finance.id })
-              toast(`Estimate sent to ${finance.name}. ${finance.name.split(' ')[0]} can open it in HRConnect, no Pebl account needed.`)
+              toast(t('share.sent', { name: finance.name, first: finance.name.split(' ')[0] }))
               onClose()
             }}
           >
-            Send estimate
+            {t('share.send')}
           </Button>
         </>
       }
@@ -54,7 +55,7 @@ export function ShareEstimateModal({
         <Avatar name={finance.name} size="sm" />
         <div className="text-sm">
           <div className="font-medium text-slate-900">{finance.name}</div>
-          <div className="text-slate-600">{finance.title} · billing contact in HRConnect</div>
+          <div className="text-slate-600">{t('share.billing', { title: finance.title })}</div>
         </div>
       </div>
       <div className="mt-4 rounded-theme bg-slate-50 p-4 text-sm">
@@ -65,12 +66,15 @@ export function ShareEstimateModal({
           <EstimateTag />
         </div>
         <div className="mt-2 text-slate-700">
-          {formatMoney(e.monthlyTotal, e.currency)} a month · {formatMoney(e.annualTotal, e.currency)} a year (≈{' '}
-          {formatMoney(e.usd.annualTotal, 'USD')})
+          {t('share.totals', {
+            monthly: formatMoney(e.monthlyTotal, e.currency),
+            annual: formatMoney(e.annualTotal, e.currency),
+            usd: formatMoney(e.usd.annualTotal, 'USD'),
+          })}
         </div>
       </div>
       <label htmlFor="share-note" className="mt-4 block text-sm font-medium text-slate-800">
-        Note
+        {t('share.noteLabel')}
       </label>
       <textarea
         id="share-note"

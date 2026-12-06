@@ -2,6 +2,7 @@ import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 're
 import { Link, type LinkProps } from 'react-router-dom'
 import { portraitFor } from '../data/portraits'
 import { Icon, type IconName } from './Icon'
+import { t, tr } from '../i18n'
 
 // ── Buttons ──────────────────────────────────────────────────
 
@@ -100,7 +101,7 @@ export function Badge({ tone = 'neutral', icon, children }: { tone?: Tone; icon?
 export function EstimateTag({ className = '' }: { className?: string }) {
   return (
     <span className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-600 ${className}`}>
-      Estimate · illustrative
+      {t('common.estimate')}
     </span>
   )
 }
@@ -203,8 +204,8 @@ export function Avatar({ name, size = 'md', tone = 'person' }: { name: string; s
 /** Plain-text co-brand mark. No Pebl logo assets. */
 export function PoweredByPebl({ className = '' }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-1 text-xs text-slate-600 ${className}`}>
-      Powered by <span className="font-semibold text-slate-900">Pebl</span>
+    <span className={`inline-flex items-center gap-1 whitespace-nowrap text-xs text-slate-600 ${className}`}>
+      {tr('common.poweredBy', { pebl: <span className="font-semibold text-slate-900">Pebl</span> })}
     </span>
   )
 }
@@ -239,7 +240,7 @@ export function Toggle({
           checked ? 'translate-x-5' : 'translate-x-0.5'
         }`}
       />
-      <span className="sr-only">{checked ? 'On' : 'Off'}</span>
+      <span className="sr-only">{checked ? t('common.on') : t('common.off')}</span>
     </button>
   )
 }
@@ -282,7 +283,7 @@ export function Drawer({
       >
         <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
           <div className="text-base font-semibold text-slate-900">{title}</div>
-          <button type="button" onClick={onClose} className="cursor-pointer rounded-md p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Close">
+          <button type="button" onClick={onClose} className="cursor-pointer rounded-md p-1.5 text-slate-500 hover:bg-slate-100" aria-label={t('common.close')}>
             <Icon name="x" />
           </button>
         </div>
@@ -321,7 +322,7 @@ export function Modal({
       >
         <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
           <div className="text-base font-semibold text-slate-900">{title}</div>
-          <button type="button" onClick={onClose} className="cursor-pointer rounded-md p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Close">
+          <button type="button" onClick={onClose} className="cursor-pointer rounded-md p-1.5 text-slate-500 hover:bg-slate-100" aria-label={t('common.close')}>
             <Icon name="x" />
           </button>
         </div>

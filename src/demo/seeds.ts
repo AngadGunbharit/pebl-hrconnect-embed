@@ -8,6 +8,8 @@ import { candidate } from '../data/people'
 import { initialTermValue } from '../features/hire-flow/validate'
 import { HIRE_PERSON_ID } from '../features/people/workforce'
 import type { HireStatus } from '../features/tracker/status'
+import { t } from '../i18n'
+import type { MessageKey } from '../i18n/en'
 
 export interface DemoStep {
   n: number
@@ -50,32 +52,33 @@ function hireAt(status: HireStatus, extra: Action[] = []): DemoState {
   return extra.reduce(reducer, state)
 }
 
-export const DEMO_STEPS: DemoStep[] = [
-  { n: 1, label: "CEO's message", path: '/', build: () => replay([]) },
-  { n: 2, label: 'Add employee: Portugal', path: '/people/new?country=PT', build: () => replay([]) },
-  { n: 3, label: 'Instant answer', path: '/quote/PT', build: () => replay([]) },
-  { n: 4, label: 'Hire flow', path: '/hire/PT', build: () => replay([{ type: 'shareEstimate', personId: 'dana-lee' }]) },
+/** Step names come from the dictionary (step.<n>), read when shown, so they follow the language picker. */
+const withLabel = (s: Omit<DemoStep, 'label'>): DemoStep =>
+  Object.defineProperty(s, 'label', { get: () => t(`step.${s.n}` as MessageKey), enumerable: true }) as DemoStep
+
+export const DEMO_STEPS: DemoStep[] = ([
+  { n: 1, path: '/', build: () => replay([]) },
+  { n: 2, path: '/people/new?country=PT', build: () => replay([]) },
+  { n: 3, path: '/quote/PT', build: () => replay([]) },
+  { n: 4, path: '/hire/PT', build: () => replay([{ type: 'shareEstimate', personId: 'dana-lee' }]) },
   {
     n: 5,
-    label: 'First-hire activation',
     path: '/hire/activate',
     build: () => replay([{ type: 'shareEstimate', personId: 'dana-lee' }, draftAction()]),
   },
   {
     n: 6,
-    label: 'Approval routing',
     path: '/hire/approval',
     build: () => replay([{ type: 'shareEstimate', personId: 'dana-lee' }, draftAction(), { type: 'activate', payDepositNow: false }]),
   },
-  { n: 7, label: 'Tracker', path: '/hiring?hire=current', build: () => hireAt('in_review') },
-  { n: 8, label: "Maria's view", path: '/employee', build: () => hireAt('sent_to_employee') },
-  { n: 9, label: 'Directory with Maria', path: '/people', build: () => hireAt('active') },
-  { n: 10, label: 'Settings: Time off sync', path: '/settings', build: () => hireAt('active') },
+  { n: 7, path: '/hiring?hire=current', build: () => hireAt('in_review') },
+  { n: 8, path: '/employee', build: () => hireAt('sent_to_employee') },
+  { n: 9, path: '/people', build: () => hireAt('active') },
+  { n: 10, path: '/settings', build: () => hireAt('active') },
 
   // ── Optional branches ──
   {
     n: 11,
-    label: 'Time-off request awaiting Sam',
     path: '/time-off',
     branch: true,
     build: () =>
@@ -86,7 +89,6 @@ export const DEMO_STEPS: DemoStep[] = [
   },
   {
     n: 12,
-    label: 'Sync delayed in the tracker',
     path: '/hiring?hire=current',
     branch: true,
     // The contract becomes ready at Pebl, but the update fails to reach HRConnect.
@@ -94,9 +96,8 @@ export const DEMO_STEPS: DemoStep[] = [
   },
   {
     n: 13,
-    label: 'Visa sponsorship changes the answer',
     path: '/quote/PT?rtw=sponsor',
     branch: true,
     build: () => replay([]),
   },
-]
+] as Omit<DemoStep, 'label'>[]).map(withLabel)

@@ -7,10 +7,11 @@ import type { CountryCode } from '../config/flags'
 import { countries } from '../data/countries'
 import { specialist } from '../data/people'
 import { estimateCost, type CostEstimate } from '../features/quote/estimateCost'
-import { formatMoney } from '../lib/money'
+import { formatMoney, formatNumber } from '../lib/money'
 import { Icon } from './Icon'
 import { useToast } from './Toast'
 import { Avatar, Button, EstimateTag, Modal, PoweredByPebl } from './ui'
+import { t } from '../i18n'
 
 export function PeblFrame({
   title,
@@ -29,7 +30,7 @@ export function PeblFrame({
         <div>
           <div className="flex items-center gap-1.5 text-xs font-medium text-brand-700">
             <Icon name="globe" className="h-4 w-4" />
-            Hire internationally
+            {t('pebl.eyebrow')}
           </div>
           <h1 className="mt-1 text-xl font-semibold text-slate-900">{title}</h1>
           {subtitle && <p className="mt-0.5 text-sm text-slate-600">{subtitle}</p>}
@@ -45,31 +46,31 @@ export function PeblFrame({
 }
 
 /** A human specialist, one click away (design rule: act like a consultant). */
-export function SpecialistButton({ label = 'Ask a specialist', variant = 'ghost' }: { label?: string; variant?: 'primary' | 'ghost' | 'secondary' }) {
+export function SpecialistButton({ label, variant = 'ghost' }: { label?: string; variant?: 'primary' | 'ghost' | 'secondary' }) {
   const [open, setOpen] = useState(false)
   const toast = useToast()
   return (
     <>
       <Button variant={variant} icon="headset" onClick={() => setOpen(true)}>
-        {label}
+        {label ?? t('pebl.askSpecialist')}
       </Button>
       {open && (
         <Modal
-          title="Talk to a Pebl specialist"
+          title={t('pebl.talkTitle')}
           onClose={() => setOpen(false)}
           footer={
             <>
               <Button variant="secondary" onClick={() => setOpen(false)}>
-                Not now
+                {t('pebl.notNow')}
               </Button>
               <Button
                 icon="message"
                 onClick={() => {
                   setOpen(false)
-                  toast(`Message sent. ${specialist.name} ${specialist.responseTime.toLowerCase()}.`)
+                  toast(t('pebl.messageSent', { name: specialist.name, responseTime: specialist.responseTime }))
                 }}
               >
-                Send a message
+                {t('pebl.sendMessage')}
               </Button>
             </>
           }
@@ -80,13 +81,12 @@ export function SpecialistButton({ label = 'Ask a specialist', variant = 'ghost'
               <div className="font-semibold text-slate-900">{specialist.name}</div>
               <div className="text-sm text-slate-600">{specialist.role}</div>
               <div className="mt-1 text-sm text-slate-600">
-                Speaks {specialist.languages}. {specialist.responseTime}.
+                {t('pebl.speaks', { languages: specialist.languages, responseTime: specialist.responseTime })}
               </div>
             </div>
           </div>
           <p className="mt-4 text-sm text-slate-700">
-            Ask anything about this hire: pay, benefits, contracts or local rules. Your message arrives with the
-            hire details attached, so you don't have to explain twice.
+            {t('pebl.askAnything')}
           </p>
         </Modal>
       )}
@@ -116,32 +116,32 @@ export function CostBreakdown({
   const usd = (n: number) => formatMoney(n, 'USD')
 
   const rows: [string, string, string?][] = [
-    ['Gross salary', m(e.gross), c.instalments !== 12 ? `Paid as ${e.instalments} instalments of ${m(e.instalmentAmount)}` : undefined],
-    [`Employer contributions (${(c.employerRate * 100).toFixed(2).replace(/\.?0+$/, '')}%)`, m(e.employerContributions), 'Social security, set by law'],
-    ...(e.benefits ? ([[c.popularBenefit!.label, m(e.benefits), `${m(c.popularBenefit!.monthly)} a month`]] as [string, string, string][]) : []),
-    ['Pebl fee', m(e.peblFee), 'From $399 per employee per month'],
+    [t('cost.gross'), m(e.gross), c.instalments !== 12 ? t('cost.paidAs', { n: e.instalments, amount: m(e.instalmentAmount) }) : undefined],
+    [t('cost.employer', { rate: formatNumber(Number((c.employerRate * 100).toFixed(2))) }), m(e.employerContributions), t('cost.employerNote')],
+    ...(e.benefits ? ([[c.popularBenefit!.label, m(e.benefits), t('cost.benefitNote', { amount: m(c.popularBenefit!.monthly) })]] as [string, string, string][]) : []),
+    [t('cost.peblFee'), m(e.peblFee), t('cost.peblFeeNote')],
   ]
 
   return (
     <div>
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-slate-900">What it costs</h2>
+        <h2 className="text-sm font-semibold text-slate-900">{t('cost.title')}</h2>
         <EstimateTag />
       </div>
       <div className={`mt-3 grid grid-cols-2 gap-3 ${compact ? '' : ''}`}>
         <div className="rounded-theme bg-brand-50 p-4">
-          <div className="text-xs font-medium text-brand-800">Monthly total</div>
+          <div className="text-xs font-medium text-brand-800">{t('cost.monthlyTotal')}</div>
           <div className="mt-1 text-2xl font-semibold text-slate-900">{m(e.monthlyTotal)}</div>
-          <div className="text-xs text-slate-600">≈ {usd(e.usd.monthlyTotal)} a month</div>
+          <div className="text-xs text-slate-600">{t('cost.aMonth', { amount: usd(e.usd.monthlyTotal) })}</div>
         </div>
         <div className="rounded-theme bg-slate-50 p-4">
-          <div className="text-xs font-medium text-slate-700">Annual total</div>
+          <div className="text-xs font-medium text-slate-700">{t('cost.annualTotal')}</div>
           <div className="mt-1 text-2xl font-semibold text-slate-900">{m(e.annualTotal)}</div>
-          <div className="text-xs text-slate-600">≈ {usd(e.usd.annualTotal)} a year</div>
+          <div className="text-xs text-slate-600">{t('cost.aYear', { amount: usd(e.usd.annualTotal) })}</div>
         </div>
       </div>
       <table className="mt-4 w-full text-sm">
-        <caption className="sr-only">Annual cost breakdown</caption>
+        <caption className="sr-only">{t('cost.caption')}</caption>
         <tbody>
           {rows.map(([label, value, note]) => (
             <tr key={label} className="border-b border-slate-100 last:border-0">
@@ -149,15 +149,15 @@ export function CostBreakdown({
                 {label}
                 {note && !compact && <div className="text-xs text-slate-500">{note}</div>}
               </th>
-              <td className="py-2 text-right font-medium text-slate-900">
-                {value} <span className="text-xs font-normal text-slate-500">/ year</span>
+              <td className="whitespace-nowrap py-2 pl-3 text-right font-medium text-slate-900">
+                {value} <span className="text-xs font-normal text-slate-500">{t('common.perYear')}</span>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
       <p className="mt-2 text-xs text-slate-500">
-        USD at a fixed demo rate: 1 {e.currency} = ${e.usdPerUnit.toFixed(e.usdPerUnit < 0.01 ? 5 : 2)}. Not Pebl pricing or legal advice.
+        {t('cost.fxNote', { currency: e.currency, rate: e.usdPerUnit.toFixed(e.usdPerUnit < 0.01 ? 5 : 2) })}
       </p>
     </div>
   )

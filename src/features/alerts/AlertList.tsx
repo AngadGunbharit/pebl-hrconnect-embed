@@ -4,11 +4,13 @@ import { useStore } from '../../app/store'
 import { Icon, type IconName } from '../../components/Icon'
 import { EstimateTag } from '../../components/ui'
 import { computeAlerts, type Alert } from './alerts'
+import { t } from '../../i18n'
+import type { MessageKey } from '../../i18n/en'
 
-const toneStyle: Record<Alert['tone'], { icon: IconName; color: string; label: string }> = {
-  danger: { icon: 'alert', color: 'text-red-700', label: 'Urgent' },
-  warning: { icon: 'flag', color: 'text-amber-700', label: 'Needs you' },
-  info: { icon: 'lightbulb', color: 'text-brand-700', label: 'Tip' },
+const toneStyle: Record<Alert['tone'], { icon: IconName; color: string; label: MessageKey }> = {
+  danger: { icon: 'alert', color: 'text-red-700', label: 'alert.urgent' },
+  warning: { icon: 'flag', color: 'text-amber-700', label: 'alert.needsYou' },
+  info: { icon: 'lightbulb', color: 'text-brand-700', label: 'alert.tip' },
 }
 
 export function useAlerts(): Alert[] {
@@ -19,10 +21,10 @@ export function AlertList({ alerts, onNavigate }: { alerts: Alert[]; onNavigate?
   return (
     <ul className="divide-y divide-slate-100">
       {alerts.map((a) => {
-        const t = toneStyle[a.tone]
+        const tone = toneStyle[a.tone]
         return (
           <li key={a.id} className="flex gap-3 py-3">
-            <Icon name={t.icon} className={`mt-0.5 h-5 w-5 shrink-0 ${t.color}`} label={t.label} />
+            <Icon name={tone.icon} className={`mt-0.5 h-5 w-5 shrink-0 ${tone.color}`} label={t(tone.label)} />
             <div className="min-w-0 flex-1 text-sm">
               <div className="font-semibold text-slate-900">{a.title}</div>
               <p className="mt-0.5 text-slate-700">
@@ -65,7 +67,7 @@ export function AlertsBell() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        aria-label={`Advice and alerts: ${alerts.length}`}
+        aria-label={t('alert.bellLabel', { n: alerts.length })}
         className="relative cursor-pointer rounded-md p-2 text-slate-500 hover:bg-slate-100"
       >
         <Icon name="bell" />
@@ -78,11 +80,11 @@ export function AlertsBell() {
       {open && (
         <div className="absolute right-0 top-11 z-30 w-[420px] rounded-theme border border-slate-200 bg-surface p-4 shadow-xl">
           <div className="flex items-center justify-between">
-            <div className="font-semibold text-slate-900">Advice for you</div>
-            <span className="text-xs text-slate-500">From your Pebl consultant</span>
+            <div className="font-semibold text-slate-900">{t('alert.adviceTitle')}</div>
+            <span className="text-xs text-slate-500">{t('alert.fromConsultant')}</span>
           </div>
           {alerts.length === 0 ? (
-            <p className="py-4 text-sm text-slate-600">Nothing needs you right now.</p>
+            <p className="py-4 text-sm text-slate-600">{t('alert.nothing')}</p>
           ) : (
             <AlertList alerts={alerts} onNavigate={() => setOpen(false)} />
           )}

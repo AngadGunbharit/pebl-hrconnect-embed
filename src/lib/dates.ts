@@ -1,4 +1,6 @@
 // All dates are handled in UTC so the demo looks the same on every machine.
+// Formatting follows the chosen language (src/i18n).
+import { getLocale, intlLocale } from '../i18n'
 
 export type ISODate = string // 'YYYY-MM-DD'
 
@@ -38,7 +40,7 @@ export function businessDaysBetween(from: string | Date, to: string | Date): num
   return count
 }
 
-const fmt = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...opts })
+const fmt = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(intlLocale(), { timeZone: 'UTC', ...opts })
 
 /** "Mon, Mar 1, 2027" */
 export function formatDate(s: string | Date): string {
@@ -56,6 +58,11 @@ export function formatShortDate(s: string | Date): string {
 export function formatClock(s: string): string {
   const d = parseDate(s)
   const day = fmt({ weekday: 'long', month: 'short', day: 'numeric' }).format(d)
-  const time = fmt({ hour: 'numeric', minute: '2-digit' }).format(d).toLowerCase().replace(' ', ' ')
-  return `${day} · ${time}`
+  return `${day} · ${formatTime(d)}`
+}
+
+/** "9:04 am" (English keeps the lower-case house style; other languages their own). */
+export function formatTime(s: string | Date): string {
+  const out = fmt({ hour: 'numeric', minute: '2-digit' }).format(typeof s === 'string' ? parseDate(s) : s)
+  return getLocale() === 'en' ? out.toLowerCase().replace(' ', ' ') : out
 }

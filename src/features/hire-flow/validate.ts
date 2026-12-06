@@ -7,6 +7,7 @@ import { addBusinessDays, formatDate, toISODate } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
 import { countries } from '../../data/countries'
 import { SENIOR_TITLE as SENIOR } from '../quote/feasibility'
+import { intlLocale, t } from '../../i18n'
 
 export interface HireForm {
   firstName: string
@@ -28,7 +29,7 @@ export type Errors = Partial<Record<string, string>>
 /** Adjusts a field's legal limits for the role, e.g. long probation only for senior roles in Portugal. */
 export function effectiveField(field: FieldSchema, country: CountryCode, title: string): FieldSchema {
   if (field.kind === 'number' && field.id === 'probationDays' && country === 'PT' && !SENIOR.test(title)) {
-    return { ...field, max: { value: 90, reason: 'Portuguese law allows up to 90 days of probation for this kind of role. 180 days is only for senior or technical roles.' } }
+    return { ...field, max: { value: 90, reason: t('legal.PT.probationJunior') } }
   }
   return field
 }
@@ -46,10 +47,10 @@ export function initialTermValue(field: FieldSchema): string | number {
 
 export function validateField(field: FieldSchema, value: string | number | undefined): string | undefined {
   if (field.kind !== 'number') return undefined
-  if (value === '' || value === undefined || Number.isNaN(Number(value))) return `Enter the ${field.label.toLowerCase()} in ${field.unit}.`
+  if (value === '' || value === undefined || Number.isNaN(Number(value))) return t('validate.enterField', { label: field.label.toLocaleLowerCase(intlLocale()), unit: field.unit })
   const n = Number(value)
-  if (field.min && n < field.min.value) return `${n} ${field.unit} is below the legal minimum of ${field.min.value}. ${field.min.reason}`
-  if (field.max && n > field.max.value) return `${n} ${field.unit} is above the limit of ${field.max.value}. ${field.max.reason}`
+  if (field.min && n < field.min.value) return t('validate.belowMin', { n, unit: field.unit, min: field.min.value, reason: field.min.reason })
+  if (field.max && n > field.max.value) return t('validate.aboveMax', { n, unit: field.unit, max: field.max.value, reason: field.max.reason })
   return undefined
 }
 
@@ -63,20 +64,20 @@ export function validateStep(step: number, form: HireForm, country: CountryCode,
   const c = countries[country]
 
   if (step === 0) {
-    if (!form.firstName.trim()) errors.firstName = 'Enter a first name.'
-    if (!form.lastName.trim()) errors.lastName = 'Enter a last name.'
-    if (!/^\S+@\S+\.\S+$/.test(form.personalEmail)) errors.personalEmail = 'Enter a personal email. Pebl sends the contract here before the work email exists.'
-    if (!form.title.trim()) errors.title = 'Enter a job title.'
+    if (!form.firstName.trim()) errors.firstName = t('validate.firstName')
+    if (!form.lastName.trim()) errors.lastName = t('validate.lastName')
+    if (!/^\S+@\S+\.\S+$/.test(form.personalEmail)) errors.personalEmail = t('validate.email')
+    if (!form.title.trim()) errors.title = t('validate.title')
     const earliest = earliestStart(country, now)
-    if (!form.startDate) errors.startDate = 'Pick a start date.'
+    if (!form.startDate) errors.startDate = t('validate.startDate')
     else if (form.startDate < earliest)
-      errors.startDate = `The earliest possible start is ${formatDate(earliest)}. Pebl needs about ${cfg.earliestStartBusinessDays} business days to register the employment in ${c.name}.`
+      errors.startDate = t('validate.tooEarly', { date: formatDate(earliest), days: cfg.earliestStartBusinessDays ?? 10, country: c.name })
   }
 
   if (step === 1) {
-    if (!form.salary || form.salary <= 0) errors.salary = 'Enter an annual base salary.'
+    if (!form.salary || form.salary <= 0) errors.salary = t('validate.salary')
     else if (cfg.minAnnualSalary && form.salary < cfg.minAnnualSalary.value)
-      errors.salary = `${formatMoney(form.salary, c.currency)} is below the legal minimum. ${cfg.minAnnualSalary.reason}`
+      errors.salary = t('validate.salaryBelowMin', { amount: formatMoney(form.salary, c.currency), reason: cfg.minAnnualSalary.reason })
   }
 
   if (step === 2) {

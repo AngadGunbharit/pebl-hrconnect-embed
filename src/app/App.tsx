@@ -19,8 +19,11 @@ import { TrackerPage } from '../features/tracker/TrackerPage'
 import { SyncAgent } from '../features/sync/SyncStatus'
 import { Shell } from './Shell'
 import { StoreProvider } from './store'
+import { useLocale } from '../i18n'
 
 export function App() {
+  // Subscribing here re-renders every screen when the language changes (no remount, so state survives).
+  useLocale()
   return (
     <StoreProvider>
       <SyncAgent />
