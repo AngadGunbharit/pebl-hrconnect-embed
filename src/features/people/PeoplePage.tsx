@@ -53,7 +53,8 @@ export function PeoplePage() {
         </div>
       )}
 
-      <div className="mb-6 grid grid-cols-3 gap-4">
+      {/* One summary panel split by hairlines, not three boxed stat cards. */}
+      <Card className="mb-6 grid grid-cols-3 divide-x divide-slate-200">
         <Stat
           label="Active employees"
           value={`${formatNumber(activeHeadcount)} people`}
@@ -76,7 +77,7 @@ export function PeoplePage() {
           estimate
         />
         <Stat label="Countries" value={`${countries} countries`} note={activeHire ? 'United States, United Kingdom, Portugal' : 'United States, United Kingdom'} />
-      </div>
+      </Card>
 
       <div className="mb-4 flex items-center justify-between">
         <div className="relative w-80">
@@ -124,13 +125,13 @@ export function PeoplePage() {
 
 function Stat({ label, value, note, estimate }: { label: string; value: string; note: string; estimate?: boolean }) {
   return (
-    <Card className="p-5">
-      <div className="flex items-center justify-between">
+    <div className="px-6 py-5">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <div className="text-sm text-slate-600">{label}</div>
         {estimate && <EstimateTag />}
       </div>
-      <div className="mt-1 text-2xl font-semibold text-slate-900">{value}</div>
-      <div className="mt-1 text-xs text-slate-500">{note}</div>
-    </Card>
+      <div className="mt-1 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">{value}</div>
+      <div className="mt-1 text-xs text-slate-600">{note}</div>
+    </div>
   )
 }

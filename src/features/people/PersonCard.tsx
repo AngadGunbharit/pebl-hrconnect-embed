@@ -11,7 +11,7 @@ export function PersonCard({ person, startsLater, today }: { person: Person; sta
   return (
     <Link
       to={`/people/${person.id}`}
-      className="group block cursor-pointer rounded-theme border border-slate-200 bg-white p-4 transition-colors duration-150 hover:border-brand-200 hover:bg-slate-50"
+      className="group block cursor-pointer rounded-theme border border-slate-200 bg-white p-4 transition-[border-color,transform] duration-150 hover:-translate-y-0.5 hover:border-slate-400 motion-reduce:hover:translate-y-0"
     >
       <div className="flex items-start gap-3">
         <Avatar name={person.name} />

@@ -7,14 +7,15 @@ import { Icon, type IconName } from './Icon'
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-brand-700 text-white shadow-[0_1px_2px_rgba(8,59,58,0.25)] hover:bg-brand-800 disabled:bg-slate-300 disabled:text-slate-600 disabled:shadow-none',
-  secondary: 'bg-white text-slate-800 border border-slate-300 shadow-sm shadow-slate-900/5 hover:border-slate-400 hover:bg-slate-50 disabled:text-slate-400',
+  primary: 'bg-brand-700 text-white hover:bg-brand-800 disabled:bg-slate-200 disabled:text-slate-600',
+  secondary: 'bg-white text-slate-900 border border-slate-300 hover:border-slate-900 disabled:text-slate-500 disabled:hover:border-slate-300',
   ghost: 'text-brand-700 hover:bg-brand-50 disabled:text-slate-400',
   danger: 'bg-white text-red-700 border border-red-200 hover:bg-red-50',
 }
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-theme px-4 py-2 text-sm font-semibold transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed min-h-[40px]'
+  // Hover steps the colour; a press moves the button 1px down. No shadows, no gradients.
+  'inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-[color,background-color,border-color,transform] duration-150 cursor-pointer active:translate-y-px disabled:cursor-not-allowed disabled:active:translate-y-0 min-h-[40px]'
 
 export function Button({
   variant = 'primary',
@@ -54,7 +55,7 @@ export function ButtonLink({
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-theme border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_1px_3px_rgba(15,23,42,0.03)] ${className}`}>{children}</div>
+    <div className={`rounded-theme border border-slate-200 bg-white ${className}`}>{children}</div>
   )
 }
 
@@ -86,7 +87,7 @@ const tones: Record<Tone, string> = {
 export function Badge({ tone = 'neutral', icon, children }: { tone?: Tone; icon?: IconName; children: ReactNode }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${tones[tone]}`}
+      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset ${tones[tone]}`}
     >
       {icon && <Icon name={icon} className="h-3.5 w-3.5" />}
       {children}
@@ -97,10 +98,27 @@ export function Badge({ tone = 'neutral', icon, children }: { tone?: Tone; icon?
 /** Every money figure carries this label (CLAUDE.md §8). */
 export function EstimateTag({ className = '' }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 ${className}`}>
+    <span className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-600 ${className}`}>
       Estimate · illustrative
     </span>
   )
+}
+
+const calloutEdge: Record<Tone, string> = {
+  neutral: 'border-l-slate-400',
+  brand: 'border-l-brand-600',
+  success: 'border-l-emerald-600',
+  warning: 'border-l-amber-500',
+  danger: 'border-l-red-600',
+  info: 'border-l-sky-600',
+}
+const calloutIcon: Record<Tone, string> = {
+  neutral: 'text-slate-600',
+  brand: 'text-brand-700',
+  success: 'text-emerald-700',
+  warning: 'text-amber-600',
+  danger: 'text-red-700',
+  info: 'text-sky-700',
 }
 
 export function Callout({
@@ -118,18 +136,22 @@ export function Callout({
 }) {
   const defaultIcon: Record<Tone, IconName> = {
     neutral: 'info',
-    brand: 'sparkle',
+    brand: 'lightbulb',
     success: 'check',
     warning: 'alert',
     danger: 'alert',
     info: 'info',
   }
   return (
-    <div className={`flex gap-3 rounded-theme p-4 ring-1 ring-inset ${tones[tone]}`} role={tone === 'danger' ? 'alert' : undefined}>
-      <Icon name={icon ?? defaultIcon[tone]} className="mt-0.5 h-5 w-5 shrink-0" />
-      <div className="min-w-0 flex-1">
+    // A white panel with a coloured edge and icon; the words stay in ink. Tone shows in two ways (edge + icon), never colour alone.
+    <div
+      className={`flex gap-3 rounded-theme border border-slate-200 border-l-[3px] bg-white p-4 ${calloutEdge[tone]}`}
+      role={tone === 'danger' ? 'alert' : undefined}
+    >
+      <Icon name={icon ?? defaultIcon[tone]} className={`mt-0.5 h-5 w-5 shrink-0 ${calloutIcon[tone]}`} />
+      <div className="min-w-0 flex-1 text-slate-900">
         <div className="text-sm font-semibold">{title}</div>
-        {children && <div className="mt-1 text-sm opacity-90">{children}</div>}
+        {children && <div className="mt-1 text-sm text-slate-700">{children}</div>}
       </div>
       {action && <div className="shrink-0 self-center">{action}</div>}
     </div>
@@ -139,11 +161,11 @@ export function Callout({
 // tone="person": each person keeps one color everywhere. All pairs pass WCAG AA.
 const avatarTones = [
   'bg-sky-100 text-sky-800',
-  'bg-violet-100 text-violet-800',
+  'bg-lime-100 text-lime-900',
   'bg-amber-100 text-amber-900',
   'bg-rose-100 text-rose-800',
   'bg-emerald-100 text-emerald-800',
-  'bg-indigo-100 text-indigo-800',
+  'bg-cyan-100 text-cyan-900',
   'bg-orange-100 text-orange-900',
   'bg-teal-100 text-teal-800',
 ]
@@ -167,10 +189,7 @@ export function Avatar({ name, size = 'md', tone = 'person' }: { name: string; s
 /** Plain-text co-brand mark. No Pebl logo assets. */
 export function PoweredByPebl({ className = '' }: { className?: string }) {
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 ring-1 ring-inset ring-slate-200 ${className}`}
-    >
-      <span className="h-1.5 w-1.5 rounded-full bg-brand-500" aria-hidden />
+    <span className={`inline-flex items-center gap-1 text-xs text-slate-600 ${className}`}>
       Powered by <span className="font-semibold text-slate-900">Pebl</span>
     </span>
   )

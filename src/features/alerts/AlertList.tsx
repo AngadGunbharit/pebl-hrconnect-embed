@@ -8,7 +8,7 @@ import { computeAlerts, type Alert } from './alerts'
 const toneStyle: Record<Alert['tone'], { icon: IconName; color: string; label: string }> = {
   danger: { icon: 'alert', color: 'text-red-700', label: 'Urgent' },
   warning: { icon: 'flag', color: 'text-amber-700', label: 'Needs you' },
-  info: { icon: 'sparkle', color: 'text-brand-700', label: 'Tip' },
+  info: { icon: 'lightbulb', color: 'text-brand-700', label: 'Tip' },
 }
 
 export function useAlerts(): Alert[] {
@@ -70,7 +70,7 @@ export function AlertsBell() {
       >
         <Icon name="bell" />
         {alerts.length > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-semibold text-white">
+          <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-600 px-1 text-xs font-semibold text-white">
             {alerts.length}
           </span>
         )}

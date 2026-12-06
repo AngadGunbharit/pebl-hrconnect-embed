@@ -27,7 +27,7 @@ export function PeblFrame({
     <section className="rounded-theme border border-slate-200 bg-white shadow-sm">
       <header className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-brand-700">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-brand-700">
             <Icon name="globe" className="h-4 w-4" />
             Hire internationally
           </div>

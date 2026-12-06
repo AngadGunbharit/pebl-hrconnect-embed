@@ -26,7 +26,7 @@ export function ReportsPage() {
         </div>
         <table className="mt-4 w-full text-sm">
           <thead>
-            <tr className="text-left text-xs uppercase tracking-wide text-slate-500">
+            <tr className="text-left text-xs font-medium text-slate-600">
               <th scope="col" className="pb-2 font-semibold">Country</th>
               <th scope="col" className="pb-2 font-semibold">Employed by</th>
               <th scope="col" className="w-1/3 pb-2 font-semibold">People</th>

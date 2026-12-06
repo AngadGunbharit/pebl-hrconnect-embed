@@ -85,7 +85,7 @@ export function ProfilePage() {
             >
               {t.label}
               {t.id === 'timeoff' && isEor && (
-                <span className="ml-2 rounded bg-brand-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-brand-700">New</span>
+                <span className="ml-2 rounded-md bg-brand-50 px-1.5 py-0.5 text-xs font-medium text-brand-800">New</span>
               )}
             </button>
           ))}

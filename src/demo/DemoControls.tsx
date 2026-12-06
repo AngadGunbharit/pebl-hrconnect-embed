@@ -71,7 +71,7 @@ export function DemoControls() {
         aria-label="Open demo controls (D)"
       >
         <Icon name="play" className="h-4 w-4" /> Demo
-        <kbd className="rounded bg-slate-700 px-1.5 text-[11px] font-medium">D</kbd>
+        <kbd className="rounded bg-slate-700 px-1.5 text-xs font-medium">D</kbd>
       </button>
 
       {open && (
@@ -181,7 +181,7 @@ function StepList({ steps, onJump }: { steps: typeof DEMO_STEPS; onJump: (n: num
               {s.n}
             </span>
             {s.label}
-            {s.pending && <span className="ml-auto text-[11px]">Next build</span>}
+            {s.pending && <span className="ml-auto text-xs">Next build</span>}
           </button>
         </li>
       ))}

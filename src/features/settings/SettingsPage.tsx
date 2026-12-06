@@ -53,7 +53,7 @@ export function FlagToggles({ dense = false }: { dense?: boolean }) {
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className={`font-medium text-slate-900 ${dense ? 'text-sm' : ''}`}>{meta.label}</span>
-                {!dense && <code className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600">{key}</code>}
+                {!dense && <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600">{key}</code>}
                 {!meta.available && <Badge>Coming next</Badge>}
               </div>
               {!dense && <p className="mt-0.5 text-sm text-slate-600">{meta.description}</p>}
@@ -127,7 +127,7 @@ function PolicyDefaults() {
       <p className="mt-1 text-sm text-slate-600">Pre-filled on every hire, when local law allows. Example: Portugal.</p>
       <table className="mt-4 w-full text-sm">
         <thead>
-          <tr className="text-left text-xs uppercase tracking-wide text-slate-500">
+          <tr className="text-left text-xs font-medium text-slate-600">
             <th scope="col" className="pb-2 font-semibold">Policy</th>
             <th scope="col" className="pb-2 font-semibold">Yours</th>
             <th scope="col" className="pb-2 font-semibold">Portugal law</th>

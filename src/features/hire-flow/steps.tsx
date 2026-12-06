@@ -105,7 +105,7 @@ export function CompensationStep({ form, update, errors, country }: StepProps) {
       {flags.consultant_alerts && market && !errors.salary && vsMedian <= -5 && (
         <Callout
           tone="warning"
-          icon="sparkle"
+          icon="lightbulb"
           title={`Salary is ${Math.abs(vsMedian)}% below the market median for this role in ${market.city}.`}
           action={
             <Button variant="secondary" onClick={() => update({ salary: suggested })}>

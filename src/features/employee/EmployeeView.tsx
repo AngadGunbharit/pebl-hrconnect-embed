@@ -35,7 +35,7 @@ export function EmployeeView() {
         style={{ height: 800 }}
         aria-label="Maria's phone"
       >
-        <div className="flex h-8 items-center justify-between bg-white px-6 text-[11px] font-semibold text-slate-900" aria-hidden>
+        <div className="flex h-8 items-center justify-between bg-white px-6 text-xs font-semibold text-slate-900" aria-hidden>
           <span>9:41</span>
           <span className="h-5 w-24 rounded-full bg-slate-900" />
           <span>5G</span>

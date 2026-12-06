@@ -29,7 +29,7 @@ export function ActivationPage() {
   return (
     <PeblFrame
       title="Turn on international hiring for Northwind Labs"
-      subtitle="One time only. No contract to negotiate, no sales call. Takes about a minute."
+      subtitle="One time only. Accept the standard terms online and you can hire today. Takes about a minute."
       aside={<SpecialistButton />}
     >
       <div className="grid grid-cols-2 gap-6">
@@ -38,7 +38,7 @@ export function ActivationPage() {
             <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
               <Icon name="building" className="h-4 w-4 text-brand-700" /> Company details
             </h2>
-            <span className="text-[11px] font-medium text-brand-700">From HRConnect</span>
+            <span className="text-xs font-medium text-brand-700">From HRConnect</span>
           </div>
           <dl className="mt-4 space-y-2.5 text-sm">
             <Row label="Legal name" value={company.legalName} />

@@ -137,7 +137,7 @@ function CountryOutcome({ country, onEntityContinue }: { country: CountryCode; o
               You don't have an entity in {name}. Hire through Pebl.
             </div>
             <p className="mt-1 text-sm text-slate-700">
-              See cost and timeline instantly. No account, no sales call, nothing to sign yet.
+              See cost and timeline instantly, before you commit to anything.
             </p>
           </div>
         </div>

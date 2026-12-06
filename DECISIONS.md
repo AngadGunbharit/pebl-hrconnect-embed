@@ -85,8 +85,18 @@ Product choices made while building, each tied to the design rules in CLAUDE.md 
 
 ## Visual polish and branding
 
-- HRConnect gets a drawn logomark (an "H" whose crossbar links two people) and a deep-teal sidebar: it's a fictional brand, so it can have a real identity. Pebl stays a plain-text co-brand mark, per §9.
+- HRConnect gets a drawn logomark (an "H" whose crossbar links two people): it's a fictional brand, so it can have a real identity. Pebl stays a plain-text co-brand mark, per §9.
 - Section titles are sentence case, not small grey capitals: easier to read on a projector. Table column headers keep capitals.
 - Avatars get one stable color per person, so the directory reads like a real company, not a wireframe.
-- Page transitions fade with opacity only. A transform on the page wrapper would become the containing block for fixed drawers and clip them.
 - The sidebar promise is "Hire where you have no entity", not a country count: we don't state Pebl coverage numbers we haven't verified.
+
+## Taste pass (design-taste-frontend review)
+
+- The screen is 90 to 95% neutral: a warm ink and paper scale replaces Tailwind's default cool slate (redefined once in tailwind.config.js, AA pairs rechecked). Teal is kept for the logo, the main button, links, focus and the current-page marker. Default slate-on-white is what made it read as generated.
+- The sidebar moved from dark teal to the paper ground, so the accent stays scarce.
+- No shadowed or gradient buttons, no gradient cards or bars, no drawn decoration. Buttons step on hover and move 1px on press; linked person cards lift 2px.
+- Home lost its three KPI cards with icon chips (the "strip of figures" pattern). Headcount lives in the Workforce panel with its bars; hires in progress sit on the attention list header. People keeps its three figures (the spec asks for headcount and cost) in one panel split by hairlines.
+- Alerts are white panels with a coloured edge and icon, words in ink. The feasibility verdict on the quote stays the one tinted box: it's the answer.
+- The sparkle icon (the stock "AI" glyph) became a lightbulb for advice. Section labels, table headers and tags are sentence case; nothing is under 13px.
+- Pages don't animate on navigation; only drawers and dialogs do.
+- Copy: the "No account, no sales call…" line is kept once, on the instant answer. The two mock employees whose names are on the generic default-name list were renamed; names from the brief stay.

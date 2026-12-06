@@ -73,7 +73,7 @@ export function ContractorsPage() {
         <Callout tone="warning" icon="shield" title={`${high.length} of ${contractors.length} look like employees under Brazilian law`}>
           Working full time, under your managers, for over a year are the signs Brazilian labour courts look for.
         </Callout>
-        <Callout tone="brand" icon="sparkle" title="What similar companies do">
+        <Callout tone="brand" icon="lightbulb" title="What similar companies do">
           7 in 10 software companies your size convert long-term, full-time contractors within 3 months of spotting the risk.
         </Callout>
         <Callout tone="info" icon="info" title={`Our recommendation: convert ${high.map((k) => k.name.split(' ')[0]).join(' and ')} first`}>

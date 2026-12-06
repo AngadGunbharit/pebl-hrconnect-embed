@@ -92,7 +92,7 @@ export function TimeOffSection({ hire, onBack }: { hire: Hire; onBack: () => voi
         )}
 
         <p className="flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-950">
-          <Icon name="sparkle" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <Icon name="lightbulb" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>
             <span className="font-semibold">Tip · illustrative:</span> {PORTUGAL_ACCRUAL_TIP}
           </span>

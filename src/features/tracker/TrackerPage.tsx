@@ -40,7 +40,7 @@ export function TrackerPage() {
         <table className="w-full text-sm">
           <caption className="sr-only">New hires and their onboarding status</caption>
           <thead>
-            <tr className="border-b border-slate-200 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <tr className="border-b border-slate-200 text-left text-xs font-medium text-slate-600">
               <th scope="col" className="px-4 py-3">Hire</th>
               <th scope="col" className="px-4 py-3">Location</th>
               <th scope="col" className="whitespace-nowrap px-4 py-3">Start date</th>

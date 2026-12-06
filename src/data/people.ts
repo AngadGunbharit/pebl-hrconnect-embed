@@ -30,9 +30,9 @@ export const people: Person[] = [
   p({ id: 'emily-zhang', name: 'Emily Zhang', title: 'Senior Product Manager', department: 'Product', managerId: 'alex-morgan', city: 'San Francisco', country: 'US', startDate: '2022-03-14', timeOff: { balanceDays: 15, booked: [{ from: '2027-03-08', to: '2027-03-12', days: 5, type: 'Vacation' }] } }),
   p({ id: 'leo-park', name: 'Leo Park', title: 'Staff Software Engineer', department: 'Engineering', managerId: 'sam-rivera', city: 'Seattle', country: 'US', startDate: '2020-11-02', timeOff: { balanceDays: 11, booked: [] } }),
   p({ id: 'tom-whitaker', name: 'Tom Whitaker', title: 'Engineering Manager', department: 'Engineering', managerId: 'sam-rivera', city: 'London', country: 'GB', startDate: '2021-08-09', timeOff: { balanceDays: 20, booked: [{ from: '2027-02-19', to: '2027-02-19', days: 1, type: 'Personal' }] } }),
-  p({ id: 'aisha-khan', name: 'Aisha Khan', title: 'Software Engineer', department: 'Engineering', managerId: 'tom-whitaker', city: 'London', country: 'GB', startDate: '2023-05-15', timeOff: { balanceDays: 22, booked: [] } }),
+  p({ id: 'owen-price', name: 'Owen Price', title: 'Software Engineer', department: 'Engineering', managerId: 'tom-whitaker', city: 'London', country: 'GB', startDate: '2023-05-15', timeOff: { balanceDays: 22, booked: [] } }),
   p({ id: 'jordan-blake', name: 'Jordan Blake', title: 'Senior Product Designer', department: 'Design', managerId: 'emily-zhang', city: 'Austin', country: 'US', startDate: '2022-10-03', timeOff: { balanceDays: 13, booked: [] } }),
-  p({ id: 'grace-okafor', name: 'Grace Okafor', title: 'People Operations Manager', department: 'People', managerId: 'priya-shah', city: 'New York', country: 'US', startDate: '2022-01-10', timeOff: { balanceDays: 17, booked: [] } }),
+  p({ id: 'lauren-byrne', name: 'Lauren Byrne', title: 'People Operations Manager', department: 'People', managerId: 'priya-shah', city: 'New York', country: 'US', startDate: '2022-01-10', timeOff: { balanceDays: 17, booked: [] } }),
   p({ id: 'olivia-hughes', name: 'Olivia Hughes', title: 'Customer Success Lead', department: 'Customer Success', managerId: 'nina-patel', city: 'Manchester', country: 'GB', startDate: '2023-02-20', timeOff: { balanceDays: 19, booked: [] } }),
 ]
 

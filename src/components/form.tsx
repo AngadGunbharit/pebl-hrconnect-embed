@@ -21,7 +21,7 @@ export function FieldShell({ id, label, hint, error, source, children }: FieldPr
         <label htmlFor={id} className="text-sm font-medium text-slate-800">
           {label}
         </label>
-        {source && <span className="text-[11px] font-medium text-brand-700">{source}</span>}
+        {source && <span className="text-xs font-medium text-brand-700">{source}</span>}
       </div>
       {children}
       {error ? (
