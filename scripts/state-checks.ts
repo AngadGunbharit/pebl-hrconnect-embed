@@ -244,5 +244,19 @@ check('Northwind: security sign-off first for an engineer over $100k', senior.hi
 const maria = reducer(nwApplied, { type: 'saveDraft', hire: step(6).hire! })
 check('Northwind: Maria at $64,800 skips the security sign-off', !maria.hire?.approvers.some((a) => a.personId === 'sam-rivera'))
 
+// 14. Team time off: entity requests are decided natively in HRConnect, only by the approver.
+reducer(step(1), { type: 'reset', customer: 'northwind' })
+const fresh = reducer(step(1), { type: 'reset' })
+check('seed: two pending team requests, one waiting on Priya', fresh.teamRequests.filter((r) => r.status === 'pending').length === 2 && fresh.teamRequests.filter((r) => r.approverId === 'priya-shah').length === 1)
+check('bell shows the request Priya decides', computeAlerts(fresh).some((a) => a.id === 'leave-tr-lauren'))
+const laurenOk = reducer(fresh, { type: 'decideTeamTimeOff', id: 'tr-lauren', approve: true })
+check('Priya approves her report\'s request', laurenOk.teamRequests.find((r) => r.id === 'tr-lauren')?.status === 'approved' && !computeAlerts(laurenOk).some((a) => a.id === 'leave-tr-lauren'))
+check('decided once only', reducer(laurenOk, { type: 'decideTeamTimeOff', id: 'tr-lauren', approve: false }) === laurenOk)
+check('another manager\'s request: Priya cannot decide it', reducer(fresh, { type: 'decideTeamTimeOff', id: 'tr-owen', approve: true }) === fresh)
+check('reset restores the pending request', reducer(laurenOk, { type: 'reset' }).teamRequests.find((r) => r.id === 'tr-lauren')?.status === 'pending')
+check('seed is not shared between resets', fresh.teamRequests.find((r) => r.id === 'tr-lauren')?.status === 'pending')
+const mariaLeave = step(11)
+check('Maria\'s pending request shows in the bell while the rollout is on', computeAlerts(mariaLeave).some((a) => a.id.startsWith('leave-to-')))
+
 console.log(`\n${passed} passed, ${failed} failed`)
 if (failed) process.exit(1)

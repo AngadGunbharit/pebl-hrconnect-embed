@@ -8,6 +8,7 @@ import { activeCustomerId, CUSTOMERS, DEFAULT_CUSTOMER, setActiveCustomer, type 
 import { companyTasks, EMPLOYEE_TASKS, pinTemplate, tasksLeft } from '../features/employee/tasks'
 import { estimateCost, type QuoteSnapshot } from '../features/quote/estimateCost'
 import { initialSync, recordSync, retrySync, type SyncState } from '../features/sync/events'
+import { SIGNED_IN_ID, TEAM_REQUESTS, type TeamRequest } from '../features/timeoff/team'
 import { countWorkingDays, validateRequest, type TimeOffRequest } from '../features/timeoff/requests'
 import { approvalChain, clockAfter, hasReached, laterOf, nextApprover, nextStatus, type Hire, type HireStatus } from '../features/tracker/status'
 
@@ -31,6 +32,8 @@ export interface DemoState {
   conversionsRequested: string[]
   /** EOR employees' time-off requests. */
   timeOffRequests: TimeOffRequest[]
+  /** Entity employees' requests, approved natively in HRConnect (no Pebl step). */
+  teamRequests: TeamRequest[]
   /** Events delivered from Pebl to HRConnect (integration health). */
   sync: SyncState
 }
@@ -50,6 +53,7 @@ export function initialFor(id: CustomerId): DemoState {
     sharedEstimate: null,
     conversionsRequested: [],
     timeOffRequests: [],
+    teamRequests: TEAM_REQUESTS.map((r) => ({ ...r })),
     sync: initialSync,
   }
 }
@@ -96,6 +100,8 @@ export type Action =
   | { type: 'requestTimeOff'; from: string; to: string }
   | { type: 'decideTimeOff'; id: string; approve: boolean }
   | { type: 'confirmTimeOff'; id: string }
+  /** The signed-in user decides a request from her own team. Only the approver can. */
+  | { type: 'decideTeamTimeOff'; id: string; approve: boolean }
   | { type: 'simulateSyncFailure'; on: boolean }
   | { type: 'retrySync'; id: string }
 
@@ -287,6 +293,12 @@ function core(state: DemoState, action: Action): DemoState {
             timeOffRequests: state.timeOffRequests.map((r) => (r.id === action.id ? { ...r, payrollConfirmedAt: state.now } : r)),
           }
         : state
+    case 'decideTeamTimeOff':
+      if (!state.teamRequests.some((r) => r.id === action.id && r.status === 'pending' && r.approverId === SIGNED_IN_ID)) return state
+      return {
+        ...state,
+        teamRequests: state.teamRequests.map((r) => (r.id === action.id ? { ...r, status: action.approve ? 'approved' : 'declined', decidedAt: state.now } : r)),
+      }
     case 'simulateSyncFailure':
       return { ...state, sync: { ...state.sync, failNext: action.on } }
     case 'retrySync':

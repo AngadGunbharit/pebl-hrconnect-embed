@@ -10,6 +10,7 @@ import { CreditsPage } from '../features/credits/CreditsPage'
 import { ContractorsPage } from '../features/contractors/ContractorsPage'
 import { AddEmployeePage } from '../features/people/AddEmployeePage'
 import { PeoplePage } from '../features/people/PeoplePage'
+import { OrgChartPage } from '../features/people/OrgChartPage'
 import { ProfilePage } from '../features/people/ProfilePage'
 import { QuotePage } from '../features/quote/QuotePage'
 import { ReportsPage } from '../features/reports/ReportsPage'
@@ -38,6 +39,7 @@ export function App() {
               <Route path="people" element={<PeoplePage />} />
               <Route path="people/new" element={<AddEmployeePage />} />
               <Route path="people/contractors" element={<ContractorsPage />} />
+              <Route path="people/org" element={<OrgChartPage />} />
               <Route path="people/:id" element={<ProfilePage />} />
               <Route path="quote/:country" element={<QuotePage />} />
               <Route path="hire/activate" element={<ActivationPage />} />

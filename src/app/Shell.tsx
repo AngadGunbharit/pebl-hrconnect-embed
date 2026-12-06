@@ -15,6 +15,7 @@ import { useStore } from './store'
 import { LOCALES, t, tr, useLocale, type Locale } from '../i18n'
 import type { MessageKey } from '../i18n/en'
 import { findPerson } from '../data/people'
+import { mine } from '../features/timeoff/team'
 
 const nav: { to: string; label: MessageKey; icon: IconName }[] = [
   { to: '/', label: 'nav.home', icon: 'home' },
@@ -52,6 +53,8 @@ export function Shell() {
   const needsYou =
     (hire && hire.status !== 'draft' && waitingOn(hire).owner === 'you' ? 1 : 0) + nativeHires.filter((h) => h.owner === 'you').length
 
+  const leaveForYou = mine(state.teamRequests).length
+
   return (
     <div className="flex h-full">
       <aside className="flex w-64 shrink-0 flex-col border-r border-slate-200 bg-slate-50 text-slate-900">
@@ -87,6 +90,11 @@ export function Shell() {
                       {isActive && <span className="absolute inset-y-2 left-0 w-[3px] rounded-r bg-brand-600" aria-hidden />}
                       <Icon name={item.icon} className={`h-5 w-5 ${isActive ? 'text-brand-700' : 'text-slate-500'}`} />
                       {t(item.label)}
+                      {item.to === '/time-off' && leaveForYou > 0 && (
+                        <span className="ml-auto rounded-md bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-900">
+                          {t('nav.forYou', { n: leaveForYou })}
+                        </span>
+                      )}
                       {item.to === '/hiring' && needsYou > 0 && (
                         <span className="ml-auto rounded-md bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-900">
                           {t('nav.forYou', { n: needsYou })}
@@ -131,13 +139,14 @@ export function Shell() {
             <ColorSchemeToggle />
             <AlertsBell />
             <span className="h-6 w-px bg-slate-200" aria-hidden />
-            <div className="flex items-center gap-3">
+            {/* The signed-in user: opens her place in the org chart. */}
+            <NavLink to="/people/org" title={t('nav.orgChart')} className="-mx-2 flex items-center gap-3 rounded-theme px-2 py-1 transition-colors duration-150 hover:bg-slate-100">
               <Avatar name="Priya Shah" size="sm" tone="brand" />
               <div className="text-sm leading-tight">
                 <div className="font-medium text-slate-900">Priya Shah</div>
                 <div className="text-xs text-slate-500">{findPerson('priya-shah')?.title} · {t('shell.admin')}</div>
               </div>
-            </div>
+            </NavLink>
           </div>
         </header>
         <main className="min-h-0 flex-1 overflow-y-auto">

@@ -166,3 +166,6 @@ Product choices made while building, each tied to the design rules in CLAUDE.md 
 - The outcome card's 24/16/11 business days are illustrative targets, labelled as such. The hire in progress is measured on the same scale from the demo clock.
 - The role-based learning plan is a future concept card on the employee profile; no LMS is connected.
 - P0-4 ran in headless Chrome through the existing DevTools-protocol script rather than Playwright, to avoid adding a dependency.
+- Time off opens with real work waiting: Lauren Byrne (Priya's report) asks for 3 days and Priya approves or declines it in HRConnect; Owen Price's request waits on Tom and is read-only for her. Entity leave is HRConnect's native flow with no Pebl step, kept apart from Maria's EOR requests, which still go manager → Pebl payroll.
+- Pending requests Priya decides show in the bell and as "1 for you" on Time off; Maria's pending request shows in the bell too, labelled as waiting on Sam.
+- The org chart (People → Org chart, also from Priya's name in the top bar) starts from the signed-in user's seat (manager, you, team) and then shows the whole tree. Maria sits under Sam with the same card and an "EOR · Pebl" tag: one workforce.

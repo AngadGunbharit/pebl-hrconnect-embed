@@ -16,7 +16,10 @@ import { formatDate } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
 import { confirmedHire } from '../sync/events'
 import { blockerFor, hasReached, startDateRisk } from '../tracker/status'
-import { intlLocale, t } from '../../i18n'
+import { intlLocale, t, tp } from '../../i18n'
+import { findPerson } from '../../data/people'
+import { leaveTypeLabel } from '../timeoff/requests'
+import { mine, personName } from '../timeoff/team'
 
 export interface Alert {
   id: string
@@ -58,6 +61,32 @@ export function computeAlerts(state: DemoState): Alert[] {
         title: t('alert.contractTitle', { name: hire.firstName }),
         detail: t('alert.contractDetail'),
         action: { label: t('alert.reviewContract'), to: '/hiring?hire=current' },
+      })
+    }
+  }
+
+  // Time off requests: the ones Priya decides, then Maria's while her manager decides (HRConnect only when the rollout is on).
+  const range = (from: string, to: string) => (from === to ? formatDate(from) : t('profile.range', { from: formatDate(from), to: formatDate(to) }))
+  for (const r of mine(state.teamRequests)) {
+    const name = personName(r.personId)
+    alerts.push({
+      id: `leave-${r.id}`,
+      kind: 'essential',
+      tone: 'warning',
+      title: t('alert.leaveTitle', { name, days: tp('common.days', r.days) }),
+      detail: t('alert.leaveMine', { type: leaveTypeLabel(r.type), range: range(r.from, r.to), first: name.split(' ')[0] }),
+      action: { label: t('alert.reviewLeave'), to: '/time-off' },
+    })
+  }
+  if (hire && featureOn(state, 'time_off_sync')) {
+    for (const r of state.timeOffRequests.filter((x) => x.status === 'pending' && x.channel === 'hrconnect')) {
+      alerts.push({
+        id: `leave-${r.id}`,
+        kind: 'essential',
+        tone: 'info',
+        title: t('alert.leaveTitle', { name: `${hire.firstName} ${hire.lastName}`, days: tp('common.days', r.days) }),
+        detail: t('alert.leaveEor', { type: leaveTypeLabel(r.type), range: range(r.from, r.to), approver: findPerson(r.approverId)?.name ?? '' }),
+        action: { label: t('alert.reviewLeave'), to: '/time-off' },
       })
     }
   }

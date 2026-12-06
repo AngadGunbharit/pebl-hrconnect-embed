@@ -7,6 +7,7 @@ import { contractors } from '../../data/contractors'
 import { formatShortDate } from '../../lib/dates'
 import { formatMoney, formatNumber } from '../../lib/money'
 import { PersonCard } from './PersonCard'
+import { PeopleNav } from './OrgChartPage'
 import { useWorkforce } from './workforce'
 import { countryName, t, tp } from '../../i18n'
 import { company } from '../../data/company'
@@ -37,6 +38,8 @@ export function PeoplePage() {
           </ButtonLink>
         }
       />
+
+      <PeopleNav />
 
       {featureOn(state, 'contractor_conversion') && (
         <div className="mb-6 flex items-center justify-between gap-4 rounded-theme border border-amber-200 bg-amber-50 p-4">
