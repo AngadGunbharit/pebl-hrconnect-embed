@@ -1,7 +1,7 @@
-import { useFlags, useStore } from '../../app/store'
+import { configExtras, useFlags, useStore } from '../../app/store'
 import { Icon } from '../../components/Icon'
 import { SelectField, TextField } from '../../components/form'
-import { Button, Callout, EstimateTag, FutureTag } from '../../components/ui'
+import { Button, Callout, EstimateTag, FutureTag, SharedTag } from '../../components/ui'
 import { countryConfig, customer, type CountryCode, type FieldSchema } from '../../config/flags'
 import { company } from '../../data/company'
 import { countries } from '../../data/countries'
@@ -169,7 +169,9 @@ export function TermsStep({ form, update, errors, country }: StepProps) {
         const field = effectiveField(raw, country, form.title)
         return <SchemaField key={field.id} field={field} value={form.terms[field.id]} error={errors[field.id]} onChange={(v) => setTerm(field.id, v)} />
       })}
-      <p className="text-xs text-slate-500">{t('hire.termsFoot', { id: cfg.contractTemplateId ?? '' })}</p>
+      <p className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+        {t('hire.termsFoot', { id: cfg.contractTemplateId ?? '' })} <SharedTag />
+      </p>
     </div>
   )
 }
@@ -246,7 +248,10 @@ export function ReviewStep({
   const startTooSoon = f.meetsRequest === false
   const cfg = countryConfig[country]
   const c = countries[country]
-  const { rule, approvers } = approvalChain({ country, salary: form.salary, includePopularBenefit: form.includePopularBenefit })
+  const { rule, approvers } = approvalChain(
+    { country, salary: form.salary, includePopularBenefit: form.includePopularBenefit, department: form.department },
+    configExtras(state).steps,
+  )
 
   const term = (id: string) => {
     const f = cfg.fields.find((x) => x.id === id)

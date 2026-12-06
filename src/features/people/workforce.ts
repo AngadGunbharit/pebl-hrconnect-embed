@@ -21,7 +21,7 @@ export function hireToPerson(h: Hire, requests: TimeOffRequest[] = []): Person {
     managerId: h.managerId,
     city: h.city,
     country: h.country,
-    email: `${h.firstName}.${h.lastName}@northwindlabs.com`.toLowerCase(),
+    email: `${h.firstName}.${h.lastName}@${company.emailDomain}`.toLowerCase(),
     startDate: h.startDate,
     employment: 'eor',
     timeOff: {
@@ -61,7 +61,7 @@ export function useWorkforce() {
     upcomingCount: upcomingHire ? 1 : 0,
     activeAnnualCostUsd,
     activeMonthlyCostUsd: activeAnnualCostUsd / 12,
-    /** Signed, not started: cost Northwind has committed to from the start date. */
+    /** Signed, not started: cost the company has committed to from the start date. */
     committedMonthlyCostUsd: upcomingHire && hireCost ? hireCost.monthlyTotal : 0,
     hireCost,
   }

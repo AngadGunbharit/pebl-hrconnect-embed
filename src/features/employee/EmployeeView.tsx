@@ -1,6 +1,6 @@
 /**
  * Maria's view: what the new employee sees on her phone, inside Pebl's flow,
- * co-branded with Northwind Labs. Same hire and status machine as Priya's tracker.
+ * co-branded with the customer (Northwind Labs by default). Same hire and status machine as Priya's tracker.
  */
 import { Link } from 'react-router-dom'
 import { useStore } from '../../app/store'

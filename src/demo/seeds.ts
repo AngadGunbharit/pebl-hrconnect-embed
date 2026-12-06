@@ -2,8 +2,9 @@
  * "Jump to step" builds each starting point by replaying real actions through the
  * same reducer the UI uses, so seeded state can never drift from the real flow.
  */
-import { initialState, reducer, type Action, type DemoState } from '../app/store'
+import { initialFor, reducer, type Action, type DemoState } from '../app/store'
 import { countryConfig } from '../config/flags'
+import { activeCustomerId } from '../data/customers'
 import { candidate } from '../data/people'
 import { initialTermValue } from '../features/hire-flow/validate'
 import { HIRE_PERSON_ID } from '../features/people/workforce'
@@ -41,19 +42,20 @@ const shareAction = (): Action => ({
   includePopularBenefit: false,
 })
 
+/** Replays real actions from Monday 9:04 am, as the customer the demo is running as. */
 function replay(actions: Action[]): DemoState {
-  return actions.reduce(reducer, { ...initialState, flags: { ...initialState.flags } })
+  return actions.reduce(reducer, initialFor(activeCustomerId()))
+}
+
+/** Every approver in the customer's chain approves, in order (two for Northwind, one for Harbor & Pine, three for Tessel). */
+function approveAll(state: DemoState): DemoState {
+  for (let i = 0; i < 5 && state.hire?.status === 'draft'; i++) state = reducer(state, { type: 'advance' })
+  return state
 }
 
 /** Draft → approved by the chain → advanced until it reaches `status`. Deposit paid along the way. */
 function hireAt(status: HireStatus, extra: Action[] = []): DemoState {
-  let state = replay([
-    shareAction(),
-    draftAction(),
-    { type: 'activate', payDepositNow: false },
-    { type: 'approve', personId: 'dana-lee' },
-    { type: 'approve', personId: 'priya-shah' },
-  ])
+  let state = approveAll(replay([shareAction(), draftAction(), { type: 'activate', payDepositNow: false }]))
   for (let i = 0; i < 12 && state.hire && state.hire.status !== status; i++) {
     const action: Action = state.hire.status === 'approved_by_customer' ? { type: 'payDeposit' } : { type: 'advance' }
     state = reducer(state, action)

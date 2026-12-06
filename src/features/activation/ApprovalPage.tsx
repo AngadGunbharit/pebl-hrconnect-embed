@@ -1,12 +1,11 @@
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { useStore } from '../../app/store'
+import { configExtras, useStore } from '../../app/store'
 import { Icon } from '../../components/Icon'
 import { PeblFrame } from '../../components/pebl'
 import { useToast } from '../../components/Toast'
 import { Avatar, Badge, Button, ButtonLink, EstimateTag } from '../../components/ui'
 import { findPerson } from '../../data/people'
 import { formatMoney } from '../../lib/money'
-import { estimateCost } from '../quote/estimateCost'
 import { approvalChain, hireName, nextApprover } from '../tracker/status'
 import { t } from '../../i18n'
 
@@ -20,11 +19,12 @@ export function ApprovalPage() {
   if (!hire) return <Navigate to="/people/new" replace />
   if (!state.activated) return <Navigate to="/hire/activate" replace />
 
-  const { rule, approvers } = approvalChain(hire)
+  // The chain was set when the draft was saved; the rule text explains why.
+  const approvers = hire.approvers
+  const { rule, amountUsd } = approvalChain(hire, configExtras(state).steps)
   const next = hire.status === 'draft' ? nextApprover(hire) : undefined
   const done = hire.status !== 'draft'
   const first = approvers[0] && findPerson(approvers[0].personId)
-  const e = estimateCost(hire.country, hire.salary, { includePopularBenefit: hire.includePopularBenefit })
 
   const approve = (personId: string) => {
     dispatch({ type: 'approve', personId })
@@ -110,9 +110,9 @@ export function ApprovalPage() {
             <div className="font-semibold text-slate-900">{t('appr.rule')}</div>
             <p className="mt-1 text-slate-700">{rule?.description ?? t('appr.noRule')}</p>
             <p className="mt-2 flex items-center gap-2 text-slate-700">
-              {t('appr.thisHire', { amount: formatMoney(e.usd.annualTotal, 'USD') })} <EstimateTag />
+              {t(rule?.basis === 'base_salary' ? 'appr.thisHireBase' : 'appr.thisHire', { amount: formatMoney(amountUsd, 'USD') })} <EstimateTag />
             </p>
-            <Link to="/settings" className="mt-3 inline-block font-medium text-brand-700 hover:underline">
+            <Link to="/settings/configuration" className="mt-3 inline-block font-medium text-brand-700 hover:underline">
               {t('appr.viewRules')}
             </Link>
           </div>

@@ -2,12 +2,12 @@
  * Onboarding has two tracks that never block each other:
  *
  * 1. Employment (Pebl, statutory): what the law and payroll need. Entered in Pebl's flow,
- *    inside Maria's view. Northwind Labs sees that each task is complete, never the details.
+ *    inside Maria's view. The customer sees that each task is complete, never the details.
  *    These decide employment readiness and the hire status.
- * 2. Operational (Northwind Labs, customer template): orientation, training, access.
+ * 2. Operational (the customer's template): orientation, training, access.
  *    These decide operational readiness only. They never change employment or payroll status.
  */
-import { ONBOARDING_TEMPLATES, type CompanyTaskOwner, type TemplateId } from '../../config/flags'
+import { ONBOARDING_TEMPLATES, type CompanyTaskOwner, type TemplateId, type TemplateTask } from '../../config/flags'
 import { t } from '../../i18n'
 import type { MessageKey } from '../../i18n/en'
 
@@ -89,20 +89,25 @@ export function tasksLeft(done: string[]): number {
 export interface CompanyTask {
   id: string
   owner: CompanyTaskOwner
+  /** Due on this day, counted from the start date (day 1). */
+  dueDay: number
   label: string
   detail: string
 }
 
 const STATUTORY_IDS = new Set(EMPLOYEE_TASKS.map((x) => x.id))
 
-/** The template pinned to a hire. */
+/** The template pinned to a hire, with any tasks the customer's configuration added for her department. */
 export interface PinnedTemplate {
   id: TemplateId
   version: number
+  extra: TemplateTask[]
 }
 
-export function pinTemplate(id: TemplateId): PinnedTemplate {
-  return { id, version: ONBOARDING_TEMPLATES[id].version }
+/** Pin a template to a hire. Added tasks for another department are left out; each added task bumps the version. */
+export function pinTemplate(id: TemplateId, added: TemplateTask[] = [], department?: string): PinnedTemplate {
+  const extra = added.filter((x) => !x.department || x.department === department)
+  return { id, version: ONBOARDING_TEMPLATES[id].version + added.length, extra }
 }
 
 /**
@@ -110,7 +115,7 @@ export function pinTemplate(id: TemplateId): PinnedTemplate {
  * any id that clashes with a Pebl employment task is dropped.
  */
 export function companyTasks(template: PinnedTemplate): CompanyTask[] {
-  return ONBOARDING_TEMPLATES[template.id].tasks
+  return [...ONBOARDING_TEMPLATES[template.id].tasks, ...(template.extra ?? [])]
     .filter((x) => !STATUTORY_IDS.has(x.id))
     .map((x) => ({
       ...x,

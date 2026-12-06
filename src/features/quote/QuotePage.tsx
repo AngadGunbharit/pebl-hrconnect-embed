@@ -4,7 +4,7 @@ import { useFlags, useStore } from '../../app/store'
 import { Icon } from '../../components/Icon'
 import { CostBreakdown, PeblFrame, SpecialistButton } from '../../components/pebl'
 import { SelectField, TextField } from '../../components/form'
-import { Button, ButtonLink, Card, EstimateTag, FutureTag } from '../../components/ui'
+import { Button, ButtonLink, Card, EstimateTag, FutureTag, SharedTag } from '../../components/ui'
 import { countryConfig, type CountryCode } from '../../config/flags'
 import { hasEntity } from '../../data/company'
 import { countries } from '../../data/countries'
@@ -135,6 +135,7 @@ export function QuotePage() {
             <Card className="p-5">
               <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
                 <Icon name="shield" className="h-4 w-4 text-brand-700" /> {t('quote.lawRequires', { country: c.name })}
+                <SharedTag className="ml-auto" />
               </div>
               <ul className="mt-3 space-y-2 text-sm text-slate-700">
                 {c.mustKnows.map((m) => (

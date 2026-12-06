@@ -45,10 +45,20 @@ export const intlLocale = () => LOCALES.find((l) => l.id === current)!.intl
 
 export type Vars = Record<string, string | number>
 
+/**
+ * Values every sentence can use without passing them: {company} is the active customer's name,
+ * so switching customers renames the company everywhere. Registered by src/data/customers.
+ */
+const globals: Record<string, () => string> = {}
+export function registerGlobalVar(name: string, read: () => string) {
+  globals[name] = read
+}
+
 /** t('home.greeting', { name: 'Priya' }) → "Good morning, Priya". Falls back to English, then the key. */
 export function t(key: MessageKey, vars?: Vars): string {
   const s = dictionaries[current][key] ?? en[key] ?? key
-  return vars ? s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : s
+  if (!vars && !s.includes('{')) return s
+  return s.replace(/\{(\w+)\}/g, (m, k: string) => (vars && k in vars ? String(vars[k]) : k in globals ? globals[k]() : m))
 }
 
 /**

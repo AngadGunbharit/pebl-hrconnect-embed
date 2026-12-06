@@ -149,3 +149,20 @@ Product choices made while building, each tied to the design rules in CLAUDE.md 
 - Sharing an estimate stores a snapshot (salary, totals, rate, time) so Finance's number doesn't move if Priya edits the salary afterwards.
 - Presentation mode hides the floating Demo button and is saved per browser; it isn't demo state, so Reset doesn't turn it off.
 - `npm test` runs reducer-level checks bundled with the esbuild that ships with Vite: no new dependency.
+
+## Customer profiles (same core, different workflow)
+
+- Three fictional customers live in src/data/customers: Northwind Labs (software, 400), Harbor & Pine Outfitters (retail, 1,200), Tessel Bank (financial services, 650). One file each, so the panel can read a profile.
+- A profile holds only the customer layer: company details, approval rules, onboarding template, leave policy, learning system, implementation documents. Country rules, contracts, statutory tasks and payroll stay in flags.ts and are shared, so switching can't change them. A state check compares the shared layer across all three.
+- The active customer is a module-level pointer read through getters (`customer`, `company`, `{company}` in every sentence), the same pattern as the language picker. Every screen follows a switch without threading the customer through props.
+- Switching customers is a reset for that customer: a half-finished Northwind hire never turns into a Tessel one. Reset demo goes back to Northwind, the default.
+- The cast (Priya, Dana, Sam) is shared across profiles so the panel follows one story; only the company around them changes. Tessel adds Grace Okafor (Compliance), with a stand-in Unsplash portrait like the others.
+- Harbor & Pine's rule compares base salary rather than full cost, as a retailer budgets. That puts Maria (€60,000 ≈ $64,800) under its $70,000 line, so the three customers show one-, two- and three-step chains.
+- The approval chain is set on the hire when the draft is saved, so a configuration change can't move the goalposts mid-approval.
+- Each template task has an owner and a due day. An approved change can add a task for one department (Harbor's forklift module skips an engineer).
+- Configuration versions start at v1.0 (go-live). Each approved change adds a minor version, with its requirement, decision and tests appended to the documents. Changes are per customer and reset with the demo.
+- Implementation documents (requirements, mappings, decisions, tests, change history) stay in English, the implementation team's working language, like names and job titles. The screens around them are translated.
+- The AI change request is deterministic: no model call. It refuses anything below the legal floor, or touching pay, contributions or the contract, with the reason. A request that matches the customer's preset gets a drafted change, and anything else goes to a specialist. Nothing changes until a person approves.
+- The outcome card's 24/16/11 business days are illustrative targets, labelled as such. The hire in progress is measured on the same scale from the demo clock.
+- The role-based learning plan is a future concept card on the employee profile; no LMS is connected.
+- P0-4 ran in headless Chrome through the existing DevTools-protocol script rather than Playwright, to avoid adding a dependency.

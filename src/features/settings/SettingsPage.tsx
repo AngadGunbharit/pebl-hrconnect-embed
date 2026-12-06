@@ -1,13 +1,13 @@
 import { useStore } from '../../app/store'
 import { Icon } from '../../components/Icon'
 import { useToast } from '../../components/Toast'
-import { Badge, Card, FutureTag, PageHeader, Toggle } from '../../components/ui'
+import { Badge, Card, FutureTag, PageHeader, SharedTag, Toggle } from '../../components/ui'
 import { countryConfig, customer, FLAG_META, ONBOARDING_TEMPLATES, partner, releaseIncludes, type FlagKey, type TemplateId } from '../../config/flags'
 import { companyTasks, EMPLOYEE_TASKS, pinTemplate, templateName } from '../employee/tasks'
 import { countries } from '../../data/countries'
 import { findPerson } from '../../data/people'
-import { formatMoney } from '../../lib/money'
 import { IntegrationsCard } from './IntegrationsCard'
+import { SettingsNav } from './SettingsNav'
 import { countryName, t, tp } from '../../i18n'
 import type { MessageKey } from '../../i18n/en'
 
@@ -15,6 +15,7 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader title={t('nav.settings')} subtitle={t('settings.subtitle')} />
+      <SettingsNav />
       <div className="space-y-6">
         <Callout />
         <Entitlements />
@@ -150,6 +151,7 @@ function OnboardingTemplates() {
         <div className="rounded-theme bg-slate-50 p-4 text-sm">
           <div className="flex items-center gap-2 font-medium text-slate-900">
             <Icon name="lock" className="h-4 w-4 text-slate-600" /> {t('settings.statutory')}
+            <SharedTag className="ml-auto" />
           </div>
           <ul className="mt-2 space-y-1 text-slate-700">
             {EMPLOYEE_TASKS.map((x) => (
@@ -170,9 +172,7 @@ function ApprovalRules() {
       <p className="mt-1 text-sm text-slate-600">{t('settings.approvalBody')}</p>
       {customer.approvalRules.map((rule) => (
         <div key={rule.id} className="mt-4 rounded-theme border border-slate-200 p-4 text-sm">
-          <div className="font-medium text-slate-900">
-            {t('settings.ruleOver', { amount: formatMoney(rule.thresholdUsd, 'USD') })}
-          </div>
+          <div className="font-medium text-slate-900">{rule.description}</div>
           <ol className="mt-2 flex items-center gap-2 text-slate-700">
             {rule.approvers.map((a, i) => (
               <li key={a.personId} className="flex items-center gap-2">

@@ -9,7 +9,7 @@ import { t, tp } from '../../i18n'
 
 export function ReportsPage() {
   /** Headcount by country, from the same data Home uses. */
-  const BASE = entityWorkforce.map((w) => ({ country: countries[w.code].name, how: w.entity, people: w.people, costUsd: w.annualCostUsd }))
+  const BASE = entityWorkforce().map((w) => ({ country: countries[w.code].name, how: w.entity, people: w.people, costUsd: w.annualCostUsd }))
   const { activeHeadcount, activeAnnualCostUsd, activeHire, upcomingHire, hireCost, committedMonthlyCostUsd } = useWorkforce()
   // Only people who have started count. Signed, not-started hires show as committed cost below.
   const rows =

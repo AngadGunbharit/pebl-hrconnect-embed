@@ -2,16 +2,19 @@
  * State checks for the demo: run with `npm test`.
  * They drive the same reducer the screens use, so a pass here means the rules hold in the app.
  */
-import { effectiveFlags, initialState, reducer, type Action, type DemoState } from '../src/app/store'
-import { customer } from '../src/config/flags'
+import { configVersion, effectiveFlags, initialState, reducer, type Action, type DemoState } from '../src/app/store'
+import { countryConfig, customer } from '../src/config/flags'
+import { CUSTOMER_IDS, CUSTOMERS, type CustomerId } from '../src/data/customers'
+import { draftChange } from '../src/features/settings/changeRequest'
 import { candidate } from '../src/data/people'
 import { DEMO_STEPS } from '../src/demo/seeds'
 import { computeAlerts } from '../src/features/alerts/alerts'
-import { readiness } from '../src/features/employee/tasks'
+import { companyTasks, EMPLOYEE_TASKS, readiness } from '../src/features/employee/tasks'
 import { assessFeasibility } from '../src/features/quote/feasibility'
 import { estimateCost } from '../src/features/quote/estimateCost'
+import { validateField } from '../src/features/hire-flow/validate'
 import { confirmedHire } from '../src/features/sync/events'
-import { balance, validateRequest } from '../src/features/timeoff/requests'
+import { balance, legalFloor, validateRequest } from '../src/features/timeoff/requests'
 import { hasReached, type HireStatus } from '../src/features/tracker/status'
 
 let failed = 0
@@ -89,12 +92,12 @@ check('Dana approving twice: recorded once', danaTwice.hire?.approvedBy.length =
 
 // ── 6. Company onboarding: separate track, never blocks employment ──
 const signed = advanceTo(step(8), 'signed')
-check('template pinned with version', signed.hire?.companyTemplate.id === 'standard' && signed.hire.companyTemplate.version === 3)
-const orientation = reducer(signed, { type: 'completeCompanyTask', id: 'orientation' })
+check('template pinned with version', signed.hire?.companyTemplate.id === 'engineering' && signed.hire.companyTemplate.version === 2)
+const orientation = reducer(signed, { type: 'completeCompanyTask', id: 'eng_orientation' })
 const hr = confirmedHire(orientation.hire, orientation.sync)!
-check('employee company task updates the HR tracker', hr.companyTasksDone.includes('orientation'))
+check('employee company task updates the HR tracker', hr.companyTasksDone.includes('eng_orientation'))
 check('company task leaves status and employment tasks unchanged', hr.status === 'signed' && hr.tasksDone.length === signed.hire!.tasksDone.length)
-check('company task twice: recorded once', reducer(orientation, { type: 'completeCompanyTask', id: 'orientation' }) === orientation)
+check('company task twice: recorded once', reducer(orientation, { type: 'completeCompanyTask', id: 'eng_orientation' }) === orientation)
 check('company task can\'t replace a statutory one', reducer(signed, { type: 'completeCompanyTask', id: 'bank' }) === signed)
 const managerTask = reducer(orientation, { type: 'completeCompanyTask', id: 'manager_intro' })
 check('manager task marked done in HRConnect: no sync event (native)', managerTask.sync.events.length === orientation.sync.events.length)
@@ -102,21 +105,21 @@ const activeNoCompany = advanceTo(signed, 'active')
 const r = readiness({ ...activeNoCompany.hire!, signed: true })
 check('company tasks unfinished: hire still goes active', activeNoCompany.hire?.status === 'active' && r.operational.done === 0)
 check('employment readiness true without company tasks', r.employment.ready && !r.operational.ready)
-const engineering = reducer(signed, { type: 'setOnboardingTemplate', template: 'engineering' })
-check('Engineering template: re-pins a hire with no company task done', engineering.hire?.companyTemplate.id === 'engineering')
-check('template change after a company task: hire keeps her version', reducer(orientation, { type: 'setOnboardingTemplate', template: 'retail' }).hire?.companyTemplate.id === 'standard')
+const standard = reducer(signed, { type: 'setOnboardingTemplate', template: 'standard' })
+check('Standard template: re-pins a hire with no company task done', standard.hire?.companyTemplate.id === 'standard')
+check('template change after a company task: hire keeps her version', reducer(orientation, { type: 'setOnboardingTemplate', template: 'retail' }).hire?.companyTemplate.id === 'engineering')
 
 // ── 7. Sync failure keeps the last confirmed status and tasks ──
 const armed = reducer(signed, { type: 'simulateSyncFailure', on: true })
 const failedTask = reducer(armed, { type: 'completeEmployeeTask', id: 'personal' })
 const seen = confirmedHire(failedTask.hire, failedTask.sync)!
 check('failed task event: HRConnect keeps the task as not done', !seen.tasksDone.includes('personal') && failedTask.hire!.tasksDone.includes('personal'))
-const queued = reducer(failedTask, { type: 'completeCompanyTask', id: 'orientation' })
-check('later company task queues behind the failure: not shown yet', !confirmedHire(queued.hire, queued.sync)!.companyTasksDone.includes('orientation'))
+const queued = reducer(failedTask, { type: 'completeCompanyTask', id: 'eng_orientation' })
+check('later company task queues behind the failure: not shown yet', !confirmedHire(queued.hire, queued.sync)!.companyTasksDone.includes('eng_orientation'))
 const failedId = queued.sync.events.find((e) => e.status === 'failed')!.id
 const retried = reducer(queued, { type: 'retrySync', id: failedId })
 const after = confirmedHire(retried.hire, retried.sync)!
-check('retry delivers both, in order', after.tasksDone.includes('personal') && after.companyTasksDone.includes('orientation'))
+check('retry delivers both, in order', after.tasksDone.includes('personal') && after.companyTasksDone.includes('eng_orientation'))
 const retriedTwice = reducer(retried, { type: 'retrySync', id: failedId })
 check('retry twice: no duplicate events', retriedTwice.sync.events.length === retried.sync.events.length && retriedTwice.sync.events.every((e, i) => e.attempts === retried.sync.events[i].attempts))
 
@@ -168,8 +171,78 @@ const messy = run(step(10), [
 const reset = reducer(messy, { type: 'reset' })
 check(
   'reset: release, flags, template and hire back to defaults',
-  reset.release === 'M3' && JSON.stringify(reset.flags) === JSON.stringify(customer.flags) && reset.onboardingTemplate === 'standard' && !reset.hire && !reset.sharedEstimate && reset.now === initialState.now,
+  reset.release === 'M3' && JSON.stringify(reset.flags) === JSON.stringify(customer.flags) && reset.onboardingTemplate === 'engineering' && !reset.hire && !reset.sharedEstimate && reset.now === initialState.now,
 )
+
+// ── 12. Customer profiles: same employment core, different workflow ──
+const PEOPLE_IN_CHAIN: Record<CustomerId, string[]> = {
+  northwind: ['dana-lee', 'priya-shah'],
+  harbor: ['priya-shah'],
+  tessel: ['dana-lee', 'grace-okafor', 'priya-shah'],
+}
+const LEAVE: Record<CustomerId, number> = { northwind: 25, harbor: 22, tessel: 24 }
+const FIRST_TASK: Record<CustomerId, string> = { northwind: 'eng_orientation', harbor: 'store_safety', tessel: 'finance_controls' }
+const sharedLayer: string[] = []
+
+for (const id of CUSTOMER_IDS) {
+  const fresh = reducer(step(10), { type: 'reset', customer: id })
+  check(`${id}: switching resets to Monday with no hire`, fresh.customerId === id && !fresh.hire && fresh.now === initialState.now && fresh.release === 'M3')
+
+  // The full lifecycle, as this customer: draft → its own chain → contract → signed → active → time off.
+  const draft = step(6)
+  check(`${id}: Maria is the same hire`, draft.hire?.firstName === 'Maria' && draft.hire.city === 'Lisbon' && draft.hire.salary === 60_000)
+  check(`${id}: its own approval chain`, JSON.stringify(draft.hire?.approvers.map((a) => a.personId)) === JSON.stringify(PEOPLE_IN_CHAIN[id]))
+  // Only the next approver can approve: the last person in the chain can't jump the queue.
+  const last = PEOPLE_IN_CHAIN[id][PEOPLE_IN_CHAIN[id].length - 1]
+  if (PEOPLE_IN_CHAIN[id].length > 1) check(`${id}: approvals go in order`, reducer(draft, { type: 'approve', personId: last }) === draft)
+  let life = draft
+  for (const person of PEOPLE_IN_CHAIN[id]) life = reducer(life, { type: 'approve', personId: person })
+  check(`${id}: whole chain approved → submitted to Pebl`, life.hire?.status === 'submitted')
+  life = advanceTo(life, 'sent_to_employee')
+  life = reducer(life, { type: 'signContract' })
+  check(`${id}: Maria signs`, life.hire?.status === 'signed')
+  life = reducer(life, { type: 'completeCompanyTask', id: FIRST_TASK[id] })
+  check(`${id}: its own company checklist`, life.hire!.companyTasksDone.includes(FIRST_TASK[id]) && life.hire!.companyTemplate.id === CUSTOMERS[id].onboardingTemplate)
+  life = advanceTo(life, 'active')
+  check(`${id}: goes active`, life.hire?.status === 'active')
+  check(`${id}: leave entitlement ${LEAVE[id]} days`, balance(life.hire!, []).total === LEAVE[id])
+  life = run(life, [{ type: 'requestTimeOff', from: '2027-04-19', to: '2027-04-23' }])
+  life = reducer(life, { type: 'decideTimeOff', id: life.timeOffRequests[0].id, approve: true })
+  life = reducer(life, { type: 'advance' })
+  check(`${id}: time off approved by the manager, confirmed by Pebl`, life.timeOffRequests[0].status === 'approved' && !!life.timeOffRequests[0].payrollConfirmedAt)
+
+  // What must never change between customers.
+  const probation = validateField(countryConfig.PT.fields.find((f) => f.id === 'probationDays')!, 240)
+  check(`${id}: 240-day probation still blocked`, !!probation)
+  sharedLayer.push(JSON.stringify({ contract: countryConfig.PT.contractTemplateId, fields: countryConfig.PT.fields.map((f) => [f.id, f.kind === 'number' ? [f.min?.value, f.max?.value] : f.options.length]), statutory: EMPLOYEE_TASKS.map((x) => x.id), floor: legalFloor(life.hire!) }))
+}
+check('shared layer identical for every customer', new Set(sharedLayer).size === 1)
+
+// ── 13. Simulated change requests ──
+const tessel = reducer(step(8), { type: 'reset', customer: 'tessel' })
+const tesselHire = step(8)
+const tesselChange = CUSTOMERS.tessel.change
+const approvedChange = reducer(tesselHire, { type: 'approveChange', id: tesselChange.id })
+check('change approved: configuration v1.1', configVersion(approvedChange) === 'v1.1' && configVersion(tessel) === 'v1.0')
+check('change approved: AML refresher joins her checklist (no company task done yet)', companyTasks(approvedChange.hire!.companyTemplate).some((x) => x.id === 'aml_refresher'))
+check('change approved twice: no change', reducer(approvedChange, { type: 'approveChange', id: tesselChange.id }) === approvedChange)
+check('another customer\'s change id: ignored', reducer(tesselHire, { type: 'approveChange', id: CUSTOMERS.northwind.change.id }) === tesselHire)
+const back = reducer(approvedChange, { type: 'reset', customer: 'northwind' })
+check('other customers unaffected', back.appliedChanges.length === 0 && configVersion(back) === 'v1.0')
+const refused = draftChange('Set Portugal annual leave to 18 days', CUSTOMERS.tessel, false)
+check('legal change refused with the reason', refused.kind === 'refused' && refused.reason.includes('22'))
+check('probation over the legal maximum refused', draftChange('Make probation 240 days', CUSTOMERS.harbor, false).kind === 'refused')
+check('preset request drafts a proposal', draftChange(CUSTOMERS.harbor.change.prompt, CUSTOMERS.harbor, false).kind === 'proposal')
+// Harbor: forklift module targets the warehouse only. Northwind: security sign-off only over $100k.
+reducer(step(1), { type: 'reset', customer: 'harbor' })
+const harborDone = reducer(step(8), { type: 'approveChange', id: CUSTOMERS.harbor.change.id })
+check('Harbor: forklift module not added for an engineer', !companyTasks(harborDone.hire!.companyTemplate).some((x) => x.id === 'forklift'))
+reducer(step(1), { type: 'reset', customer: 'northwind' })
+const nwApplied = reducer(step(4), { type: 'approveChange', id: CUSTOMERS.northwind.change.id })
+const senior = reducer(nwApplied, { type: 'saveDraft', hire: { ...step(6).hire!, salary: 120_000 } })
+check('Northwind: security sign-off first for an engineer over $100k', senior.hire?.approvers[0].personId === 'sam-rivera')
+const maria = reducer(nwApplied, { type: 'saveDraft', hire: step(6).hire! })
+check('Northwind: Maria at $64,800 skips the security sign-off', !maria.hire?.approvers.some((a) => a.personId === 'sam-rivera'))
 
 console.log(`\n${passed} passed, ${failed} failed`)
 if (failed) process.exit(1)

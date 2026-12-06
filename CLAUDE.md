@@ -6,7 +6,7 @@ This is a demo, not a product. No backend, no real auth, no real API calls. Ever
 
 ## 1. The case in one paragraph
 
-HRConnect is a fictional mid-market HRIS with 4,000+ customers. It wants Pebl's EOR service embedded as a native, co-branded "Hire internationally" experience: an HR admin starts an EOR hire, executes a compliant contract, tracks onboarding and manages time off, all inside HRConnect. Our thesis: self-service is the game. Everything is configuration and feature flags. Anything custom is built once as a capability and switched on per customer when they buy it. AI does the setup and the advising that people do today.
+HRConnect is a fictional mid-market HRIS with 4,000+ customers. It wants Pebl's EOR service embedded as a native, co-branded "Hire internationally" experience: an HR admin starts an EOR hire, executes a compliant contract, tracks onboarding and manages time off, all inside HRConnect. Our thesis: one shared employment platform, and each customer configures its own workflow. Customer-specific changes are documented, AI drafts them, and people approve them. Everything is configuration and feature flags. Anything custom is built once as a capability and rolled out per customer, starting with the pilot. Switching customers changes approvals, onboarding and policies; country rules, contracts and legal readiness stay the same.
 
 ## 2. Who we are designing for
 
@@ -29,11 +29,12 @@ Monday, 9:04 am. The CEO messages Priya: "We found a great engineer in Lisbon. C
 5. First-hire activation: click-through terms (no MSA, no sales call), company details pre-filled from HRConnect, deposit shown clearly. Nothing reaches Pebl before activation, including through the demo's Advance button.
 6. Her own approval chain applies automatically: "Routed to Dana Lee (Finance) per your approval rules." Dana approves.
 7. Tracker: stages, whose move it is, start-date risk. Demo controls advance time: Pebl review → contract ready → sent to Maria → signed → onboarding → active.
-8. Maria's view (phone-width): co-branded welcome, her named Pebl HR specialist, contract signing, and two checklists: Pebl's employment tasks (statutory) and Northwind's own onboarding template (orientation, security training, manager introduction, systems access).
+8. Maria's view (phone-width): co-branded welcome, her named Pebl HR specialist, contract signing, and two checklists: Pebl's employment tasks (statutory) and the customer's own onboarding template (Northwind: engineering orientation, security training, engineering systems access, manager introduction).
 9. Directory: Maria appears like every other employee, tagged "EOR · Pebl". Headcount and cost include her.
 10. Settings → Entitlements: Time off sync is a required MVP capability, rolled out per customer and on by default. Switching it off pauses the rollout (the Time off tab leaves Maria's profile and approvals go by email); switching it on brings it back. That one toggle demonstrates the whole configuration thesis.
+11. Closing beat (about 30 seconds): Demo drawer → Customer → Tessel Bank. Settings → Configuration shows a three-step approval chain and AML training, while the locked shared layer (country rules, contracts, legal readiness, payroll) is unchanged. "Same core, different workflow."
 
-Target: the full story runs in 6 to 7 minutes with a presenter clicking.
+Target: steps 1 to 10 run in under 7 minutes with a presenter clicking (about 6:30), and the customer switch adds at most 30 seconds. The presenter script is DEMO_SCRIPT.md.
 
 ## 4. Design rules (every screen must pass these)
 
@@ -65,6 +66,11 @@ Build in this priority order. P0 must be done before anything in P1.
 | 12 | Contractor conversion | P1 | Future concept (M5), behind a flag: "You pay 3 contractors in Brazil. See misclassification risk and the cost to convert" |
 | 13 | Ask Alfie (hire by intent) | P2 | Future concept (M6). Text box: "Hire Maria Costa in Lisbon at €60k starting March 1, reports to Sam" → pre-fills the flow. Mocked parsing is fine |
 | 14 | Partner console (HRConnect admin) | P2 | Branding, enabled modules, entry points. Shows configuration once per partner |
+| 15 | Customer profiles + switcher | P0 | Northwind Labs, Harbor & Pine Outfitters, Tessel Bank in `src/data/customers/`. Same hire (Maria, Lisbon, €60,000). Switch in the Demo drawer or `?customer=northwind\|harbor\|tessel`; switching resets the demo for that customer |
+| 16 | Settings → Configuration | P0 | Header (name, industry, version). Panels: 1 shared Pebl capabilities (locked, "Same for every customer"), 2 approvals, 3 onboarding (owner, due day), 4 learning integration (future concept), plus leave policy |
+| 17 | Home → outcome card | P0 | "Candidate selected → ready to start": Today 24, MVP 16, Tuned 11 business days (illustrative), plus the hire in progress on the same scale |
+| 18 | Settings → Implementation context | P1 | Tabs: requirements, configuration, data mappings, decisions, acceptance tests. Change history (versions). Request a change: simulated AI draft (reuse, before/after, impact, tests, docs) → Approve → v1.1. Legal changes refused with the reason |
+| 19 | Learning plan card on the profile | P2 | Future concept: "Role-based learning plan, from the customer's LMS" |
 
 ## 6. Hire status model
 
@@ -91,12 +97,12 @@ HRConnect shows only what Pebl delivered: while a sync event is stuck, the track
 
 ## 7. Configuration model (three layers)
 
-Put all of this in one typed config file (`src/config/flags.ts`) so the presenter can show it.
+Partner and country layers live in one typed config file (`src/config/flags.ts`); each customer's layer is its own profile file in `src/data/customers/`. The presenter can show both from the Demo drawer.
 
 | Layer | Who sets it | Examples |
 |---|---|---|
 | Partner (HRConnect) | Pebl and HRConnect, once | brand colors, enabled modules, entry points, support routing |
-| Customer (Northwind Labs) | Priya, self-serve | eor_hiring, time_off_sync (on by default: a rollout control), market_insights, contractor_conversion, ask_alfie, approval rules, who can hire, onboarding template |
+| Customer (one profile per tenant in `src/data/customers/`) | The customer's admin, self-serve | eor_hiring, time_off_sync (on by default: a rollout control), market_insights, contractor_conversion, ask_alfie, approval rules, who can hire, onboarding template (tasks with owner and due day), leave policy, learning system, implementation documents |
 | Country (Pebl-owned) | Never the customer | required fields, legal limits, self-serve vs assisted, contract template id |
 
 Rule to show in the UI: customers configure preferences above the legal floor, never below it. Flags decide what is offered, never what is legal.
@@ -107,7 +113,11 @@ Releases are separate from entitlements. M3 is the complete MVP and the default.
 
 Put mock data in `src/data/`. Label every money figure in the UI as "Estimate · illustrative". Do not present these numbers as real Pebl pricing or legal advice.
 
-- Company: Northwind Labs, 400 employees, entities in United States and United Kingdom only.
+- Company: Northwind Labs, 400 employees, entities in United States and United Kingdom only. This is the default customer.
+- Other customers (fictional; never use real companies, brands or logos):
+  - Harbor & Pine Outfitters: retail, 1,200 people. HR alone approves up to $70k base salary; above that, Finance then HR. Store onboarding template. 22 days of leave.
+  - Tessel Bank: financial services, 650 people. Every hire goes to Finance, then Compliance (Grace Okafor), then HR. Regulated onboarding template. 24 days of leave.
+  - Northwind's leave policy is 25 days.
 - Approval rule: international hires over $50k go to Finance (Dana Lee), then Priya.
 - People: about 12 employees with realistic names, titles, departments and managers. Sam Rivera is Head of Engineering.
 - Candidate: Maria Costa, Senior Software Engineer, Lisbon, Portugal, €60,000 base, reports to Sam Rivera.
@@ -140,11 +150,12 @@ A small floating "Demo" button (bottom-right, toggled with the D key) opens a dr
 - Jump to step 1 to 10 from section 3.
 - Advance time (moves the current hire to its next status).
 - Presentation mode: hides the floating Demo button; the D key still opens the drawer (also `?present=1`).
+- Customer selector: Northwind Labs, Harbor & Pine Outfitters, Tessel Bank. Switching resets the demo for that customer and opens Settings → Configuration.
 - Release selector: M3 (complete MVP) or M4/M5/M6 future concepts. Not a customer entitlement.
 - Toggle flags (same as Settings, for speed).
-- Show config (renders the flags file, to explain the configuration model).
+- Show config (renders the flags file and the active customer's profile, to explain the configuration model).
 
-Reset restores the complete MVP defaults: release M3, default flags, standard onboarding template, no hire.
+Reset restores the complete MVP defaults: customer Northwind Labs, release M3, default flags, its onboarding template, configuration v1.0, no hire.
 
 State lives in memory and resets on reload. Wrap any localStorage use in try/catch.
 
@@ -165,10 +176,11 @@ src/
     activation/   first-hire activation
     tracker/      status model, tracker, drawer
     employee/     Maria's view
-    settings/     entitlements and flags
+    settings/     entitlements, configuration, implementation context, change requests
     alfie/        hire by intent (P2)
   config/flags.ts
   data/           company, people, countries
+  data/customers/ one profile per customer (Northwind Labs, Harbor & Pine, Tessel Bank)
   demo/           presenter controls
 ```
 
@@ -188,6 +200,11 @@ Deploy to GitHub Pages under the user's GitHub account (github.com/AngadGunbhari
 - [ ] npm test (reducer state checks: seeds, activation, overlaps, sync, clock, reset) passes.
 - [ ] The default MVP shows no market benchmarking; essential employment alerts still show.
 - [ ] Screenshots of each P0 screen at 1440×900 checked by eye (use Playwright if available).
+- [ ] Three customer profiles. Switching changes only the customer layer; the locked shared layer is identical in all three.
+- [ ] The full lifecycle passes for every profile, from add employee to an approved time-off request, with no console errors and screenshots checked.
+- [ ] The outcome card is on Home and labelled illustrative.
+- [ ] A legal change request (for example 18 days of leave in Portugal) is refused with the reason, and nothing changes.
+- [ ] No real company names or logos.
 - [ ] Deployed URL works in a fresh incognito window.
 
 ## 14. Working agreement

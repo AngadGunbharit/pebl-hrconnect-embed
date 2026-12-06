@@ -3,8 +3,9 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useStore } from '../../app/store'
 import { Icon } from '../../components/Icon'
-import { PoweredByPebl } from '../../components/ui'
+import { FutureTag, PoweredByPebl } from '../../components/ui'
 import { Avatar, Badge, ButtonLink, Card, EstimateTag } from '../../components/ui'
+import { CUSTOMERS } from '../../data/customers'
 import { countries } from '../../data/countries'
 import { findPerson, specialist, type Person } from '../../data/people'
 import { formatDate } from '../../lib/dates'
@@ -129,6 +130,13 @@ function Overview({ person }: { person: Person }) {
                 <div className="text-slate-600">{specialist.responseTime}</div>
               </div>
             </div>
+          </div>
+          <div className="rounded-theme border border-dashed border-slate-300 p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-sm font-semibold text-slate-900">{t('profile.learningTitle')}</div>
+              <FutureTag />
+            </div>
+            <p className="mt-1 text-sm text-slate-600">{t('profile.learningBody', { system: t(CUSTOMERS[state.customerId].learning) })}</p>
           </div>
           {!featureOn(state, 'time_off_sync') && (
             <p className="flex items-start gap-2 rounded-theme bg-slate-50 p-3 text-xs text-slate-600">

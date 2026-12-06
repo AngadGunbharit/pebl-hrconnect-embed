@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useStore } from '../../app/store'
 import { Icon } from '../../components/Icon'
-import { PoweredByPebl } from '../../components/ui'
+import { PoweredByPebl, SharedTag } from '../../components/ui'
 import { SpecialistButton } from '../../components/pebl'
 import { useToast } from '../../components/Toast'
 import { Badge, Button, ButtonLink, Callout, Drawer, EstimateTag } from '../../components/ui'
@@ -211,7 +211,7 @@ export function NativeHireDrawer({ hire, onClose }: { hire: NativeHire; onClose:
 /**
  * Two kinds of readiness, side by side and never mixed:
  * employment (Pebl: contract and statutory tasks, completion only, no personal details)
- * and operational (Northwind's own template: orientation, training, access).
+ * and operational (the customer's own template: orientation, training, access).
  */
 function ReadinessPanel({ hire }: { hire: Hire }) {
   const { dispatch } = useStore()
@@ -231,7 +231,9 @@ function ReadinessPanel({ hire }: { hire: Hire }) {
               {r.employment.ready ? t('ready.ready') : t('ready.notYet')}
             </Badge>
           </div>
-          <p className="mt-0.5 text-xs text-slate-500">{t('ready.employmentBy')}</p>
+          <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            {t('ready.employmentBy')} <SharedTag />
+          </p>
           <ul className="mt-3 space-y-1.5 text-slate-700">
             <li className="flex items-center gap-2">
               <Icon name={r.employment.signed ? 'check' : 'clock'} className={`h-4 w-4 ${r.employment.signed ? 'text-brand-600' : 'text-slate-400'}`} />

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useStore } from '../../app/store'
 import { Icon } from '../../components/Icon'
 import { useToast } from '../../components/Toast'
-import { Avatar, ButtonLink, EstimateTag, PoweredByPebl } from '../../components/ui'
+import { Avatar, ButtonLink, EstimateTag, PoweredByPebl, SharedTag } from '../../components/ui'
 import { company } from '../../data/company'
 import { countries } from '../../data/countries'
 import { findPerson, specialist } from '../../data/people'
@@ -78,7 +78,7 @@ export function Brand() {
   return (
     <div className="flex items-center gap-2">
       <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-700 text-sm font-bold text-white" aria-hidden>
-        N
+        {company.name[0]}
       </span>
       <span className="font-semibold text-slate-900">{company.name}</span>
     </div>
@@ -147,7 +147,9 @@ function HomeScreen({ hire, go }: { hire: Hire; go: (s: Screen) => void }) {
         <div className="flex items-center justify-between">
           <div>
             <h3 className="font-semibold text-slate-900">{left === 0 ? t('phone.readyDayOne') : t('phone.beforeDayOne')}</h3>
-            <p className="text-xs text-slate-500">{t('phone.employmentTrack')}</p>
+            <p className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+              {t('phone.employmentTrack')} <SharedTag />
+            </p>
           </div>
           <span className="text-sm text-slate-600">
             {t('phone.doneOf', { done, total: TASK_COUNT })}
@@ -277,6 +279,7 @@ function ContractScreen({ hire, onBack, onReadFull }: { hire: Hire; onBack: () =
       <BackButton onClick={onBack} />
       <h2 className="text-xl font-semibold text-slate-900">{t('contract.title')}</h2>
       <p className="mt-1 text-sm text-slate-600">{t('contract.summary')}</p>
+      <SharedTag className="mt-2" />
 
       <dl className="mt-4 divide-y divide-slate-100 rounded-2xl border border-slate-200 px-4">
         {rows.map(([label, value]) => (
@@ -430,9 +433,9 @@ function TaskForm({ task, onBack }: { task: EmployeeTask; onBack: () => void }) 
   )
 }
 
-// ── Company onboarding (Northwind's template) ────────────────
+// ── Company onboarding (the customer's template) ────────────────
 
-/** Northwind's own checklist. Separate from employment: it never changes her contract, pay or start. */
+/** The customer's own checklist. Separate from employment: it never changes her contract, pay or start. */
 function CompanyChecklist({ hire, go }: { hire: Hire; go: (s: Screen) => void }) {
   const signed = hasReached(hire, 'signed')
   const tasks = companyTasks(hire.companyTemplate)

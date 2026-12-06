@@ -13,6 +13,8 @@ import { PeoplePage } from '../features/people/PeoplePage'
 import { ProfilePage } from '../features/people/ProfilePage'
 import { QuotePage } from '../features/quote/QuotePage'
 import { ReportsPage } from '../features/reports/ReportsPage'
+import { ConfigurationPage } from '../features/settings/ConfigurationPage'
+import { ImplementationPage } from '../features/settings/ImplementationPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { TimeOffPage } from '../features/timeoff/TimeOffPage'
 import { TrackerPage } from '../features/tracker/TrackerPage'
@@ -45,6 +47,8 @@ export function App() {
               <Route path="time-off" element={<TimeOffPage />} />
               <Route path="reports" element={<ReportsPage />} />
               <Route path="settings" element={<SettingsPage />} />
+              <Route path="settings/configuration" element={<ConfigurationPage />} />
+              <Route path="settings/implementation" element={<ImplementationPage />} />
               <Route path="credits" element={<CreditsPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { featureOn, type CountryCode } from '../../config/flags'
 import { useStore } from '../../app/store'
 import { AlertList, useAlerts } from '../alerts/AlertList'
+import { OutcomeCard } from './OutcomeCard'
 import { Icon } from '../../components/Icon'
 import { Avatar, Badge, ButtonLink, Card } from '../../components/ui'
 import { ceoMessage, entityWorkforce } from '../../data/company'
@@ -26,7 +27,7 @@ export function HomePage() {
 
   // Countries with active people: the entity split, plus Portugal once Maria has started.
   const byCountry = [
-    ...entityWorkforce.map((w) => ({ code: w.code, people: w.people, eor: false })),
+    ...entityWorkforce().map((w) => ({ code: w.code, people: w.people, eor: false })),
     ...(activeHire ? [{ code: activeHire.country, people: 1, eor: true }] : []),
   ]
   const inPipeline = nativeHires.length + (hire && hire.status !== 'cancelled' && !hasReached(hire, 'active') && hire.status !== 'draft' ? 1 : 0)
@@ -96,6 +97,8 @@ export function HomePage() {
           </Link>
         </Card>
       </div>
+
+      <OutcomeCard />
 
       {alerts.length > 0 && (
         <Card className="p-6">

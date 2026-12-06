@@ -5,8 +5,9 @@
  * → approved_by_customer → sent_to_employee → signed → onboarding → active
  * cancelled is reachable from any state before active.
  */
-import type { CountryCode } from '../../config/flags'
+import type { ApprovalRule, CountryCode } from '../../config/flags'
 import { customer } from '../../config/flags'
+import type { ApprovalStep } from '../../data/customers'
 import { findPerson } from '../../data/people'
 import { addBusinessDays, formatDate, parseDate, toISODate } from '../../lib/dates'
 import { estimateCost } from '../quote/estimateCost'
@@ -98,6 +99,8 @@ export interface Hire {
   terms: Record<string, string | number>
   status: HireStatus
   depositPaid: boolean
+  /** The customer's approval chain for this hire, set when the draft is saved. */
+  approvers: Approver[]
   /** Person ids who approved in the customer's own approval chain. */
   approvedBy: string[]
   /** Pebl employment tasks the employee has completed in her view (ids from EMPLOYEE_TASKS). */
@@ -132,15 +135,45 @@ export function hasReached(h: Hire | null, status: HireStatus): boolean {
 
 // ── Approval chain: the customer's own rule, applied automatically ──
 
-export function approvalChain(h: Pick<Hire, 'country' | 'salary' | 'includePopularBenefit'>) {
-  const usd = estimateCost(h.country, h.salary, { includePopularBenefit: h.includePopularBenefit }).usd.annualTotal
-  const rule = customer.approvalRules.find((r) => usd > r.thresholdUsd)
-  if (!rule) return { rule: undefined, approvers: [] as { personId: string; role: string }[] }
-  return { rule, approvers: rule.approvers }
+export type Approver = { personId: string; role: string }
+
+/** The amount a rule compares, in USD a year: the full cost of employment, or the base salary. */
+export function ruleAmountUsd(h: Pick<Hire, 'country' | 'salary' | 'includePopularBenefit'>, basis: ApprovalRule['basis']): number {
+  const e = estimateCost(h.country, h.salary, { includePopularBenefit: h.includePopularBenefit })
+  return basis === 'base_salary' ? Math.round(h.salary * e.usdPerUnit) : e.usd.annualTotal
 }
 
-export function nextApprover(h: Hire) {
-  return approvalChain(h).approvers.find((a) => !h.approvedBy.includes(a.personId))
+/**
+ * The customer's own approval chain for this hire: the first rule whose range the hire falls in,
+ * plus any extra step a configuration change added (a security sign-off, say).
+ */
+export function approvalChain(
+  h: Pick<Hire, 'country' | 'salary' | 'includePopularBenefit'> & { department?: string },
+  steps: ApprovalStep[] = [],
+): { rule: ApprovalRule | undefined; approvers: Approver[]; amountUsd: number } {
+  const rule = customer.approvalRules.find((r) => {
+    const usd = ruleAmountUsd(h, r.basis)
+    return usd > r.thresholdUsd && (r.maxUsd === undefined || usd <= r.maxUsd)
+  })
+  const extra: Approver[] = steps
+    .filter((s) => s.department === h.department && ruleAmountUsd(h, s.basis) > s.minUsd)
+    .map((s) => ({
+      personId: s.personId,
+      get role() {
+        return t(s.roleKey)
+      },
+    }))
+  const base = rule?.approvers ?? []
+  return {
+    rule,
+    approvers: [...extra, ...base.filter((a) => !extra.some((x) => x.personId === a.personId))],
+    amountUsd: rule ? ruleAmountUsd(h, rule.basis) : 0,
+  }
+}
+
+/** The chain was set when the draft was saved, so a configuration change mid-approval doesn't move the goalposts. */
+export function nextApprover(h: Hire): Approver | undefined {
+  return h.approvers.find((a) => !h.approvedBy.includes(a.personId))
 }
 
 // ── Blockers are first-class ──

@@ -3,12 +3,16 @@ import { useNavigate } from 'react-router-dom'
 import { awaitingPayroll, submissionBlocked, useStore } from '../app/store'
 import { Icon } from '../components/Icon'
 import { useToast } from '../components/Toast'
-import { Button, Drawer, FutureTag, Modal, Toggle } from '../components/ui'
+import { Button, Drawer, FutureTag, Modal, Tabs, Toggle } from '../components/ui'
 import { RELEASES, type Release } from '../config/flags'
 import flagsSource from '../config/flags.ts?raw'
+import harborSource from '../data/customers/harbor.ts?raw'
+import northwindSource from '../data/customers/northwind.ts?raw'
+import tesselSource from '../data/customers/tessel.ts?raw'
 import { FlagToggles } from '../features/settings/SettingsPage'
 import { blockerFor, nextApprover, nextStatus, statusLabel } from '../features/tracker/status'
 import { formatClock } from '../lib/dates'
+import { CUSTOMER_IDS, CUSTOMERS, type CustomerId } from '../data/customers'
 import { DEMO_STEPS } from './seeds'
 import { t } from '../i18n'
 
@@ -154,6 +158,8 @@ export function DemoControls() {
               </div>
             </section>
 
+            <CustomerPicker onSwitch={() => setOpen(false)} />
+
             <ReleasePicker />
 
             <section>
@@ -204,13 +210,7 @@ export function DemoControls() {
         </Drawer>
       )}
 
-      {showConfig && (
-        <Modal title={t('demo.configTitle')} onClose={() => setShowConfig(false)} width="max-w-4xl">
-          <pre className="max-h-[70vh] overflow-auto rounded-theme bg-slate-900 p-4 text-xs leading-relaxed text-slate-100">
-            <code>{flagsSource}</code>
-          </pre>
-        </Modal>
-      )}
+      {showConfig && <ConfigSource onClose={() => setShowConfig(false)} />}
     </>
   )
 }
@@ -235,6 +235,68 @@ function StepList({ steps, onJump }: { steps: typeof DEMO_STEPS; onJump: (n: num
         </li>
       ))}
     </ol>
+  )
+}
+
+const CUSTOMER_SOURCE: Record<CustomerId, string> = { northwind: northwindSource, harbor: harborSource, tessel: tesselSource }
+
+/** The configuration files: the shared layers (flags.ts) and the active customer's profile. */
+function ConfigSource({ onClose }: { onClose: () => void }) {
+  const { state } = useStore()
+  const [file, setFile] = useState<'flags' | 'customer'>('flags')
+  return (
+    <Modal title={t('demo.configTitle')} onClose={onClose} width="max-w-4xl">
+      <Tabs
+        label={t('demo.configTitle')}
+        active={file}
+        onChange={setFile}
+        tabs={[
+          { id: 'flags', label: 'src/config/flags.ts' },
+          { id: 'customer', label: `src/data/customers/${state.customerId}.ts` },
+        ]}
+      />
+      <pre className="mt-3 max-h-[65vh] overflow-auto rounded-theme bg-slate-900 p-4 text-xs leading-relaxed text-slate-100">
+        <code>{file === 'flags' ? flagsSource : CUSTOMER_SOURCE[state.customerId]}</code>
+      </pre>
+    </Modal>
+  )
+}
+
+/**
+ * Which customer (tenant) the demo runs as. Switching resets the demo for that customer and opens
+ * its configuration: approvals, onboarding and policies change; country rules and contracts don't.
+ */
+function CustomerPicker({ onSwitch }: { onSwitch: () => void }) {
+  const { state, dispatch } = useStore()
+  const navigate = useNavigate()
+  const toast = useToast()
+  return (
+    <section>
+      <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t('demo.customer')}</div>
+      <div role="radiogroup" aria-label={t('demo.customer')} className="mt-2 grid grid-cols-3 gap-1 rounded-theme bg-slate-100 p-1">
+        {CUSTOMER_IDS.map((id) => (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={state.customerId === id}
+            onClick={() => {
+              if (id === state.customerId) return
+              dispatch({ type: 'reset', customer: id })
+              navigate('/settings/configuration')
+              onSwitch()
+              toast(t('demo.customerToast', { name: CUSTOMERS[id].name }), 'info')
+            }}
+            className={`cursor-pointer rounded-md px-2 py-1.5 text-xs font-medium leading-tight ${
+              state.customerId === id ? 'bg-surface text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            {CUSTOMERS[id].name}
+          </button>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-slate-600">{t('demo.customerHint')}</p>
+    </section>
   )
 }
 

@@ -25,9 +25,11 @@ const nav: { to: string; label: MessageKey; icon: IconName }[] = [
   { to: '/settings', label: 'nav.settings', icon: 'settings' },
 ]
 
+/** "Harbor & Pine Outfitters" → "HP": first letters of the first two words. */
 const initials = (name: string) =>
   name
     .split(' ')
+    .filter((w) => /^[A-Za-z]/.test(w))
     .map((w) => w[0])
     .slice(0, 2)
     .join('')

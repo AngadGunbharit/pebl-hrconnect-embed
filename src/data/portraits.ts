@@ -44,4 +44,5 @@ export const portraitSources: Record<string, string> = {
   'ana-ribeiro': 'photo-1531123897727-8f129e1688ce',
   'lucas-almeida': 'photo-1595152772835-219674b2a8a6',
   'beatriz-santos': 'photo-1494790108377-be9c29b29330',
+  'grace-okafor': 'photo-1573496359142-b8d87734a5a2',
 }

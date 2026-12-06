@@ -341,3 +341,37 @@ export function Modal({
     </div>
   )
 }
+
+/** Marks what Pebl owns and every customer shares: country rules, contracts, legal readiness, payroll. */
+export function SharedTag({ className = '' }: { className?: string }) {
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md bg-slate-100 px-1.5 py-0.5 align-middle text-xs font-medium text-slate-700 ring-1 ring-inset ring-slate-200 ${className}`}
+    >
+      <Icon name="lock" className="h-3 w-3" />
+      {t('shared.same')}
+    </span>
+  )
+}
+
+/** Underlined tabs, the same style as the profile page. */
+export function Tabs<T extends string>({ tabs, active, onChange, label }: { tabs: { id: T; label: string }[]; active: T; onChange: (id: T) => void; label: string }) {
+  return (
+    <div role="tablist" aria-label={label} className="flex gap-1 overflow-x-auto border-b border-slate-200">
+      {tabs.map((tb) => (
+        <button
+          key={tb.id}
+          role="tab"
+          type="button"
+          aria-selected={active === tb.id}
+          onClick={() => onChange(tb.id)}
+          className={`-mb-px shrink-0 cursor-pointer whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-colors duration-150 ${
+            active === tb.id ? 'border-brand-700 text-brand-800' : 'border-transparent text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          {tb.label}
+        </button>
+      ))}
+    </div>
+  )
+}

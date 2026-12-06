@@ -2,15 +2,20 @@
  * Demo state. Lives in memory and resets on reload (CLAUDE.md §10).
  */
 import { createContext, useContext, useMemo, useReducer, type ReactNode } from 'react'
-import { customer, featureOn, MVP_RELEASE, type CountryCode, type CustomerFlags, type FlagKey, type Release, type TemplateId } from '../config/flags'
+import { featureOn, MVP_RELEASE, type CountryCode, type CustomerFlags, type FlagKey, type Release, type TemplateId, type TemplateTask } from '../config/flags'
 import { DEMO_START } from '../data/company'
+import { activeCustomerId, CUSTOMERS, DEFAULT_CUSTOMER, setActiveCustomer, type ApprovalStep, type CustomerId } from '../data/customers'
 import { companyTasks, EMPLOYEE_TASKS, pinTemplate, tasksLeft } from '../features/employee/tasks'
 import { estimateCost, type QuoteSnapshot } from '../features/quote/estimateCost'
 import { initialSync, recordSync, retrySync, type SyncState } from '../features/sync/events'
 import { countWorkingDays, validateRequest, type TimeOffRequest } from '../features/timeoff/requests'
-import { clockAfter, hasReached, laterOf, nextApprover, nextStatus, type Hire, type HireStatus } from '../features/tracker/status'
+import { approvalChain, clockAfter, hasReached, laterOf, nextApprover, nextStatus, type Hire, type HireStatus } from '../features/tracker/status'
 
 export interface DemoState {
+  /** Which customer (tenant) the demo runs as. Only the customer layer changes with it. */
+  customerId: CustomerId
+  /** Configuration changes approved in this session (simulated change requests), with when. */
+  appliedChanges: { id: string; at: string }[]
   now: string
   flags: CustomerFlags
   /** Which release the prototype shows (presenter setting). Separate from the customer's flags. */
@@ -30,26 +35,52 @@ export interface DemoState {
   sync: SyncState
 }
 
-export const initialState: DemoState = {
-  now: DEMO_START,
-  flags: { ...customer.flags },
-  release: MVP_RELEASE,
-  onboardingTemplate: customer.onboardingTemplate,
-  activated: false,
-  hire: null,
-  sharedEstimate: null,
-  conversionsRequested: [],
-  timeOffRequests: [],
-  sync: initialSync,
+/** The starting state for a customer: Monday 9:04 am, no hire, the complete MVP (M3), its own defaults. */
+export function initialFor(id: CustomerId): DemoState {
+  const profile = CUSTOMERS[id]
+  return {
+    customerId: id,
+    appliedChanges: [],
+    now: DEMO_START,
+    flags: { ...profile.flags },
+    release: MVP_RELEASE,
+    onboardingTemplate: profile.onboardingTemplate,
+    activated: false,
+    hire: null,
+    sharedEstimate: null,
+    conversionsRequested: [],
+    timeOffRequests: [],
+    sync: initialSync,
+  }
+}
+
+export const initialState: DemoState = initialFor(activeCustomerId())
+
+/** What approved configuration changes add on top of the customer's profile. */
+export function configExtras(state: Pick<DemoState, 'customerId' | 'appliedChanges'>): { steps: ApprovalStep[]; tasks: TemplateTask[] } {
+  const change = CUSTOMERS[state.customerId].change
+  const applied = state.appliedChanges.some((c) => c.id === change.id)
+  return {
+    steps: applied && change.effect.kind === 'approval_step' ? [change.effect.step] : [],
+    tasks: applied && change.effect.kind === 'task' ? [change.effect.task] : [],
+  }
+}
+
+/** The customer's configuration version: v1.0 at go-live, one minor version per approved change. */
+export function configVersion(state: Pick<DemoState, 'appliedChanges'>): string {
+  return `v1.${state.appliedChanges.length}`
 }
 
 export type Action =
-  | { type: 'reset' }
+  /** Back to Monday 9:04 am. Switching customers is a reset for that customer. */
+  | { type: 'reset'; customer?: CustomerId }
   | { type: 'load'; state: DemoState }
+  /** Approve a simulated configuration change: the next version goes live for new hires. */
+  | { type: 'approveChange'; id: string }
   | { type: 'setFlag'; key: FlagKey; value: boolean }
   | { type: 'setRelease'; release: Release }
   | { type: 'setOnboardingTemplate'; template: TemplateId }
-  | { type: 'saveDraft'; hire: Omit<Hire, 'status' | 'depositPaid' | 'approvedBy' | 'history' | 'tasksDone' | 'companyTemplate' | 'companyTasksDone'> }
+  | { type: 'saveDraft'; hire: Omit<Hire, 'status' | 'depositPaid' | 'approvers' | 'approvedBy' | 'history' | 'tasksDone' | 'companyTemplate' | 'companyTasksDone'> }
   | { type: 'shareEstimate'; personId: string; country: CountryCode; salary: number; includePopularBenefit: boolean }
   | { type: 'activate'; payDepositNow: boolean }
   | { type: 'approve'; personId: string }
@@ -92,10 +123,23 @@ export function reducer(state: DemoState, action: Action): DemoState {
 function core(state: DemoState, action: Action): DemoState {
   const hire = state.hire
   switch (action.type) {
-    case 'reset':
-      return { ...initialState, flags: { ...customer.flags } }
+    case 'reset': {
+      // The text and rules on screen read the active customer, so it switches with the state.
+      const id = action.customer ?? DEFAULT_CUSTOMER
+      setActiveCustomer(id)
+      return initialFor(id)
+    }
     case 'load':
+      setActiveCustomer(action.state.customerId)
       return action.state
+    case 'approveChange': {
+      const change = CUSTOMERS[state.customerId].change
+      if (change.id !== action.id || state.appliedChanges.some((c) => c.id === action.id)) return state
+      const next = { ...state, appliedChanges: [...state.appliedChanges, { id: action.id, at: state.now }] }
+      // A hire in progress picks up an added task only while she hasn't finished a company task (same rule as a template switch).
+      const repin = hire && hire.status !== 'cancelled' && hire.companyTasksDone.length === 0
+      return repin ? { ...next, hire: { ...hire, companyTemplate: pinTemplate(state.onboardingTemplate, configExtras(next).tasks, hire.department) } } : next
+    }
     case 'setFlag':
       return { ...state, flags: { ...state.flags, [action.key]: action.value } }
     case 'setRelease':
@@ -106,7 +150,7 @@ function core(state: DemoState, action: Action): DemoState {
       return {
         ...state,
         onboardingTemplate: action.template,
-        hire: repin ? { ...hire, companyTemplate: pinTemplate(action.template) } : hire,
+        hire: repin ? { ...hire, companyTemplate: pinTemplate(action.template, configExtras(state).tasks, hire.department) } : hire,
       }
     }
     case 'shareEstimate': {
@@ -134,9 +178,11 @@ function core(state: DemoState, action: Action): DemoState {
           ...action.hire,
           status: 'draft',
           depositPaid: base?.depositPaid ?? false,
+          // The customer's approval chain and onboarding template, as configured right now.
+          approvers: approvalChain(action.hire, configExtras(state).steps).approvers,
           approvedBy: [],
           tasksDone: [],
-          companyTemplate: pinTemplate(state.onboardingTemplate),
+          companyTemplate: pinTemplate(state.onboardingTemplate, configExtras(state).tasks, action.hire.department),
           companyTasksDone: [],
           history: base?.history ?? [{ status: 'draft', at: state.now }],
         },
@@ -167,7 +213,8 @@ function core(state: DemoState, action: Action): DemoState {
         // Advance follows the same rules as the screens: no activation, no submission.
         if (submissionBlocked(state)) return state
         const approver = nextApprover(hire)
-        return core(state, { type: 'approve', personId: approver?.personId ?? 'priya-shah' })
+        if (!approver) return moveTo(state, hire, 'submitted')
+        return core(state, { type: 'approve', personId: approver.personId })
       }
       const next = nextStatus(hire)
       if (!next) return state
@@ -258,6 +305,8 @@ const StoreContext = createContext<Store | null>(null)
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState)
+  // Screens read the active customer through config getters; keep it in step with the state being rendered.
+  setActiveCustomer(state.customerId)
   const value = useMemo(() => ({ state, dispatch }), [state])
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }

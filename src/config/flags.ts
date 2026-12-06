@@ -13,6 +13,7 @@
  * Text a person reads (labels, legal reasons) is a dictionary key, so it follows the language picker.
  */
 
+import { activeProfile } from '../data/customers'
 import { countryName, t } from '../i18n'
 import type { MessageKey } from '../i18n/en'
 
@@ -74,7 +75,7 @@ export const partner: PartnerConfig = {
 }
 
 // ─────────────────────────────────────────────────────────────
-// Layer 2 · Customer (Northwind Labs). Priya turns these on herself.
+// Layer 2 · Customer (the active tenant, from src/data/customers). Set self-serve by the customer's admin.
 // ─────────────────────────────────────────────────────────────
 
 export interface CustomerFlags {
@@ -99,8 +100,12 @@ export type FlagKey = keyof CustomerFlags
 export interface ApprovalRule {
   id: string
   description: string
-  /** Applies when annual cost in USD is above this amount. */
+  /** What the rule compares: the annual cost of employment, or the base salary. Both in USD. */
+  basis: 'annual_cost' | 'base_salary'
+  /** Applies when the amount is above this. */
   thresholdUsd: number
+  /** …and at or below this, when set. */
+  maxUsd?: number
   appliesTo: 'international_hires'
   approvers: { personId: string; role: string }[]
 }
@@ -120,45 +125,31 @@ export interface CustomerConfig {
   }
 }
 
-const approver = (personId: string, role: MessageKey) => ({
-  personId,
-  get role() {
-    return t(role)
-  },
-})
-
+/**
+ * The active customer. Each profile lives in src/data/customers (Northwind Labs, Harbor & Pine
+ * Outfitters, Tessel Bank); switching customers changes only this layer.
+ */
 export const customer: CustomerConfig = {
-  id: 'northwind-labs',
-  name: 'Northwind Labs',
-  flags: {
-    eor_hiring: true,
-    // Required MVP capability, rolled out per customer. On by default; off pauses the rollout.
-    time_off_sync: true,
-    contractor_conversion: false,
-    ask_alfie: false,
-    market_insights: false,
+  get id() {
+    return activeProfile().id
   },
-  onboardingTemplate: 'standard',
-  approvalRules: [
-    {
-      id: 'intl-over-50k',
-      get description() {
-        return t('rule.intlOver50k')
-      },
-      thresholdUsd: 50_000,
-      appliesTo: 'international_hires',
-      approvers: [
-        approver('dana-lee', 'role.finance'),
-        approver('priya-shah', 'role.headOfPeople'),
-      ],
-    },
-  ],
+  get name() {
+    return activeProfile().name
+  },
+  get flags() {
+    return activeProfile().flags
+  },
+  get onboardingTemplate() {
+    return activeProfile().onboardingTemplate
+  },
+  get approvalRules() {
+    return activeProfile().approvalRules
+  },
   get whoCanHire() {
     return [t('role.headOfPeople'), t('role.peopleOps')]
   },
-  policyDefaults: {
-    annualLeaveDays: 25,
-    probationDays: 90,
+  get policyDefaults() {
+    return activeProfile().policyDefaults
   },
 }
 
@@ -211,24 +202,66 @@ export function featureOn(state: { flags: CustomerFlags; release: Release }, key
 export type TemplateId = 'standard' | 'engineering' | 'retail' | 'finance'
 export type CompanyTaskOwner = 'employee' | 'manager' | 'it'
 
+export interface TemplateTask {
+  id: string
+  owner: CompanyTaskOwner
+  /** Due on this day, counted from the start date (day 1). */
+  dueDay: number
+  /** Only for hires in this department. */
+  department?: string
+}
+
 export interface OnboardingTemplate {
   id: TemplateId
   version: number
-  tasks: { id: string; owner: CompanyTaskOwner }[]
+  tasks: TemplateTask[]
 }
 
-const BASE_TASKS: OnboardingTemplate['tasks'] = [
-  { id: 'orientation', owner: 'employee' },
-  { id: 'security', owner: 'employee' },
-  { id: 'manager_intro', owner: 'manager' },
-  { id: 'systems', owner: 'it' },
-]
-
 export const ONBOARDING_TEMPLATES: Record<TemplateId, OnboardingTemplate> = {
-  standard: { id: 'standard', version: 3, tasks: BASE_TASKS },
-  engineering: { id: 'engineering', version: 2, tasks: [...BASE_TASKS, { id: 'code_access', owner: 'it' }] },
-  retail: { id: 'retail', version: 1, tasks: [...BASE_TASKS, { id: 'store_safety', owner: 'employee' }] },
-  finance: { id: 'finance', version: 1, tasks: [...BASE_TASKS, { id: 'finance_controls', owner: 'employee' }] },
+  // HRConnect's starter template, for customers who haven't made their own.
+  standard: {
+    id: 'standard',
+    version: 3,
+    tasks: [
+      { id: 'orientation', owner: 'employee', dueDay: 1 },
+      { id: 'security', owner: 'employee', dueDay: 2 },
+      { id: 'manager_intro', owner: 'manager', dueDay: 1 },
+      { id: 'systems', owner: 'it', dueDay: 1 },
+    ],
+  },
+  // Northwind Labs
+  engineering: {
+    id: 'engineering',
+    version: 2,
+    tasks: [
+      { id: 'eng_orientation', owner: 'employee', dueDay: 1 },
+      { id: 'security', owner: 'employee', dueDay: 2 },
+      { id: 'code_access', owner: 'it', dueDay: 3 },
+      { id: 'manager_intro', owner: 'manager', dueDay: 1 },
+    ],
+  },
+  // Harbor & Pine Outfitters
+  retail: {
+    id: 'retail',
+    version: 1,
+    tasks: [
+      { id: 'store_safety', owner: 'employee', dueDay: 2 },
+      { id: 'pos_training', owner: 'employee', dueDay: 3 },
+      { id: 'shift_setup', owner: 'manager', dueDay: 1 },
+      { id: 'manager_walkthrough', owner: 'manager', dueDay: 1 },
+    ],
+  },
+  // Tessel Bank
+  finance: {
+    id: 'finance',
+    version: 1,
+    tasks: [
+      { id: 'finance_controls', owner: 'employee', dueDay: 5 },
+      { id: 'background_ack', owner: 'employee', dueDay: 1 },
+      { id: 'dual_systems', owner: 'it', dueDay: 2 },
+      { id: 'manager_intro', owner: 'manager', dueDay: 1 },
+    ],
+  },
 }
 
 // ─────────────────────────────────────────────────────────────

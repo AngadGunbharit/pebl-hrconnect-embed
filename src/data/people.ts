@@ -1,5 +1,6 @@
 import type { CountryCode } from '../config/flags'
 import { t } from '../i18n'
+import { company } from './company'
 
 export interface Person {
   id: string
@@ -16,10 +17,13 @@ export interface Person {
   timeOff: { balanceDays: number; booked: { from: string; to: string; days: number; type: string; requestId?: string }[] }
 }
 
+/** Email follows the active customer's domain. */
 const p = (person: Omit<Person, 'employment' | 'email'> & { employment?: Person['employment'] }): Person => ({
   employment: 'entity',
-  email: `${person.name.toLowerCase().replace(/[^a-z]+/g, '.')}@northwindlabs.com`,
   ...person,
+  get email() {
+    return `${person.name.toLowerCase().replace(/[^a-z]+/g, '.')}@${company.emailDomain}`
+  },
 })
 
 export const people: Person[] = [
@@ -34,6 +38,8 @@ export const people: Person[] = [
   p({ id: 'owen-price', name: 'Owen Price', title: 'Software Engineer', department: 'Engineering', managerId: 'tom-whitaker', city: 'London', country: 'GB', startDate: '2023-05-15', timeOff: { balanceDays: 22, booked: [] } }),
   p({ id: 'jordan-blake', name: 'Jordan Blake', title: 'Senior Product Designer', department: 'Design', managerId: 'emily-zhang', city: 'Austin', country: 'US', startDate: '2022-10-03', timeOff: { balanceDays: 13, booked: [] } }),
   p({ id: 'lauren-byrne', name: 'Lauren Byrne', title: 'People Operations Manager', department: 'People', managerId: 'priya-shah', city: 'New York', country: 'US', startDate: '2022-01-10', timeOff: { balanceDays: 17, booked: [] } }),
+  // Tessel Bank's compliance approver. In the shared demo cast so every profile has the same people.
+  p({ id: 'grace-okafor', name: 'Grace Okafor', title: 'Head of Compliance', department: 'Finance', managerId: 'alex-morgan', city: 'New York', country: 'US', startDate: '2021-09-06', timeOff: { balanceDays: 14, booked: [] } }),
   p({ id: 'olivia-hughes', name: 'Olivia Hughes', title: 'Customer Success Lead', department: 'Customer Success', managerId: 'nina-patel', city: 'Manchester', country: 'GB', startDate: '2023-02-20', timeOff: { balanceDays: 19, booked: [] } }),
 ]
 
