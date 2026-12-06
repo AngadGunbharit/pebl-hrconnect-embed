@@ -33,7 +33,7 @@ export function TimeOffPage() {
 
       {pending.length > 0 && (
         <section className="mb-6">
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">Pending approval</h2>
+          <h2 className="mb-3 text-[15px] font-semibold text-slate-900">Pending approval</h2>
           <Card>
             <ul className="divide-y divide-slate-100">
               {pending.map((r) => {
@@ -81,7 +81,7 @@ export function TimeOffPage() {
         </section>
       )}
 
-      <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">Approved</h2>
+      <h2 className="mb-3 text-[15px] font-semibold text-slate-900">Approved</h2>
       <Card>
         <ul className="divide-y divide-slate-100">
           {rows.map((r) => (

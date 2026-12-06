@@ -99,7 +99,7 @@ export function PeoplePage() {
 
       {upcoming.length > 0 && !query && (
         <section className="mb-6" aria-labelledby="upcoming-heading">
-          <h2 id="upcoming-heading" className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">
+          <h2 id="upcoming-heading" className="mb-3 text-[15px] font-semibold text-slate-900">
             Upcoming · signed, not started
           </h2>
           <div className="grid grid-cols-4 gap-4">
@@ -111,7 +111,7 @@ export function PeoplePage() {
       )}
 
       {upcoming.length > 0 && !query && (
-        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">Active</h2>
+        <h2 className="mb-3 text-[15px] font-semibold text-slate-900">Active</h2>
       )}
       <div className="grid grid-cols-4 gap-4">
         {shown.map((p) => (

@@ -59,7 +59,7 @@ export function ApprovalPage() {
               return (
                 <li key={a.personId} className={`flex items-center gap-4 rounded-theme border p-4 ${isNext ? 'border-brand-500' : 'border-slate-200'}`}>
                   <span className="w-5 text-sm font-semibold text-slate-500">{i + 1}</span>
-                  <Avatar name={person.name} size="sm" tone={isPriya ? 'brand' : 'slate'} />
+                  <Avatar name={person.name} size="sm" tone={isPriya ? 'brand' : 'person'} />
                   <div className="flex-1">
                     <div className="font-medium text-slate-900">
                       {person.name} {isPriya && <span className="text-slate-500">(you)</span>}

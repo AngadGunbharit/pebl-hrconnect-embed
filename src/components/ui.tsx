@@ -7,8 +7,8 @@ import { Icon, type IconName } from './Icon'
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-brand-700 text-white hover:bg-brand-800 disabled:bg-slate-300 disabled:text-slate-600',
-  secondary: 'bg-white text-slate-800 border border-slate-300 hover:bg-slate-50 disabled:text-slate-400',
+  primary: 'bg-brand-700 text-white shadow-[0_1px_2px_rgba(8,59,58,0.25)] hover:bg-brand-800 disabled:bg-slate-300 disabled:text-slate-600 disabled:shadow-none',
+  secondary: 'bg-white text-slate-800 border border-slate-300 shadow-sm shadow-slate-900/5 hover:border-slate-400 hover:bg-slate-50 disabled:text-slate-400',
   ghost: 'text-brand-700 hover:bg-brand-50 disabled:text-slate-400',
   danger: 'bg-white text-red-700 border border-red-200 hover:bg-red-50',
 }
@@ -53,14 +53,16 @@ export function ButtonLink({
 // ── Surfaces ─────────────────────────────────────────────────
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-theme border border-slate-200 bg-white ${className}`}>{children}</div>
+  return (
+    <div className={`rounded-theme border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_1px_3px_rgba(15,23,42,0.03)] ${className}`}>{children}</div>
+  )
 }
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
     <div className="mb-6 flex items-end justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">{title}</h1>
+        <h1 className="text-[26px] font-semibold tracking-tight text-slate-900">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-slate-600">{subtitle}</p>}
       </div>
       {actions && <div className="flex items-center gap-2">{actions}</div>}
@@ -134,14 +136,27 @@ export function Callout({
   )
 }
 
-export function Avatar({ name, size = 'md', tone = 'slate' }: { name: string; size?: 'sm' | 'md' | 'lg'; tone?: 'slate' | 'brand' }) {
+// tone="person": each person keeps one color everywhere. All pairs pass WCAG AA.
+const avatarTones = [
+  'bg-sky-100 text-sky-800',
+  'bg-violet-100 text-violet-800',
+  'bg-amber-100 text-amber-900',
+  'bg-rose-100 text-rose-800',
+  'bg-emerald-100 text-emerald-800',
+  'bg-indigo-100 text-indigo-800',
+  'bg-orange-100 text-orange-900',
+  'bg-teal-100 text-teal-800',
+]
+const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)
+
+export function Avatar({ name, size = 'md', tone = 'person' }: { name: string; size?: 'sm' | 'md' | 'lg'; tone?: 'person' | 'brand' }) {
   const initials = name
     .split(' ')
     .map((n) => n[0])
     .slice(0, 2)
     .join('')
   const sizes = { sm: 'h-8 w-8 text-xs', md: 'h-10 w-10 text-sm', lg: 'h-16 w-16 text-xl' }
-  const colors = tone === 'brand' ? 'bg-brand-100 text-brand-800' : 'bg-slate-200 text-slate-700'
+  const colors = tone === 'brand' ? 'bg-brand-100 text-brand-800' : avatarTones[hash(name) % avatarTones.length]
   return (
     <span aria-hidden className={`inline-flex shrink-0 items-center justify-center rounded-full font-semibold ${sizes[size]} ${colors}`}>
       {initials}
@@ -152,8 +167,11 @@ export function Avatar({ name, size = 'md', tone = 'slate' }: { name: string; si
 /** Plain-text co-brand mark. No Pebl logo assets. */
 export function PoweredByPebl({ className = '' }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-1 text-xs font-medium text-slate-500 ${className}`}>
-      Powered by <span className="font-semibold text-slate-700">Pebl</span>
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 ring-1 ring-inset ring-slate-200 ${className}`}
+    >
+      <span className="h-1.5 w-1.5 rounded-full bg-brand-500" aria-hidden />
+      Powered by <span className="font-semibold text-slate-900">Pebl</span>
     </span>
   )
 }
@@ -221,13 +239,13 @@ export function Drawer({
   useEffect(() => ref.current?.focus(), [])
   return (
     <div className="fixed inset-0 z-40 flex justify-end">
-      <div className="absolute inset-0 bg-slate-900/30" onClick={onClose} aria-hidden />
+      <div className="fade-enter absolute inset-0 bg-slate-900/30 backdrop-blur-[2px]" onClick={onClose} aria-hidden />
       <div
         ref={ref}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        className={`relative flex h-full max-w-full flex-col bg-white shadow-xl outline-none ${width}`}
+        className={`drawer-enter relative flex h-full max-w-full flex-col bg-white shadow-2xl outline-none ${width}`}
       >
         <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
           <div className="text-base font-semibold text-slate-900">{title}</div>
@@ -260,13 +278,13 @@ export function Modal({
   useEffect(() => ref.current?.focus(), [])
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
-      <div className="absolute inset-0 bg-slate-900/40" onClick={onClose} aria-hidden />
+      <div className="fade-enter absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]" onClick={onClose} aria-hidden />
       <div
         ref={ref}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
-        className={`relative flex max-h-full w-full flex-col rounded-theme bg-white shadow-xl outline-none ${width}`}
+        className={`modal-enter relative flex max-h-full w-full flex-col rounded-theme bg-white shadow-2xl outline-none ${width}`}
       >
         <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
           <div className="text-base font-semibold text-slate-900">{title}</div>

@@ -82,3 +82,11 @@ Product choices made while building, each tied to the design rules in CLAUDE.md 
 - **"Upcoming hires" counts everyone hired but not started (offers out plus Maria), while "Active employees" notes the signed-but-not-started count.** That matches item 5's rule.
 - **Workforce-by-country bars come from `entityWorkforce` in `src/data/company.ts` (US 318, UK 82, which sums to 400).** Reports uses the same data. Portugal appears only once Maria is active, and before that it's a "+1 upcoming" line.
 - **The bars carry no "Estimate" tag, because they show headcount, not money.**
+
+## Visual polish and branding
+
+- HRConnect gets a drawn logomark (an "H" whose crossbar links two people) and a deep-teal sidebar: it's a fictional brand, so it can have a real identity. Pebl stays a plain-text co-brand mark, per §9.
+- Section titles are sentence case, not small grey capitals: easier to read on a projector. Table column headers keep capitals.
+- Avatars get one stable color per person, so the directory reads like a real company, not a wireframe.
+- Page transitions fade with opacity only. A transform on the page wrapper would become the containing block for fixed drawers and clip them.
+- The sidebar promise is "Hire where you have no entity", not a country count: we don't state Pebl coverage numbers we haven't verified.

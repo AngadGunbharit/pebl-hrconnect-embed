@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import type { CountryCode } from '../../config/flags'
 import { useStore } from '../../app/store'
 import { AlertList, useAlerts } from '../alerts/AlertList'
-import { Icon } from '../../components/Icon'
+import { Icon, type IconName } from '../../components/Icon'
 import { Avatar, Badge, ButtonLink, Card } from '../../components/ui'
 import { ceoMessage, entityWorkforce } from '../../data/company'
 import { countries } from '../../data/countries'
@@ -33,13 +33,13 @@ export function HomePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">Good morning, Priya</h1>
+        <h1 className="text-[26px] font-semibold tracking-tight text-slate-900">Good morning, Priya</h1>
         <p className="mt-1 text-sm text-slate-600">Here's what needs you today.</p>
       </div>
 
       <div className="grid grid-cols-3 gap-6">
         <Card className="col-span-2 p-6">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <div className="flex items-center gap-2 text-[15px] font-semibold text-slate-900">
             <Icon name="message" className="h-4 w-4" /> Messages
           </div>
           <div className="mt-4 flex gap-4">
@@ -66,12 +66,14 @@ export function HomePage() {
 
       <div className="grid grid-cols-3 gap-6">
         <Kpi
+          icon="users"
           label="Active employees"
           value={formatNumber(activeHeadcount)}
           note={upcomingCount ? headcountLine(activeHeadcount, upcomingCount) : `Across ${byCountry.length} countries`}
         />
-        <Kpi label="Countries" value={String(byCountry.length)} note={byCountry.map((c) => countries[c.code].name).join(', ')} />
+        <Kpi icon="globe" label="Countries" value={String(byCountry.length)} note={byCountry.map((c) => countries[c.code].name).join(', ')} />
         <Kpi
+          icon="briefcase"
           label="Upcoming hires"
           value={String(inPipeline)}
           note={upcomingHire ? `${upcomingHire.firstName} starts ${formatShortDate(upcomingHire.startDate)} · ${inPipeline - 1} more in progress` : 'Offers out and in progress'}
@@ -80,12 +82,12 @@ export function HomePage() {
 
       <div className="grid grid-cols-3 gap-6">
         <Card className="col-span-2 p-6">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Needs your attention</h2>
+          <h2 className="text-[15px] font-semibold text-slate-900">Needs your attention</h2>
           <AttentionList />
         </Card>
         <Card className="p-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Workforce by country</h2>
+            <h2 className="text-[15px] font-semibold text-slate-900">Workforce by country</h2>
           </div>
           <WorkforceBars rows={byCountry} />
           {upcomingHire && (
@@ -103,7 +105,7 @@ export function HomePage() {
       {alerts.length > 0 && (
         <Card className="p-6">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <div className="flex items-center gap-2 text-[15px] font-semibold text-slate-900">
               <Icon name="sparkle" className="h-4 w-4" /> Advice for you
             </div>
             <span className="text-xs text-slate-500">From your Pebl consultant</span>
@@ -115,11 +117,16 @@ export function HomePage() {
   )
 }
 
-function Kpi({ label, value, note }: { label: string; value: string; note: string }) {
+function Kpi({ label, value, note, icon }: { label: string; value: string; note: string; icon: IconName }) {
   return (
     <Card className="p-5">
-      <div className="text-sm text-slate-600">{label}</div>
-      <div className="mt-1 text-3xl font-semibold text-slate-900">{value}</div>
+      <div className="flex items-center justify-between">
+        <div className="text-sm font-medium text-slate-600">{label}</div>
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-700" aria-hidden>
+          <Icon name={icon} className="h-4 w-4" />
+        </span>
+      </div>
+      <div className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">{value}</div>
       <div className="mt-1 truncate text-xs text-slate-500">{note}</div>
     </Card>
   )
@@ -127,23 +134,36 @@ function Kpi({ label, value, note }: { label: string; value: string; note: strin
 
 function ExpandCard() {
   return (
-    <Card className="flex flex-col justify-between p-6">
-      <div>
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-          <Icon name="globe" className="h-4 w-4" /> Expand your workforce
+    <section className="on-dark relative flex flex-col justify-between overflow-hidden rounded-theme bg-gradient-to-br from-brand-700 to-brand-900 p-6 text-white shadow-sm">
+      {/* Decorative globe lines */}
+      <svg viewBox="0 0 200 200" className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 text-white/10" aria-hidden>
+        <g fill="none" stroke="currentColor" strokeWidth="1.5">
+          <circle cx="100" cy="100" r="90" />
+          <ellipse cx="100" cy="100" rx="40" ry="90" />
+          <ellipse cx="100" cy="100" rx="90" ry="35" />
+          <path d="M10 100h180M100 10v180" />
+        </g>
+      </svg>
+      <div className="relative">
+        <div className="flex items-center gap-2 text-[15px] font-semibold">
+          <Icon name="globe" className="h-4 w-4 text-brand-200" /> Expand your workforce
         </div>
-        <p className="mt-3 text-[15px] font-medium text-slate-900">Hire in countries where you don't have an entity.</p>
-        <p className="mt-1 text-sm text-slate-600">See cost, timing and what local law requires in seconds.</p>
+        <p className="mt-3 text-[15px] font-medium">Hire in countries where you don't have an entity.</p>
+        <p className="mt-1 text-sm text-white/80">See cost, timing and what local law requires in seconds.</p>
       </div>
-      <div className="mt-4">
-        <ButtonLink to="/people/new" variant="secondary" icon="globe">
+      <div className="relative mt-5">
+        <Link
+          to="/people/new"
+          className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-theme bg-white px-4 py-2 text-sm font-semibold text-brand-800 shadow-sm transition-colors duration-150 hover:bg-brand-50"
+        >
+          <Icon name="globe" className="h-4 w-4" />
           Hire internationally
-        </ButtonLink>
-        <p className="mt-2 text-xs text-slate-500">
-          Global employment powered by <span className="font-semibold text-slate-700">Pebl</span>
+        </Link>
+        <p className="mt-3 text-xs text-white/75">
+          Global employment powered by <span className="font-semibold text-white">Pebl</span>
         </p>
       </div>
-    </Card>
+    </section>
   )
 }
 
@@ -162,8 +182,8 @@ function WorkforceBars({ rows }: { rows: { code: CountryCode; people: number; eo
               {formatNumber(r.people)} {r.people === 1 ? 'person' : 'people'}
             </span>
           </div>
-          <div className="mt-1 h-2 rounded-full bg-slate-100" aria-hidden>
-            <div className="h-2 rounded-full bg-brand-600" style={{ width: `${Math.max(2, (r.people / max) * 100)}%` }} />
+          <div className="mt-1.5 h-2 rounded-full bg-slate-100" aria-hidden>
+            <div className="h-2 rounded-full bg-gradient-to-r from-brand-500 to-brand-700" style={{ width: `${Math.max(2, (r.people / max) * 100)}%` }} />
           </div>
         </li>
       ))}

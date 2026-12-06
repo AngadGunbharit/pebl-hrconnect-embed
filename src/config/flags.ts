@@ -54,7 +54,7 @@ export const partner: PartnerConfig = {
       800: '#0a4d4b',
       900: '#083b3a',
     },
-    radius: '10px',
+    radius: '12px',
     fontStack:
       'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
   },
