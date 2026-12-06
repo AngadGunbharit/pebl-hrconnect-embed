@@ -24,14 +24,14 @@ Monday, 9:04 am. The CEO messages Priya: "We found a great engineer in Lisbon. C
 
 1. Priya opens HRConnect → People → Add employee. She picks Portugal as work country.
 2. HRConnect knows the company has no entity in Portugal. An inline banner appears: "You don't have an entity in Portugal. Hire through Pebl. See cost and timeline instantly."
-3. Instant answer (no account, no sales call): total monthly and annual cost, earliest start date, what Portuguese law requires, and a recommendation drawn from similar companies. She shares the estimate with Finance in one click.
-4. Hire flow (Pebl component, themed as HRConnect): pre-filled from HRConnect. Schema-driven country fields. Guardrails block anything unlawful and explain why in plain language. Consultant tips appear inline.
-5. First-hire activation: click-through terms (no MSA, no sales call), company details pre-filled from HRConnect, deposit shown clearly.
+3. Instant answer (no account, no sales call): total monthly and annual cost, earliest start date and what Portuguese law requires. She shares the estimate with Finance in one click; Finance gets a snapshot of the numbers as quoted. (Recommendations drawn from similar companies are a future concept, M4.)
+4. Hire flow (Pebl component, themed as HRConnect): pre-filled from HRConnect. Schema-driven country fields. Guardrails block anything unlawful and explain why in plain language. Essential employment alerts appear inline; pay benchmarks do not in the MVP.
+5. First-hire activation: click-through terms (no MSA, no sales call), company details pre-filled from HRConnect, deposit shown clearly. Nothing reaches Pebl before activation, including through the demo's Advance button.
 6. Her own approval chain applies automatically: "Routed to Dana Lee (Finance) per your approval rules." Dana approves.
 7. Tracker: stages, whose move it is, start-date risk. Demo controls advance time: Pebl review → contract ready → sent to Maria → signed → onboarding → active.
-8. Maria's view (phone-width): co-branded welcome, her named Pebl HR specialist, checklist, contract signing.
+8. Maria's view (phone-width): co-branded welcome, her named Pebl HR specialist, contract signing, and two checklists: Pebl's employment tasks (statutory) and Northwind's own onboarding template (orientation, security training, manager introduction, systems access).
 9. Directory: Maria appears like every other employee, tagged "EOR · Pebl". Headcount and cost include her.
-10. Settings → Entitlements: Priya turns on Time off sync. A Time off tab appears on Maria's profile. That one toggle demonstrates the whole configuration thesis.
+10. Settings → Entitlements: Time off sync is a required MVP capability, rolled out per customer and on by default. Switching it off pauses the rollout (the Time off tab leaves Maria's profile and approvals go by email); switching it on brings it back. That one toggle demonstrates the whole configuration thesis.
 
 Target: the full story runs in 6 to 7 minutes with a presenter clicking.
 
@@ -41,7 +41,7 @@ Target: the full story runs in 6 to 7 minutes with a presenter clicking.
 - Answer first, commit later. Cost, timeline and legality before any account, contract or sales call.
 - One workforce, everywhere. International hires look and feel like every other employee.
 - Make her look good. Every screen helps her give a confident yes to her CEO.
-- Learn from every customer, and recommend. Suggest what similar companies do (pay, benefits, approvals, next step).
+- Learn from every customer, and recommend. Suggest what similar companies do (pay, benefits, approvals, next step). Future concept (M4, `market_insights`): off in the MVP.
 - Act like a consultant, not a form. Flag problems early, explain plainly, recommend the fix, human specialist one click away.
 - Fast to deploy. Partner live in weeks, customer on in minutes, first quote in seconds.
 
@@ -60,10 +60,10 @@ Build in this priority order. P0 must be done before anything in P1.
 | 7 | Onboarding tracker | P0 | Table of hires; detail drawer with timeline, "waiting on" owner, start-date risk |
 | 8 | Directory with Maria | P0 | Same card style as everyone; "EOR · Pebl" tag; headcount and cost update |
 | 9 | Settings → Entitlements & feature flags | P0 | Toggles (see section 7); toggling changes the app live |
-| 10 | Maria's employee view | P1 | Phone-width frame; welcome, specialist, checklist, sign contract |
-| 11 | Consultant alerts | P1 | e.g. "Salary is 12% below the market median for this role in Lisbon"; "Start date at risk: deposit unpaid" |
-| 12 | Contractor conversion | P1 | Behind a flag: "You pay 3 contractors in Brazil. See misclassification risk and the cost to convert" |
-| 13 | Ask Alfie (hire by intent) | P2 | Text box: "Hire Maria Costa in Lisbon at €60k starting March 1, reports to Sam" → pre-fills the flow. Mocked parsing is fine |
+| 10 | Maria's employee view | P1 | Phone-width frame; welcome, specialist, sign contract, Pebl employment checklist and the customer's onboarding checklist (ANG-60) |
+| 11 | Alerts | P1 | Essential (MVP, always on): "Start date at risk: deposit unpaid", contract approval, time-off rollout paused. Market intelligence (future concept M4, `market_insights`): "Salary is 12% below the market median for this role in Lisbon", benefit adoption |
+| 12 | Contractor conversion | P1 | Future concept (M5), behind a flag: "You pay 3 contractors in Brazil. See misclassification risk and the cost to convert" |
+| 13 | Ask Alfie (hire by intent) | P2 | Future concept (M6). Text box: "Hire Maria Costa in Lisbon at €60k starting March 1, reports to Sam" → pre-fills the flow. Mocked parsing is fine |
 | 14 | Partner console (HRConnect admin) | P2 | Branding, enabled modules, entry points. Shows configuration once per partner |
 
 ## 6. Hire status model
@@ -78,7 +78,16 @@ cancelled is reachable from any state before active
 
 Each status has: label, plain-language description, owner ("Waiting on you", "Waiting on Pebl", "Waiting on Maria"), and an expected duration.
 
-Blockers are first-class: deposit unpaid blocks approved_by_customer → sent_to_employee. Show it as "Waiting on you: pay deposit", never as Pebl being slow.
+Blockers are first-class: deposit unpaid blocks approved_by_customer → sent_to_employee. Show it as "Waiting on you: pay deposit", never as Pebl being slow. First-hire activation blocks draft → submitted, and only the next approver in the chain can approve.
+
+Onboarding has two tracks on the same hire (one state model for Maria's and Priya's views):
+
+- Employment (Pebl, statutory): contract plus five tasks (personal details, bank, NIF, ID, benefits). Drives signed → onboarding → active. Priya sees completion only, never bank or ID details.
+- Operational (customer template, versioned, pinned to the hire): orientation, security training, manager introduction, systems access, plus a department task for the Engineering, Retail and Finance templates. Each task has an owner (employee, manager, IT). Completing them never changes employment or payroll status, and an unfinished one never blocks the start date. A template can't remove or replace a statutory task.
+
+Time off: the manager approves in HRConnect (or by email while the rollout is paused), then Pebl confirms in payroll as a separate step. Overlapping pending or approved requests are rejected.
+
+HRConnect shows only what Pebl delivered: while a sync event is stuck, the tracker keeps the last confirmed status and task completions. The demo clock never moves backwards.
 
 ## 7. Configuration model (three layers)
 
@@ -87,10 +96,12 @@ Put all of this in one typed config file (`src/config/flags.ts`) so the presente
 | Layer | Who sets it | Examples |
 |---|---|---|
 | Partner (HRConnect) | Pebl and HRConnect, once | brand colors, enabled modules, entry points, support routing |
-| Customer (Northwind Labs) | Priya, self-serve | eor_hiring, time_off_sync, contractor_conversion, ask_alfie, consultant_alerts, approval rules, who can hire |
+| Customer (Northwind Labs) | Priya, self-serve | eor_hiring, time_off_sync (on by default: a rollout control), market_insights, contractor_conversion, ask_alfie, approval rules, who can hire, onboarding template |
 | Country (Pebl-owned) | Never the customer | required fields, legal limits, self-serve vs assisted, contract template id |
 
 Rule to show in the UI: customers configure preferences above the legal floor, never below it. Flags decide what is offered, never what is legal.
+
+Releases are separate from entitlements. M3 is the complete MVP and the default. M4 (market_insights), M5 (contractor_conversion) and M6 (ask_alfie) are future concepts, labelled "Future concept" wherever they show. A feature works only when its release is shown (presenter setting) and the customer's flag is on (`featureOn` in flags.ts).
 
 ## 8. Mock data
 
@@ -128,8 +139,12 @@ A small floating "Demo" button (bottom-right, toggled with the D key) opens a dr
 - Reset demo (back to Monday 9:04 am, Maria not yet hired).
 - Jump to step 1 to 10 from section 3.
 - Advance time (moves the current hire to its next status).
+- Presentation mode: hides the floating Demo button; the D key still opens the drawer (also `?present=1`).
+- Release selector: M3 (complete MVP) or M4/M5/M6 future concepts. Not a customer entitlement.
 - Toggle flags (same as Settings, for speed).
 - Show config (renders the flags file, to explain the configuration model).
+
+Reset restores the complete MVP defaults: release M3, default flags, standard onboarding template, no hire.
 
 State lives in memory and resets on reload. Wrap any localStorage use in try/catch.
 
@@ -170,6 +185,8 @@ Deploy to GitHub Pages under the user's GitHub account (github.com/AngadGunbhari
 - [ ] Every money figure is labeled "Estimate · illustrative".
 - [ ] Reset demo returns to the starting state.
 - [ ] npm run build passes with no TypeScript errors; no console errors in the browser.
+- [ ] npm test (reducer state checks: seeds, activation, overlaps, sync, clock, reset) passes.
+- [ ] The default MVP shows no market benchmarking; essential employment alerts still show.
 - [ ] Screenshots of each P0 screen at 1440×900 checked by eye (use Playwright if available).
 - [ ] Deployed URL works in a fresh incognito window.
 

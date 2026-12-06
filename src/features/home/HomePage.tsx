@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import type { CountryCode } from '../../config/flags'
+import { featureOn, type CountryCode } from '../../config/flags'
 import { useStore } from '../../app/store'
 import { AlertList, useAlerts } from '../alerts/AlertList'
 import { Icon } from '../../components/Icon'
@@ -62,7 +62,7 @@ export function HomePage() {
             </div>
           </div>
         </Card>
-        {state.flags.eor_hiring ? <ExpandCard /> : <div />}
+        {featureOn(state, 'eor_hiring') ? <ExpandCard /> : <div />}
       </div>
 
       <div className="grid grid-cols-3 gap-6">
@@ -208,7 +208,7 @@ function useAttentionItems(): AttentionItem[] {
     })
   }
 
-  if (state.flags.time_off_sync) {
+  if (featureOn(state, 'time_off_sync')) {
     for (const r of state.timeOffRequests.filter((x) => x.status === 'pending' && x.channel === 'hrconnect')) {
       const approver = findPerson(r.approverId)
       items.push({

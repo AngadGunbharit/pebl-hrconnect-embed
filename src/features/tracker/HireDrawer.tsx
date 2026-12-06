@@ -23,6 +23,10 @@ import {
   waitingOn,
 } from './status'
 import { t, tr } from '../../i18n'
+import type { MessageKey } from '../../i18n/en'
+import { findPerson } from '../../data/people'
+import { companyTasks, ownerLabel, readiness, templateName } from '../employee/tasks'
+import type { Hire } from './status'
 
 export function HireDrawer({ onClose }: { onClose: () => void }) {
   const { state, dispatch } = useStore()
@@ -119,6 +123,8 @@ export function HireDrawer({ onClose }: { onClose: () => void }) {
         )}
       </div>
 
+      {hire.status !== 'cancelled' && hasReached(hire, 'submitted') && <ReadinessPanel hire={hire} />}
+
       {hasReached(hire, 'sent_to_employee') && (
         <div className="mt-3">
           <ButtonLink to="/employee" variant="secondary" icon="phone">
@@ -199,5 +205,93 @@ export function NativeHireDrawer({ hire, onClose }: { hire: NativeHire; onClose:
         </Callout>
       </div>
     </Drawer>
+  )
+}
+
+/**
+ * Two kinds of readiness, side by side and never mixed:
+ * employment (Pebl: contract and statutory tasks, completion only, no personal details)
+ * and operational (Northwind's own template: orientation, training, access).
+ */
+function ReadinessPanel({ hire }: { hire: Hire }) {
+  const { dispatch } = useStore()
+  const toast = useToast()
+  const signed = hasReached(hire, 'signed')
+  const r = readiness({ ...hire, signed })
+  const tasks = companyTasks(hire.companyTemplate)
+  const manager = findPerson(hire.managerId)?.name ?? ''
+  return (
+    <div className="mt-6">
+      <h3 className="text-sm font-semibold text-slate-900">{t('ready.title')}</h3>
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <div className="rounded-theme border border-slate-200 p-4 text-sm">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-medium text-slate-900">{t('ready.employment')}</span>
+            <Badge tone={r.employment.ready ? 'success' : 'neutral'} icon={r.employment.ready ? 'check' : undefined}>
+              {r.employment.ready ? t('ready.ready') : t('ready.notYet')}
+            </Badge>
+          </div>
+          <p className="mt-0.5 text-xs text-slate-500">{t('ready.employmentBy')}</p>
+          <ul className="mt-3 space-y-1.5 text-slate-700">
+            <li className="flex items-center gap-2">
+              <Icon name={r.employment.signed ? 'check' : 'clock'} className={`h-4 w-4 ${r.employment.signed ? 'text-brand-600' : 'text-slate-400'}`} />
+              {r.employment.signed ? t('ready.signed') : t('ready.notSigned')}
+            </li>
+            <li className="flex items-center gap-2">
+              <Icon name={r.employment.done === r.employment.total ? 'check' : 'clock'} className={`h-4 w-4 ${r.employment.done === r.employment.total ? 'text-brand-600' : 'text-slate-400'}`} />
+              {t('ready.employmentTasks', { done: r.employment.done, total: r.employment.total })}
+            </li>
+          </ul>
+          <p className="mt-3 flex items-start gap-1.5 text-xs text-slate-500">
+            <Icon name="lock" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            {t('ready.private', { name: hire.firstName })}
+          </p>
+        </div>
+
+        <div className="rounded-theme border border-slate-200 p-4 text-sm">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-medium text-slate-900">{t('ready.operational')}</span>
+            <Badge tone={r.operational.ready ? 'success' : 'neutral'}>{t('ready.count', { done: r.operational.done, total: r.operational.total })}</Badge>
+          </div>
+          <p className="mt-0.5 text-xs text-slate-500">
+            {t('phone.templateLine', { name: templateName(hire.companyTemplate.id), version: hire.companyTemplate.version })}
+          </p>
+          <ul className="mt-3 space-y-2">
+            {tasks.map((x) => {
+              const done = hire.companyTasksDone.includes(x.id)
+              const hrMarks = x.owner !== 'employee'
+              return (
+                <li key={x.id} className="flex items-start gap-2">
+                  <Icon name={done ? 'check' : 'clock'} className={`mt-0.5 h-4 w-4 shrink-0 ${done ? 'text-brand-600' : 'text-slate-400'}`} />
+                  <div className="min-w-0 flex-1">
+                    <div className={done ? 'text-slate-500' : 'text-slate-800'}>
+                      {x.label}
+                      <span className="sr-only">{done ? t('phone.srDone') : t('phone.srTodo')}</span>
+                    </div>
+                    <div className="text-xs text-slate-500">
+                      {t(`ctask.ownerRole.${x.owner}` as MessageKey)}
+                      {x.owner !== 'it' && ` · ${ownerLabel(x.owner, hire.firstName, manager)}`}
+                    </div>
+                  </div>
+                  {!done && signed && hrMarks && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        dispatch({ type: 'completeCompanyTask', id: x.id })
+                        toast(t('task.done', { task: x.label }))
+                      }}
+                      className="shrink-0 cursor-pointer whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-medium text-brand-700 hover:bg-brand-50"
+                    >
+                      {t('ready.markDone')}
+                    </button>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      </div>
+      <p className="mt-2 text-xs text-slate-500">{t('ready.independent')}</p>
+    </div>
   )
 }

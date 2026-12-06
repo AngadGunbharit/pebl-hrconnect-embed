@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useStore } from '../app/store'
+import { awaitingPayroll, submissionBlocked, useStore } from '../app/store'
 import { Icon } from '../components/Icon'
 import { useToast } from '../components/Toast'
-import { Button, Drawer, Modal } from '../components/ui'
+import { Button, Drawer, FutureTag, Modal, Toggle } from '../components/ui'
+import { RELEASES, type Release } from '../config/flags'
 import flagsSource from '../config/flags.ts?raw'
 import { FlagToggles } from '../features/settings/SettingsPage'
 import { blockerFor, nextApprover, nextStatus, statusLabel } from '../features/tracker/status'
@@ -11,9 +12,31 @@ import { formatClock } from '../lib/dates'
 import { DEMO_STEPS } from './seeds'
 import { t } from '../i18n'
 
+const PRESENT_KEY = 'hrconnect.presentation'
+
+function readPresenting(): boolean {
+  if (new URLSearchParams(window.location.search).get('present') === '1') return true
+  try {
+    return window.localStorage.getItem(PRESENT_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 /** Presenter controls. Floating button bottom-right; the D key toggles the drawer. */
 export function DemoControls() {
   const [open, setOpen] = useState(false)
+  // Presentation mode hides the floating button. The D key still opens the drawer.
+  const [presenting, setPresenting] = useState(readPresenting)
+  const present = (on: boolean) => {
+    setPresenting(on)
+    try {
+      window.localStorage.setItem(PRESENT_KEY, on ? '1' : '0')
+    } catch {
+      // Private mode: the setting lasts until reload.
+    }
+    if (on) toast(t('demo.presentToast'), 'info')
+  }
   const [showConfig, setShowConfig] = useState(false)
   const { state, dispatch } = useStore()
   const navigate = useNavigate()
@@ -46,15 +69,24 @@ export function DemoControls() {
   const next = hire ? nextStatus(hire) : null
   const approver = hire?.status === 'draft' ? nextApprover(hire) : undefined
   const blocker = hire ? blockerFor(hire) : null
+  const needsActivation = submissionBlocked(state) === 'activation'
+  const payroll = awaitingPayroll(state)[0]
+  const canAdvance = !!hire && (!!payroll || (hire.status === 'draft' ? !needsActivation : !!next))
   const advanceHint = !hire
     ? t('demo.noHire')
-    : blocker
-      ? t('demo.blocked', { label: blocker.label })
-      : approver
-        ? t('demo.nextApproval', { role: approver.role })
-        : next
-          ? t('demo.next', { status: statusLabel(next, hire.firstName) })
-          : t('demo.nothingLeft')
+    : payroll
+      ? t('demo.nextPayroll', { name: hire.firstName })
+      : needsActivation
+        ? t('demo.needsActivation')
+        : blocker
+          ? t('demo.blocked', { label: blocker.label })
+          : approver
+            ? t('demo.nextApproval', { role: approver.role })
+            : hire.status === 'draft'
+              ? t('demo.nextSubmit')
+              : next
+                ? t('demo.next', { status: statusLabel(next, hire.firstName) })
+                : t('demo.nothingLeft')
 
   const jump = (n: number) => {
     const step = DEMO_STEPS.find((s) => s.n === n)!
@@ -65,6 +97,7 @@ export function DemoControls() {
 
   return (
     <>
+      {!presenting && (
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -74,6 +107,7 @@ export function DemoControls() {
         <Icon name="play" className="h-4 w-4" /> {t('demo.button')}
         <kbd className="rounded bg-slate-700 px-1.5 text-xs font-medium">D</kbd>
       </button>
+      )}
 
       {open && (
         <Drawer title={t('demo.title')} onClose={() => setOpen(false)} width="w-[400px]">
@@ -96,7 +130,7 @@ export function DemoControls() {
                 </Button>
                 <Button
                   icon="fastForward"
-                  disabled={!hire || (!next && !approver)}
+                  disabled={!canAdvance}
                   onClick={() => {
                     dispatch({ type: 'advance' })
                   }}
@@ -109,6 +143,18 @@ export function DemoControls() {
                 {advanceHint}
               </p>
             </section>
+
+            <section>
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t('demo.presentation')}</div>
+                  <p className="mt-0.5 text-xs text-slate-600">{t('demo.presentationHint')}</p>
+                </div>
+                <Toggle label={t('demo.presentation')} checked={presenting} onChange={present} />
+              </div>
+            </section>
+
+            <ReleasePicker />
 
             <section>
               <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t('demo.integration')}</div>
@@ -146,7 +192,9 @@ export function DemoControls() {
 
             <section>
               <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t('demo.flags')}</div>
-              <FlagToggles dense />
+              <FlagToggles dense group="mvp" />
+              <div className="mt-2 text-xs font-medium text-slate-500">{t('settings.concepts')}</div>
+              <FlagToggles dense group="concept" />
             </section>
 
             <Button variant="secondary" icon="code" onClick={() => setShowConfig(true)} className="w-full">
@@ -187,5 +235,38 @@ function StepList({ steps, onJump }: { steps: typeof DEMO_STEPS; onJump: (n: num
         </li>
       ))}
     </ol>
+  )
+}
+
+/**
+ * Which release the prototype shows. M3 is the complete MVP; M4 to M6 unlock future concepts.
+ * Separate from the customer's entitlements: a concept still needs its flag turned on.
+ */
+function ReleasePicker() {
+  const { state, dispatch } = useStore()
+  return (
+    <section>
+      <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t('demo.release')}</div>
+      <div role="radiogroup" aria-label={t('demo.release')} className="mt-2 grid grid-cols-4 gap-1 rounded-theme bg-slate-100 p-1">
+        {RELEASES.map((r: Release) => (
+          <button
+            key={r}
+            type="button"
+            role="radio"
+            aria-checked={state.release === r}
+            onClick={() => dispatch({ type: 'setRelease', release: r })}
+            className={`cursor-pointer rounded-md px-2 py-1.5 text-sm font-medium ${
+              state.release === r ? 'bg-surface text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            {r}
+          </button>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-slate-600" role="status">
+        {state.release === 'M3' ? t('demo.releaseMvp') : t('demo.releaseConcept', { release: state.release })}{' '}
+        {state.release !== 'M3' && <FutureTag />}
+      </p>
+    </section>
   )
 }

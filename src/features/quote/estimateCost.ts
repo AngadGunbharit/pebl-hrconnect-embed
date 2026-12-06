@@ -61,3 +61,18 @@ export function estimateCost(country: CountryCode, annualSalary: number, options
 function round(n: number): number {
   return Math.round(n)
 }
+
+/** What was shared with Finance: the numbers as quoted at that moment, not a live recalculation. */
+export interface QuoteSnapshot {
+  id: string
+  sharedWith: string
+  sharedAt: string
+  country: CountryCode
+  salary: number
+  includePopularBenefit: boolean
+  currency: string
+  monthlyTotal: number
+  annualTotal: number
+  usdAnnualTotal: number
+  usdPerUnit: number
+}

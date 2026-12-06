@@ -41,7 +41,7 @@ export function ShareEstimateModal({
           <Button
             icon="share"
             onClick={() => {
-              dispatch({ type: 'shareEstimate', personId: finance.id })
+              dispatch({ type: 'shareEstimate', personId: finance.id, country, salary, includePopularBenefit })
               toast(t('share.sent', { name: finance.name, first: finance.name.split(' ')[0] }))
               onClose()
             }}

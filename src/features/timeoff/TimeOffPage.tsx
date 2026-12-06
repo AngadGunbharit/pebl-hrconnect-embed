@@ -1,3 +1,4 @@
+import { featureOn } from '../../config/flags'
 import { Link } from 'react-router-dom'
 import { useStore } from '../../app/store'
 import { useToast } from '../../components/Toast'
@@ -13,7 +14,7 @@ export function TimeOffPage() {
   const { state, dispatch } = useStore()
   const toast = useToast()
   const { people } = useWorkforce()
-  const sync = state.flags.time_off_sync
+  const sync = featureOn(state, 'time_off_sync')
   // EOR employees show here only when Time off sync is on. Same list, same approvals.
   const visible = people.filter((p) => p.employment === 'entity' || sync)
   const rows = visible.flatMap((p) => p.timeOff.booked.map((b) => ({ person: p, ...b }))).sort((a, b) => a.from.localeCompare(b.from))
@@ -99,9 +100,7 @@ export function TimeOffPage() {
                 {r.requestId && <RequestSyncById id={r.requestId} />}
               </div>
               {r.person.employment === 'eor' && <Badge tone="brand">{t('card.eor')}</Badge>}
-              <Badge tone="success" icon="check">
-                {t('profile.approvedDays', { days: tp('common.days', r.days) })}
-              </Badge>
+              <PayrollBadge requestId={r.requestId} days={r.days} />
             </li>
           ))}
         </ul>
@@ -114,4 +113,22 @@ function RequestSyncById({ id }: { id: string }) {
   const { state } = useStore()
   const r = state.timeOffRequests.find((x) => x.id === id)
   return r && r.channel === 'hrconnect' ? <RequestSync request={r} /> : null
+}
+
+/** Manager approval and Pebl's payroll confirmation are two steps, shown as two states. */
+function PayrollBadge({ requestId, days }: { requestId?: string; days: number }) {
+  const { state } = useStore()
+  const r = requestId ? state.timeOffRequests.find((x) => x.id === requestId) : undefined
+  if (r && !r.payrollConfirmedAt) {
+    return (
+      <Badge tone="info" icon="clock">
+        {t('timeoff.awaitingPayroll', { days: tp('common.days', days) })}
+      </Badge>
+    )
+  }
+  return (
+    <Badge tone="success" icon="check">
+      {r ? t('timeoff.confirmedDays', { days: tp('common.days', days) }) : t('profile.approvedDays', { days: tp('common.days', days) })}
+    </Badge>
+  )
 }

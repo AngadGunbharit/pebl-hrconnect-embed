@@ -133,3 +133,19 @@ Product choices made while building, each tied to the design rules in CLAUDE.md 
 - Country rules in flags.ts read their plain-language reasons through `t()` getters, so the config file stays the single source and still renders in each language.
 - The sync event log stores a message key and values, not text, so past events re-render when the language changes.
 - Translations were machine-drafted and not reviewed by native speakers; the Credits page says so. Hindi uses the system Devanagari font, since Fustat has no Devanagari glyphs.
+
+## Final MVP alignment (M3)
+
+- Essential alerts are not a flag. Deposit blockers, contract approval, factual start-date risk and the time-off rollout always show: employment can't proceed without them. `consultant_alerts` is gone.
+- Market intelligence (pay benchmarks, benefit adoption, "what similar companies do") moved behind `market_insights`, a future concept (M4), off by default. The benefit itself stays offerable; only the adoption statistics are hidden. The feasibility check drops its pay-benchmark condition in the MVP; legal minimums still apply.
+- Releases are a presenter setting, separate from customer entitlements: a concept needs its release shown and its flag on. This keeps "what we've built" apart from "what this customer bought".
+- Contractor conversion (M5) and Ask Alfie (M6) are labelled future concepts; their code is unchanged.
+- Time off sync is on by default and framed as a controlled rollout of a required MVP capability. Off pauses the rollout: approvals fall back to email, nothing is lost.
+- Company onboarding (ANG-60) is a second track on the same hire, from a versioned template pinned to the hire. It re-pins to a new template only until the hire finishes a company task, so a checklist never changes under her. Statutory task ids can't be reused, so a template can't replace them.
+- Employee-owned company tasks are done in Maria's Pebl view and reach HRConnect as sync events; manager and IT tasks are marked done in HRConnect, so they need no event.
+- HRConnect shows task completions only once delivered, like statuses: a failed sync keeps the last confirmed state.
+- Manager approval and Pebl's payroll confirmation are two steps. Advance time performs the confirmation; balance is deducted once, at approval.
+- Activation and approval order are enforced in the reducer, not just the screens, so Advance and deep links can't skip them.
+- Sharing an estimate stores a snapshot (salary, totals, rate, time) so Finance's number doesn't move if Priya edits the salary afterwards.
+- Presentation mode hides the floating Demo button and is saved per browser; it isn't demo state, so Reset doesn't turn it off.
+- `npm test` runs reducer-level checks bundled with the esbuild that ships with Vite: no new dependency.

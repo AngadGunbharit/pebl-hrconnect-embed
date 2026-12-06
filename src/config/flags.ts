@@ -22,7 +22,7 @@ export type CountryCode = 'US' | 'GB' | 'PT' | 'DE' | 'BR' | 'IN' | 'CA' | 'NG'
 // Layer 1 · Partner (HRConnect). Set once, applies to 4,000+ customers.
 // ─────────────────────────────────────────────────────────────
 
-export type ModuleId = 'eor_hiring' | 'time_off_sync' | 'contractor_conversion' | 'ask_alfie'
+export type ModuleId = 'eor_hiring' | 'time_off_sync' | 'market_insights' | 'contractor_conversion' | 'ask_alfie'
 
 export type EntryPoint = 'people.add_employee' | 'hiring.new_hire' | 'reports.headcount'
 
@@ -65,7 +65,7 @@ export const partner: PartnerConfig = {
       'Fustat, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
   },
   poweredBy: 'Powered by Pebl',
-  enabledModules: ['eor_hiring', 'time_off_sync', 'contractor_conversion', 'ask_alfie'],
+  enabledModules: ['eor_hiring', 'time_off_sync', 'market_insights', 'contractor_conversion', 'ask_alfie'],
   entryPoints: ['people.add_employee', 'hiring.new_hire', 'reports.headcount'],
   supportRouting: {
     hrisQuestions: 'HRConnect support',
@@ -86,8 +86,12 @@ export interface CustomerFlags {
   contractor_conversion: boolean
   /** Hire by intent: describe the hire in a sentence. */
   ask_alfie: boolean
-  /** Inline advice: market pay, start-date risk, what similar companies do. */
-  consultant_alerts: boolean
+  /**
+   * Market intelligence: pay benchmarks, benefit adoption, what similar companies do.
+   * A future concept (M4), off in the MVP. Essential employment alerts (deposit,
+   * contract approval, start-date risk, country rules) are not a flag: they always show.
+   */
+  market_insights: boolean
 }
 
 export type FlagKey = keyof CustomerFlags
@@ -107,6 +111,8 @@ export interface CustomerConfig {
   flags: CustomerFlags
   approvalRules: ApprovalRule[]
   whoCanHire: string[]
+  /** The company onboarding checklist new hires get, on top of Pebl's employment tasks. */
+  onboardingTemplate: TemplateId
   /** Company policy defaults. Must sit at or above each country's legal floor. */
   policyDefaults: {
     annualLeaveDays: number
@@ -126,11 +132,13 @@ export const customer: CustomerConfig = {
   name: 'Northwind Labs',
   flags: {
     eor_hiring: true,
-    time_off_sync: false,
+    // Required MVP capability, rolled out per customer. On by default; off pauses the rollout.
+    time_off_sync: true,
     contractor_conversion: false,
     ask_alfie: false,
-    consultant_alerts: true,
+    market_insights: false,
   },
+  onboardingTemplate: 'standard',
   approvalRules: [
     {
       id: 'intl-over-50k',
@@ -154,10 +162,26 @@ export const customer: CustomerConfig = {
   },
 }
 
+// ── Releases: what the prototype shows, separate from what the customer turned on ──
+//
+// M3 is the complete MVP. M4 to M6 are future concepts, built to show direction.
+// A feature works only when its release is shown AND the customer's flag is on.
+
+export type Release = 'M3' | 'M4' | 'M5' | 'M6'
+export const RELEASES: Release[] = ['M3', 'M4', 'M5', 'M6']
+export const MVP_RELEASE: Release = 'M3'
+
+export function releaseIncludes(shown: Release, needed: Release): boolean {
+  return RELEASES.indexOf(shown) >= RELEASES.indexOf(needed)
+}
+
 /** Labels for Settings and the demo drawer. `available` = built in this prototype. */
 /** Flag names and descriptions come from the dictionary (flag.<key>.label), in the current language. */
-const flagMeta = (key: FlagKey, available: boolean) => ({
+const flagMeta = (key: FlagKey, available: boolean, release: Release) => ({
   available,
+  release,
+  /** Not part of the MVP: labelled "Future concept" wherever it shows. */
+  concept: release !== MVP_RELEASE,
   get label() {
     return t(`flag.${key}.label` as MessageKey)
   },
@@ -166,12 +190,45 @@ const flagMeta = (key: FlagKey, available: boolean) => ({
   },
 })
 
-export const FLAG_META: Record<FlagKey, { label: string; description: string; available: boolean }> = {
-  eor_hiring: flagMeta('eor_hiring', true),
-  time_off_sync: flagMeta('time_off_sync', true),
-  consultant_alerts: flagMeta('consultant_alerts', true),
-  contractor_conversion: flagMeta('contractor_conversion', true),
-  ask_alfie: flagMeta('ask_alfie', false),
+export const FLAG_META: Record<FlagKey, { label: string; description: string; available: boolean; release: Release; concept: boolean }> = {
+  eor_hiring: flagMeta('eor_hiring', true, 'M3'),
+  time_off_sync: flagMeta('time_off_sync', true, 'M3'),
+  market_insights: flagMeta('market_insights', true, 'M4'),
+  contractor_conversion: flagMeta('contractor_conversion', true, 'M5'),
+  ask_alfie: flagMeta('ask_alfie', false, 'M6'),
+}
+
+/** Is this feature live? Its release must be shown and the customer must have it on. */
+export function featureOn(state: { flags: CustomerFlags; release: Release }, key: FlagKey): boolean {
+  return state.flags[key] && releaseIncludes(state.release, FLAG_META[key].release)
+}
+
+// ── Company onboarding templates (customer-owned, versioned) ──
+//
+// Run alongside Pebl's employment tasks, never instead of them. They can't remove,
+// edit or reorder a statutory task, and finishing them never changes employment or payroll status.
+
+export type TemplateId = 'standard' | 'engineering' | 'retail' | 'finance'
+export type CompanyTaskOwner = 'employee' | 'manager' | 'it'
+
+export interface OnboardingTemplate {
+  id: TemplateId
+  version: number
+  tasks: { id: string; owner: CompanyTaskOwner }[]
+}
+
+const BASE_TASKS: OnboardingTemplate['tasks'] = [
+  { id: 'orientation', owner: 'employee' },
+  { id: 'security', owner: 'employee' },
+  { id: 'manager_intro', owner: 'manager' },
+  { id: 'systems', owner: 'it' },
+]
+
+export const ONBOARDING_TEMPLATES: Record<TemplateId, OnboardingTemplate> = {
+  standard: { id: 'standard', version: 3, tasks: BASE_TASKS },
+  engineering: { id: 'engineering', version: 2, tasks: [...BASE_TASKS, { id: 'code_access', owner: 'it' }] },
+  retail: { id: 'retail', version: 1, tasks: [...BASE_TASKS, { id: 'store_safety', owner: 'employee' }] },
+  finance: { id: 'finance', version: 1, tasks: [...BASE_TASKS, { id: 'finance_controls', owner: 'employee' }] },
 }
 
 // ─────────────────────────────────────────────────────────────

@@ -202,6 +202,15 @@ export function Avatar({ name, size = 'md', tone = 'person' }: { name: string; s
 }
 
 /** Plain-text co-brand mark. No Pebl logo assets. */
+/** Marks a future concept (M4 to M6): shown to explain direction, not part of the MVP. */
+export function FutureTag({ release, className = '' }: { release?: string; className?: string }) {
+  return (
+    <span className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-sky-50 px-1.5 py-0.5 align-middle text-xs font-medium text-sky-800 ring-1 ring-inset ring-sky-200 ${className}`}>
+      {release ? t('release.futureIn', { release }) : t('release.future')}
+    </span>
+  )
+}
+
 export function PoweredByPebl({ className = '' }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-1 whitespace-nowrap text-xs text-slate-600 ${className}`}>

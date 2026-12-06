@@ -1,3 +1,4 @@
+import { featureOn } from '../../config/flags'
 import { useMemo, useState } from 'react'
 import { useStore } from '../../app/store'
 import { Icon } from '../../components/Icon'
@@ -37,7 +38,7 @@ export function PeoplePage() {
         }
       />
 
-      {state.flags.contractor_conversion && (
+      {featureOn(state, 'contractor_conversion') && (
         <div className="mb-6 flex items-center justify-between gap-4 rounded-theme border border-amber-200 bg-amber-50 p-4">
           <div className="flex items-start gap-3">
             <Icon name="shield" className="mt-0.5 h-5 w-5 shrink-0 text-amber-800" />

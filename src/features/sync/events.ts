@@ -7,7 +7,7 @@
  * - Retrying is safe to repeat: each event has a stable id, so a duplicate changes nothing.
  */
 import type { TimeOffRequest } from '../timeoff/requests'
-import { EMPLOYEE_TASKS } from '../employee/tasks'
+import { companyTasks, taskLabel } from '../employee/tasks'
 import { statusLabel, type Hire, type HireStatus } from '../tracker/status'
 import { t, tp, type Vars } from '../../i18n'
 import type { MessageKey } from '../../i18n/en'
@@ -17,7 +17,15 @@ export type SyncEventStatus = 'delivered' | 'failed' | 'queued'
 export interface SyncEvent {
   id: string
   /** Technical name, shown small for engineers. */
-  name: 'hire.submitted' | 'hire.status_changed' | 'onboarding.task_completed' | 'time_off.requested' | 'time_off.approved' | 'time_off.declined'
+  name:
+    | 'hire.submitted'
+    | 'hire.status_changed'
+    | 'onboarding.task_completed'
+    | 'onboarding.company_task_completed'
+    | 'time_off.requested'
+    | 'time_off.approved'
+    | 'time_off.declined'
+    | 'time_off.payroll_confirmed'
   /** Plain-language description, what Priya reads: a dictionary key, shown in the current language (eventLabel). */
   text: { key: MessageKey; vars?: Vars; taskId?: string }
   at: string
@@ -44,10 +52,10 @@ const PLAIN: HireStatus[] = ['submitted', 'in_review', 'contract_ready', 'approv
 /** The event's sentence in the current language. */
 export function eventLabel(e: SyncEvent): string {
   const vars: Vars = { ...e.text.vars }
-  if (e.text.taskId) vars.task = EMPLOYEE_TASKS.find((x) => x.id === e.text.taskId)?.label ?? e.text.taskId
+  if (e.text.taskId) vars.task = taskLabel(e.text.taskId)
   if (e.text.key === 'sync.statusFallback' && e.hireTo) vars.status = statusLabel(e.hireTo, String(vars.name))
   if (typeof vars.days === 'number') vars.days = tp('common.days', vars.days)
-  if (e.text.key === 'sync.requested' || e.text.key === 'sync.approved' || e.text.key === 'sync.declined')
+  if (e.text.key === 'sync.requested' || e.text.key === 'sync.approved' || e.text.key === 'sync.declined' || e.text.key === 'sync.payrollConfirmed')
     vars.name = vars.name === '' ? t('sync.employee') : vars.name
   return t(e.text.key, vars)
 }
@@ -69,6 +77,13 @@ export function recordSync<S extends Snapshot>(prev: S, next: S): S {
     const newTasks = b.tasksDone.filter((t) => !a.tasksDone.includes(t))
     for (const id of newTasks) {
       drafts.push({ name: 'onboarding.task_completed', text: { key: 'sync.taskDone', vars: { name: b.firstName }, taskId: id } })
+    }
+    // Company tasks the employee finishes in her (Pebl) view reach HRConnect as events too.
+    // Manager and IT tasks are marked done in HRConnect itself, so there's nothing to deliver.
+    const owners = new Map(companyTasks(b.companyTemplate).map((x) => [x.id, x.owner]))
+    for (const id of b.companyTasksDone.filter((x) => !a.companyTasksDone.includes(x))) {
+      if (owners.get(id) !== 'employee') continue
+      drafts.push({ name: 'onboarding.company_task_completed', text: { key: 'sync.taskDone', vars: { name: b.firstName }, taskId: id } })
     }
     if (a.status !== b.status && b.status !== 'draft') {
       drafts.push({
@@ -92,6 +107,8 @@ export function recordSync<S extends Snapshot>(prev: S, next: S): S {
         text: { key: r.status === 'approved' ? 'sync.approved' : 'sync.declined', vars: { name: who, days: r.days } },
         requestId: r.id,
       })
+    else if (!before.payrollConfirmedAt && r.payrollConfirmedAt)
+      drafts.push({ name: 'time_off.payroll_confirmed', text: { key: 'sync.payrollConfirmed', vars: { name: who, days: r.days } }, requestId: r.id })
   }
 
   if (drafts.length === 0) return next
@@ -134,16 +151,25 @@ export function firstUndelivered(sync: SyncState): SyncEvent | undefined {
 }
 
 /**
- * The hire as HRConnect knows it: the last status Pebl delivered.
- * While a status event is stuck, HRConnect keeps showing the status before it.
+ * The hire as HRConnect knows it: the last status and task completions Pebl delivered.
+ * While an event is stuck, HRConnect keeps showing what was last confirmed before it.
  */
 export function confirmedHire(hire: Hire | null, sync: SyncState): Hire | null {
   if (!hire) return hire
-  const stuck = sync.events.find((e) => e.status !== 'delivered' && e.hireFrom)
-  if (!stuck?.hireFrom) return hire
+  const pending = sync.events.filter((e) => e.status !== 'delivered')
+  if (pending.length === 0) return hire
+  // Task completions not yet delivered stay "not done" in HRConnect.
+  const undeliveredTasks = new Set(pending.filter((e) => e.name.startsWith('onboarding.')).map((e) => e.text.taskId))
+  const tasks = {
+    tasksDone: hire.tasksDone.filter((x) => !undeliveredTasks.has(x)),
+    companyTasksDone: hire.companyTasksDone.filter((x) => !undeliveredTasks.has(x)),
+  }
+  const stuck = pending.find((e) => e.hireFrom)
+  if (!stuck?.hireFrom) return { ...hire, ...tasks }
   const cut = hire.history.findIndex((h, i) => h.status === stuck.hireTo && i > 0 && hire.history[i - 1].status === stuck.hireFrom)
   return {
     ...hire,
+    ...tasks,
     status: stuck.hireFrom,
     history: cut > 0 ? hire.history.slice(0, cut) : hire.history,
   }

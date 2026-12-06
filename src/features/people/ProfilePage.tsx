@@ -1,3 +1,4 @@
+import { featureOn } from '../../config/flags'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useStore } from '../../app/store'
@@ -37,7 +38,7 @@ export function ProfilePage() {
 
   const isEor = person.employment === 'eor'
   // The configuration thesis in one line: the Time off tab exists for EOR employees only when the flag is on.
-  const showTimeOff = !isEor || state.flags.time_off_sync
+  const showTimeOff = !isEor || featureOn(state, 'time_off_sync')
   const tabs: { id: Tab; label: string }[] = [
     { id: 'overview', label: t('profile.tab.overview') },
     { id: 'job', label: t('profile.tab.job') },
@@ -129,7 +130,7 @@ function Overview({ person }: { person: Person }) {
               </div>
             </div>
           </div>
-          {!state.flags.time_off_sync && (
+          {!featureOn(state, 'time_off_sync') && (
             <p className="flex items-start gap-2 rounded-theme bg-slate-50 p-3 text-xs text-slate-600">
               <Icon name="info" className="h-4 w-4 shrink-0" />
               {t('profile.timeOffByPebl', { name: person.name.split(' ')[0] })}

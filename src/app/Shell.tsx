@@ -1,3 +1,4 @@
+import { featureOn } from '../config/flags'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { HRConnectLogo } from '../components/Brand'
 import { Icon, type IconName } from '../components/Icon'
@@ -98,7 +99,7 @@ export function Shell() {
         </nav>
 
         <div className="mx-6 mb-5 space-y-1 text-xs text-slate-600">
-          {state.flags.eor_hiring && (
+          {featureOn(state, 'eor_hiring') && (
             <p>
               {tr('shell.internationalBy', { pebl: <span className="font-semibold text-slate-900">Pebl</span> })}
             </p>

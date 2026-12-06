@@ -9,11 +9,18 @@ import { findPerson, specialist } from '../../data/people'
 import { addBusinessDays, formatDate } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
 import { hasReached, statusLabel, type Hire } from '../tracker/status'
-import { EMPLOYEE_TASKS, TASK_COUNT, tasksLeft, type EmployeeTask } from './tasks'
+import { companyTasks, EMPLOYEE_TASKS, ownerLabel, TASK_COUNT, tasksLeft, templateName, type CompanyTask, type EmployeeTask } from './tasks'
 import { TimeOffSection } from './TimeOffSection'
 import { intlLocale, t, tp } from '../../i18n'
+import type { MessageKey } from '../../i18n/en'
 
-type Screen = { name: 'home' } | { name: 'contract' } | { name: 'fullContract' } | { name: 'task'; task: EmployeeTask } | { name: 'timeoff' }
+type Screen =
+  | { name: 'home' }
+  | { name: 'contract' }
+  | { name: 'fullContract' }
+  | { name: 'task'; task: EmployeeTask }
+  | { name: 'companyTask'; task: CompanyTask }
+  | { name: 'timeoff' }
 
 const sensitiveNote = () => t('phone.sensitive')
 
@@ -40,6 +47,8 @@ export function Phone() {
       return <FullContract hire={hire} onBack={() => setScreen({ name: 'contract' })} />
     case 'task':
       return <TaskForm task={screen.task} onBack={home} />
+    case 'companyTask':
+      return <CompanyTaskScreen task={screen.task} onBack={home} />
     case 'timeoff':
       return <TimeOffSection hire={hire} onBack={home} />
     default:
@@ -136,7 +145,10 @@ function HomeScreen({ hire, go }: { hire: Hire; go: (s: Screen) => void }) {
 
       <section className="rounded-2xl border border-slate-200 p-4">
         <div className="flex items-center justify-between">
-          <h3 className="font-semibold text-slate-900">{left === 0 ? t('phone.readyDayOne') : t('phone.beforeDayOne')}</h3>
+          <div>
+            <h3 className="font-semibold text-slate-900">{left === 0 ? t('phone.readyDayOne') : t('phone.beforeDayOne')}</h3>
+            <p className="text-xs text-slate-500">{t('phone.employmentTrack')}</p>
+          </div>
           <span className="text-sm text-slate-600">
             {t('phone.doneOf', { done, total: TASK_COUNT })}
           </span>
@@ -186,6 +198,8 @@ function HomeScreen({ hire, go }: { hire: Hire; go: (s: Screen) => void }) {
           {sensitiveNote()}
         </p>
       </section>
+
+      <CompanyChecklist hire={hire} go={go} />
 
       {signed && (
         <button
@@ -413,5 +427,88 @@ function TaskForm({ task, onBack }: { task: EmployeeTask; onBack: () => void }) 
         {t('common.save')}
       </button>
     </form>
+  )
+}
+
+// ── Company onboarding (Northwind's template) ────────────────
+
+/** Northwind's own checklist. Separate from employment: it never changes her contract, pay or start. */
+function CompanyChecklist({ hire, go }: { hire: Hire; go: (s: Screen) => void }) {
+  const signed = hasReached(hire, 'signed')
+  const tasks = companyTasks(hire.companyTemplate)
+  const done = tasks.filter((x) => hire.companyTasksDone.includes(x.id)).length
+  const manager = findPerson(hire.managerId)?.name.split(' ')[0] ?? ''
+  return (
+    <section className="rounded-2xl border border-slate-200 p-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="font-semibold text-slate-900">{t('phone.fromCompany', { company: company.name })}</h3>
+          <p className="text-xs text-slate-500">{t('phone.templateLine', { name: templateName(hire.companyTemplate.id), version: hire.companyTemplate.version })}</p>
+        </div>
+        <span className="text-sm text-slate-600">{t('phone.doneOf', { done, total: tasks.length })}</span>
+      </div>
+      <ul className="mt-2 space-y-1">
+        {tasks.map((task) => {
+          const isDone = hire.companyTasksDone.includes(task.id)
+          const mine = task.owner === 'employee'
+          return (
+            <li key={task.id}>
+              <button
+                type="button"
+                disabled={!signed || isDone || !mine}
+                onClick={() => go({ name: 'companyTask', task })}
+                className="flex min-h-[48px] w-full cursor-pointer items-center gap-3 rounded-xl px-1 text-left hover:bg-slate-50 disabled:cursor-default disabled:hover:bg-transparent"
+              >
+                <span
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${isDone ? 'bg-brand-600 text-white' : 'border-2 border-slate-300'}`}
+                  aria-hidden
+                >
+                  {isDone && <Icon name="check" className="h-3.5 w-3.5" />}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className={`block text-sm font-medium ${isDone ? 'text-slate-500 line-through' : 'text-slate-900'}`}>
+                    {task.label}
+                    <span className="sr-only">{isDone ? t('phone.srDone') : t('phone.srTodo')}</span>
+                  </span>
+                  <span className="block text-xs text-slate-600">
+                    {!signed ? t('phone.afterSign') : mine ? task.detail : t('phone.setUpBy', { owner: ownerLabel(task.owner, hire.firstName, manager) })}
+                  </span>
+                </span>
+                {signed && !isDone && mine && <Icon name="chevronRight" className="h-4 w-4 text-slate-400" />}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      <p className="mt-3 flex items-start gap-1.5 text-xs text-slate-500">
+        <Icon name="info" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+        {t('phone.companyNote', { company: company.name })}
+      </p>
+    </section>
+  )
+}
+
+function CompanyTaskScreen({ task, onBack }: { task: CompanyTask; onBack: () => void }) {
+  const { dispatch } = useStore()
+  const toast = useToast()
+  return (
+    <div className="px-5 pb-8 pt-3">
+      <BackButton onClick={onBack} />
+      <div className="text-xs font-medium text-brand-700">{t('phone.fromCompany', { company: company.name })}</div>
+      <h2 className="mt-1 text-xl font-semibold text-slate-900">{task.label}</h2>
+      <p className="mt-1 text-sm text-slate-600">{task.detail}</p>
+      <p className="mt-4 rounded-xl bg-slate-50 p-3 text-xs text-slate-700">{t(`ctask.${task.id}.body` as MessageKey)}</p>
+      <button
+        type="button"
+        onClick={() => {
+          dispatch({ type: 'completeCompanyTask', id: task.id })
+          toast(t('task.done', { task: task.label }))
+          onBack()
+        }}
+        className={`mt-5 ${primaryBtn}`}
+      >
+        {t('phone.markDone')}
+      </button>
+    </div>
   )
 }

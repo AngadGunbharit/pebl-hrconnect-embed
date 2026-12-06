@@ -32,6 +32,15 @@ const draftAction = (): Action => {
   }
 }
 
+/** Priya shares the Portugal estimate with Dana: a snapshot of the numbers at that moment. */
+const shareAction = (): Action => ({
+  type: 'shareEstimate',
+  personId: 'dana-lee',
+  country: candidate.country,
+  salary: candidate.salary,
+  includePopularBenefit: false,
+})
+
 function replay(actions: Action[]): DemoState {
   return actions.reduce(reducer, { ...initialState, flags: { ...initialState.flags } })
 }
@@ -39,7 +48,7 @@ function replay(actions: Action[]): DemoState {
 /** Draft → approved by the chain → advanced until it reaches `status`. Deposit paid along the way. */
 function hireAt(status: HireStatus, extra: Action[] = []): DemoState {
   let state = replay([
-    { type: 'shareEstimate', personId: 'dana-lee' },
+    shareAction(),
     draftAction(),
     { type: 'activate', payDepositNow: false },
     { type: 'approve', personId: 'dana-lee' },
@@ -60,16 +69,16 @@ export const DEMO_STEPS: DemoStep[] = ([
   { n: 1, path: '/', build: () => replay([]) },
   { n: 2, path: '/people/new?country=PT', build: () => replay([]) },
   { n: 3, path: '/quote/PT', build: () => replay([]) },
-  { n: 4, path: '/hire/PT', build: () => replay([{ type: 'shareEstimate', personId: 'dana-lee' }]) },
+  { n: 4, path: '/hire/PT', build: () => replay([shareAction()]) },
   {
     n: 5,
     path: '/hire/activate',
-    build: () => replay([{ type: 'shareEstimate', personId: 'dana-lee' }, draftAction()]),
+    build: () => replay([shareAction(), draftAction()]),
   },
   {
     n: 6,
     path: '/hire/approval',
-    build: () => replay([{ type: 'shareEstimate', personId: 'dana-lee' }, draftAction(), { type: 'activate', payDepositNow: false }]),
+    build: () => replay([shareAction(), draftAction(), { type: 'activate', payDepositNow: false }]),
   },
   { n: 7, path: '/hiring?hire=current', build: () => hireAt('in_review') },
   { n: 8, path: '/employee', build: () => hireAt('sent_to_employee') },

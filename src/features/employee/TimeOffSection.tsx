@@ -1,3 +1,4 @@
+import { featureOn } from '../../config/flags'
 import { useState } from 'react'
 import { useStore } from '../../app/store'
 import { Icon } from '../../components/Icon'
@@ -47,7 +48,7 @@ export function TimeOffSection({ hire, onBack }: { hire: Hire; onBack: () => voi
           e.preventDefault()
           if (error) return
           dispatch({ type: 'requestTimeOff', from, to })
-          toast(state.flags.time_off_sync ? t('to.sentHr', { name: manager.name }) : t('to.emailed', { name: manager.name }))
+          toast(featureOn(state, 'time_off_sync') ? t('to.sentHr', { name: manager.name }) : t('to.emailed', { name: manager.name }))
         }}
       >
         <h3 className="font-semibold text-slate-900">{t('to.request')}</h3>
@@ -131,7 +132,9 @@ function RequestRow({ r }: { r: TimeOffRequest }) {
   const manager = findPerson(r.approverId)!
   const label =
     r.status === 'approved'
-      ? t('to.approved')
+      ? r.payrollConfirmedAt
+        ? t('to.confirmed')
+        : t('to.approvedAwaitingPayroll', { name: manager.name.split(' ')[0] })
       : r.status === 'declined'
         ? t('to.declined')
         : t(r.channel === 'email' ? 'to.emailedTo' : 'to.waitingOn', { name: manager.name.split(' ')[0] })
@@ -148,7 +151,7 @@ function RequestRow({ r }: { r: TimeOffRequest }) {
         </div>
         <span
           className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
-            r.status === 'approved' ? 'bg-emerald-50 text-emerald-800' : r.status === 'declined' ? 'bg-slate-100 text-slate-700' : 'bg-amber-50 text-amber-900'
+            r.status === 'approved' && r.payrollConfirmedAt ? 'bg-emerald-50 text-emerald-800' : r.status === 'approved' ? 'bg-sky-50 text-sky-900' : r.status === 'declined' ? 'bg-slate-100 text-slate-700' : 'bg-amber-50 text-amber-900'
           }`}
         >
           {label}

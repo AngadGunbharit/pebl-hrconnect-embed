@@ -22,6 +22,8 @@ export interface FeasibilityInputs {
   /** The date the customer hopes for, e.g. the CEO's March 1. */
   requestedStart?: string
   firstName?: string
+  /** Market intelligence (future concept, M4). Off in the MVP: no pay benchmark is applied. */
+  marketInsights?: boolean
 }
 
 export interface Feasibility {
@@ -94,7 +96,7 @@ export function assessFeasibility(country: CountryCode, inputs: FeasibilityInput
           },
     )
   }
-  if (c.market && inputs.salary && inputs.salary < c.market.median * (1 - BELOW_MEDIAN_THRESHOLD)) {
+  if (inputs.marketInsights && c.market && inputs.salary && inputs.salary < c.market.median * (1 - BELOW_MEDIAN_THRESHOLD)) {
     const pct = Math.round(((c.market.median - inputs.salary) / c.market.median) * 100)
     conditions.push({
       issue: t('feas.payIssue', { amount: formatMoney(inputs.salary, c.currency), pct, city: c.market.city, median: formatMoney(c.market.median, c.currency) }),

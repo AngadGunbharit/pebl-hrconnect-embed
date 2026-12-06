@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore } from '../../app/store'
 import { Icon, type IconName } from '../../components/Icon'
-import { EstimateTag } from '../../components/ui'
+import { EstimateTag, FutureTag } from '../../components/ui'
 import { computeAlerts, type Alert } from './alerts'
 import { t } from '../../i18n'
 import type { MessageKey } from '../../i18n/en'
@@ -26,7 +26,9 @@ export function AlertList({ alerts, onNavigate }: { alerts: Alert[]; onNavigate?
           <li key={a.id} className="flex gap-3 py-3">
             <Icon name={tone.icon} className={`mt-0.5 h-5 w-5 shrink-0 ${tone.color}`} label={t(tone.label)} />
             <div className="min-w-0 flex-1 text-sm">
-              <div className="font-semibold text-slate-900">{a.title}</div>
+              <div className="font-semibold text-slate-900">
+                {a.title} {a.kind === 'insight' && <FutureTag />}
+              </div>
               <p className="mt-0.5 text-slate-700">
                 {a.detail} {a.hasMoney && <EstimateTag />}
               </p>

@@ -2,6 +2,7 @@
  * Contractor conversion (behind the contractor_conversion flag).
  * Answer first: misclassification risk and the cost to convert, before any commitment.
  */
+import { featureOn } from '../../config/flags'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore } from '../../app/store'
@@ -33,7 +34,7 @@ function conversionNumbers(k: Contractor, now: string) {
 export function ContractorsPage() {
   const { state } = useStore()
 
-  if (!state.flags.contractor_conversion) {
+  if (!featureOn(state, 'contractor_conversion')) {
     return (
       <>
         <PageHeader title={t('ctr.title')} />

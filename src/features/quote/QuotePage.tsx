@@ -1,15 +1,15 @@
 import { useState } from 'react'
 import { Navigate, useParams, useSearchParams } from 'react-router-dom'
-import { useStore } from '../../app/store'
+import { useFlags, useStore } from '../../app/store'
 import { Icon } from '../../components/Icon'
 import { CostBreakdown, PeblFrame, SpecialistButton } from '../../components/pebl'
 import { SelectField, TextField } from '../../components/form'
-import { Button, ButtonLink, Card, EstimateTag } from '../../components/ui'
+import { Button, ButtonLink, Card, EstimateTag, FutureTag } from '../../components/ui'
 import { countryConfig, type CountryCode } from '../../config/flags'
 import { hasEntity } from '../../data/company'
 import { countries } from '../../data/countries'
-import { candidate } from '../../data/people'
-import { formatDate } from '../../lib/dates'
+import { candidate, findPerson } from '../../data/people'
+import { formatDate, formatTime } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
 import { assessFeasibility, SPONSORSHIP_WEEKS } from './feasibility'
 import { FeasibilityCard, formatEarliest } from './FeasibilityCard'
@@ -20,6 +20,7 @@ export function QuotePage() {
   const { country: param } = useParams()
   const code = param?.toUpperCase() as CountryCode
   const { state } = useStore()
+  const insights = useFlags().market_insights
   const c = countries[code]
   const config = countryConfig[code]
   const [salary, setSalary] = useState<number>(code === candidate.country ? candidate.salary : c?.market?.median ?? 50_000)
@@ -40,6 +41,7 @@ export function QuotePage() {
     rightToWork,
     requestedStart: requested,
     firstName: candidate.firstName,
+    marketInsights: insights,
   })
   const sponsor = rightToWork === 'sponsor'
 
@@ -65,9 +67,11 @@ export function QuotePage() {
                 prefix={c.currency === 'EUR' ? '€' : undefined}
                 suffix={t('hire.perYearSuffix', { currency: c.currency })}
                 hint={
-                  <>
-                    {t('quote.marketMedian', { amount: formatMoney(market.median, c.currency) })} <EstimateTag className="ml-1" />
-                  </>
+                  insights ? (
+                    <>
+                      {t('quote.marketMedian', { amount: formatMoney(market.median, c.currency) })} <EstimateTag className="ml-1" /> <FutureTag release="M4" />
+                    </>
+                  ) : undefined
                 }
               />
             </div>
@@ -97,7 +101,7 @@ export function QuotePage() {
                 />
                 <span>
                   {t('quote.addBenefit', { benefit: c.popularBenefit.label.toLocaleLowerCase(intlLocale()), amount: formatMoney(c.popularBenefit.monthly, c.currency) })}{' '}
-                  <span className="text-slate-500">{t('quote.adoptionOffer', { adoption: c.popularBenefit.adoption })}</span>
+                  {insights && <span className="text-slate-500">{t('quote.adoptionOffer', { adoption: c.popularBenefit.adoption })}</span>}
                 </span>
               </label>
             )}
@@ -143,19 +147,24 @@ export function QuotePage() {
               <p className="mt-3 text-xs text-slate-500">{t('quote.notLegal')}</p>
             </Card>
 
-            <Card className="border-brand-200 bg-brand-50 p-5">
-              <div className="flex items-center gap-2 text-sm font-semibold text-brand-900">
-                <Icon name="lightbulb" className="h-4 w-4" /> {t('quote.similar')}
-              </div>
-              <p className="mt-2 text-sm text-slate-800">{c.recommendation}</p>
-            </Card>
+            {insights && (
+              <Card className="border-brand-200 bg-brand-50 p-5">
+                <div className="flex items-center gap-2 text-sm font-semibold text-brand-900">
+                  <Icon name="lightbulb" className="h-4 w-4" /> {t('quote.similar')} <FutureTag release="M4" />
+                </div>
+                <p className="mt-2 text-sm text-slate-800">{c.recommendation}</p>
+              </Card>
+            )}
           </div>
         </div>
 
         <div className="mt-8 flex items-center justify-between border-t border-slate-200 pt-6">
-          <Button variant="secondary" icon="share" onClick={() => setSharing(true)}>
-            {state.estimateSharedWith ? t('quote.shared') : t('quote.share')}
-          </Button>
+          <div className="flex items-center gap-3">
+            <Button variant="secondary" icon="share" onClick={() => setSharing(true)}>
+              {state.sharedEstimate ? t('quote.shared') : t('quote.share')}
+            </Button>
+            {state.sharedEstimate && <SharedSnapshot />}
+          </div>
           <ButtonLink to={`/hire/${code}?salary=${salary}${benefit ? '&benefit=1' : ''}${rightToWork !== 'citizen' ? `&rtw=${rightToWork}` : ''}`} iconRight="arrowRight">
             {t('quote.start')}
           </ButtonLink>
@@ -166,5 +175,23 @@ export function QuotePage() {
         <ShareEstimateModal country={code} salary={salary} includePopularBenefit={benefit} onClose={() => setSharing(false)} />
       )}
     </>
+  )
+}
+
+/** What Finance received: the snapshot as quoted, even if the salary here changes afterwards. */
+function SharedSnapshot() {
+  const { state } = useStore()
+  const q = state.sharedEstimate!
+  const who = findPerson(q.sharedWith)?.name.split(' ')[0] ?? ''
+  return (
+    <span className="text-xs text-slate-600">
+      {t('quote.snapshot', {
+        name: who,
+        monthly: formatMoney(q.monthlyTotal, q.currency),
+        salary: formatMoney(q.salary, q.currency),
+        time: formatTime(q.sharedAt),
+      })}{' '}
+      <EstimateTag />
+    </span>
   )
 }

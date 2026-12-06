@@ -6,7 +6,8 @@ import { nativeHires } from '../../data/hires'
 import { formatShortDate } from '../../lib/dates'
 import { HireSyncLine, useHrHire } from '../sync/SyncStatus'
 import { HireDrawer, NativeHireDrawer } from './HireDrawer'
-import { hireName, startDateRisk, statusLabel, waitingOn, type Owner } from './status'
+import { hasReached, hireName, startDateRisk, statusLabel, waitingOn, type Owner } from './status'
+import { readiness } from '../employee/tasks'
 import { t } from '../../i18n'
 
 
@@ -63,6 +64,14 @@ export function TrackerPage() {
                 waiting={waitingOn(hire)}
                 risk={startDateRisk(hire, state.now)}
                 sync={<HireSyncLine />}
+                note={
+                  hasReached(hire, 'signed')
+                    ? (() => {
+                        const r = readiness({ ...hire, signed: true }).operational
+                        return t('tracker.companyTasks', { done: r.done, total: r.total })
+                      })()
+                    : undefined
+                }
               />
             )}
             {nativeHires.map((h) => (
@@ -100,6 +109,8 @@ function Row(props: {
   waiting: { owner: Owner; text: string }
   risk: { atRisk: boolean; label: string }
   sync?: React.ReactNode
+  /** Operational readiness, shown apart from the employment status. */
+  note?: string
 }) {
   return (
     <tr className="cursor-pointer hover:bg-slate-50" onClick={props.onOpen}>
@@ -132,6 +143,7 @@ function Row(props: {
       <td className="px-4 py-4">
         <Badge>{props.status}</Badge>
         {props.sync}
+        {props.note && <div className="mt-1 whitespace-nowrap text-xs text-slate-500">{props.note}</div>}
       </td>
       <td className="px-4 py-4">
         <Badge tone={ownerTone[props.waiting.owner]}>{props.waiting.text}</Badge>

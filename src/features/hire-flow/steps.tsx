@@ -1,7 +1,7 @@
 import { useFlags, useStore } from '../../app/store'
 import { Icon } from '../../components/Icon'
 import { SelectField, TextField } from '../../components/form'
-import { Button, Callout, EstimateTag } from '../../components/ui'
+import { Button, Callout, EstimateTag, FutureTag } from '../../components/ui'
 import { countryConfig, customer, type CountryCode, type FieldSchema } from '../../config/flags'
 import { company } from '../../data/company'
 import { countries } from '../../data/countries'
@@ -102,11 +102,15 @@ export function CompensationStep({ form, update, errors, country }: StepProps) {
         onChange={(e) => update({ salary: Number(e.target.value) })}
       />
 
-      {flags.consultant_alerts && market && !errors.salary && vsMedian <= -5 && (
+      {flags.market_insights && market && !errors.salary && vsMedian <= -5 && (
         <Callout
           tone="warning"
           icon="lightbulb"
-          title={t('hire.belowMedianTitle', { pct: Math.abs(vsMedian), city: market.city })}
+          title={
+            <>
+              {t('hire.belowMedianTitle', { pct: Math.abs(vsMedian), city: market.city })} <FutureTag release="M4" />
+            </>
+          }
           action={
             <Button variant="secondary" onClick={() => update({ salary: suggested })}>
               {t('hire.useAmount', { amount: formatMoney(suggested, c.currency) })}
@@ -138,7 +142,7 @@ export function CompensationStep({ form, update, errors, country }: StepProps) {
                 · {t('hire.aMonth', { amount: formatMoney(c.popularBenefit.monthly, c.currency) })} <EstimateTag />
               </span>
               <span className="mt-0.5 block text-slate-600">
-                {flags.consultant_alerts ? t('hire.recommendedAdoption', { adoption: c.popularBenefit.adoption }) : t('hire.optional')}
+                {flags.market_insights ? t('hire.recommendedAdoption', { adoption: c.popularBenefit.adoption }) : t('hire.optional')}
               </span>
             </span>
           </label>
@@ -228,6 +232,7 @@ export function ReviewStep({
   update: (patch: Partial<HireForm>) => void
 }) {
   const { state } = useStore()
+  const flags = useFlags()
   const f = assessFeasibility(country, {
     now: state.now,
     salary: form.salary,
@@ -236,6 +241,7 @@ export function ReviewStep({
     rightToWork: String(form.terms.rightToWork ?? ''),
     requestedStart: form.startDate,
     firstName: form.firstName,
+    marketInsights: flags.market_insights,
   })
   const startTooSoon = f.meetsRequest === false
   const cfg = countryConfig[country]

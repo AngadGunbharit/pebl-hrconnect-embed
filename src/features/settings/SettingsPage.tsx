@@ -1,13 +1,15 @@
 import { useStore } from '../../app/store'
 import { Icon } from '../../components/Icon'
 import { useToast } from '../../components/Toast'
-import { Badge, Card, PageHeader, Toggle } from '../../components/ui'
-import { countryConfig, customer, FLAG_META, partner, type FlagKey } from '../../config/flags'
+import { Badge, Card, FutureTag, PageHeader, Toggle } from '../../components/ui'
+import { countryConfig, customer, FLAG_META, ONBOARDING_TEMPLATES, partner, releaseIncludes, type FlagKey, type TemplateId } from '../../config/flags'
+import { companyTasks, EMPLOYEE_TASKS, pinTemplate, templateName } from '../employee/tasks'
 import { countries } from '../../data/countries'
 import { findPerson } from '../../data/people'
 import { formatMoney } from '../../lib/money'
 import { IntegrationsCard } from './IntegrationsCard'
 import { countryName, t, tp } from '../../i18n'
+import type { MessageKey } from '../../i18n/en'
 
 export function SettingsPage() {
   return (
@@ -16,6 +18,7 @@ export function SettingsPage() {
       <div className="space-y-6">
         <Callout />
         <Entitlements />
+        <OnboardingTemplates />
         <IntegrationsCard />
         <div className="grid grid-cols-2 gap-6">
           <ApprovalRules />
@@ -38,30 +41,37 @@ function Callout() {
   )
 }
 
-/** Shared with the demo drawer. */
-export function FlagToggles({ dense = false }: { dense?: boolean }) {
+/** Shared with the demo drawer. `group` picks MVP features or future concepts. */
+export function FlagToggles({ dense = false, group }: { dense?: boolean; group?: 'mvp' | 'concept' }) {
   const { state, dispatch } = useStore()
   const toast = useToast()
-  const keys = Object.keys(FLAG_META) as FlagKey[]
+  const keys = (Object.keys(FLAG_META) as FlagKey[]).filter((k) => !group || FLAG_META[k].concept === (group === 'concept'))
   return (
     <ul className="divide-y divide-slate-100">
       {keys.map((key) => {
         const meta = FLAG_META[key]
-        const licensed = partner.enabledModules.includes(key as never) || key === 'consultant_alerts'
+        const licensed = partner.enabledModules.includes(key)
+        // A future concept is offered only when the presenter shows its release. Separate from the customer's flag.
+        const inRelease = releaseIncludes(state.release, meta.release)
         return (
           <li key={key} className={`flex items-center justify-between gap-4 ${dense ? 'py-2.5' : 'py-4'}`}>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className={`font-medium text-slate-900 ${dense ? 'text-sm' : ''}`}>{meta.label}</span>
                 {!dense && <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600">{key}</code>}
+                {key === 'time_off_sync' && <Badge tone="brand">{t('settings.rollout')}</Badge>}
+                {meta.concept && <FutureTag release={meta.release} />}
                 {!meta.available && <Badge>{t('settings.comingNext')}</Badge>}
               </div>
               {!dense && <p className="mt-0.5 text-sm text-slate-600">{meta.description}</p>}
+              {!dense && meta.concept && meta.available && !inRelease && (
+                <p className="mt-0.5 text-xs text-slate-500">{t('settings.notInRelease', { release: meta.release })}</p>
+              )}
             </div>
             <Toggle
               label={meta.label}
-              checked={state.flags[key]}
-              disabled={!meta.available || !licensed}
+              checked={state.flags[key] && inRelease}
+              disabled={!meta.available || !licensed || !inRelease}
               onChange={(value) => {
                 dispatch({ type: 'setFlag', key, value })
                 if (!dense) toast(t(value ? 'settings.turnedOn' : 'settings.turnedOff', { name: meta.label }))
@@ -81,7 +91,74 @@ function Entitlements() {
         <h2 className="text-lg font-semibold text-slate-900">{t('settings.entitlements')}</h2>
         <span className="text-sm text-slate-600">{t('settings.setByYou')}</span>
       </div>
-      <FlagToggles />
+      <FlagToggles group="mvp" />
+      <div className="mt-4 border-t border-slate-200 pt-4">
+        <h3 className="text-sm font-semibold text-slate-900">{t('settings.concepts')}</h3>
+        <p className="mt-0.5 text-sm text-slate-600">{t('settings.conceptsBody')}</p>
+        <FlagToggles group="concept" />
+      </div>
+    </Card>
+  )
+}
+
+/** The customer's versioned onboarding checklist. Runs beside Pebl's employment tasks, never instead of them. */
+function OnboardingTemplates() {
+  const { state, dispatch } = useStore()
+  const toast = useToast()
+  const current = state.onboardingTemplate
+  const tasks = companyTasks(pinTemplate(current))
+  return (
+    <Card className="p-6">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="text-lg font-semibold text-slate-900">{t('settings.onboarding')}</h2>
+          <p className="mt-1 text-sm text-slate-600">{t('settings.onboardingBody')}</p>
+        </div>
+        <span className="shrink-0 text-sm text-slate-600">{t('settings.setByYou')}</span>
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-6">
+        <div>
+          <label htmlFor="template" className="block text-sm font-medium text-slate-800">
+            {t('settings.template')}
+          </label>
+          <select
+            id="template"
+            value={current}
+            onChange={(e) => {
+              const id = e.target.value as TemplateId
+              dispatch({ type: 'setOnboardingTemplate', template: id })
+              toast(t('settings.templateSet', { name: templateName(id), version: ONBOARDING_TEMPLATES[id].version }))
+            }}
+            className="mt-1.5 block min-h-[40px] w-full cursor-pointer rounded-theme border border-slate-300 bg-surface px-3 text-sm"
+          >
+            {(Object.keys(ONBOARDING_TEMPLATES) as TemplateId[]).map((id) => (
+              <option key={id} value={id}>
+                {t('settings.templateOption', { name: templateName(id), version: ONBOARDING_TEMPLATES[id].version })}
+              </option>
+            ))}
+          </select>
+          <ul className="mt-3 space-y-1.5 text-sm text-slate-700">
+            {tasks.map((x) => (
+              <li key={x.id} className="flex items-center justify-between gap-2">
+                <span>{x.label}</span>
+                <span className="text-xs text-slate-500">{t(`ctask.ownerRole.${x.owner}` as MessageKey)}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-xs text-slate-500">{t('settings.templateRepin')}</p>
+        </div>
+        <div className="rounded-theme bg-slate-50 p-4 text-sm">
+          <div className="flex items-center gap-2 font-medium text-slate-900">
+            <Icon name="lock" className="h-4 w-4 text-slate-600" /> {t('settings.statutory')}
+          </div>
+          <ul className="mt-2 space-y-1 text-slate-700">
+            {EMPLOYEE_TASKS.map((x) => (
+              <li key={x.id}>{x.label}</li>
+            ))}
+          </ul>
+          <p className="mt-3 text-xs text-slate-600">{t('settings.statutoryBody')}</p>
+        </div>
+      </div>
     </Card>
   )
 }

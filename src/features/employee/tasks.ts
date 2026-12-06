@@ -1,7 +1,13 @@
 /**
- * Maria's onboarding tasks. Entered in Pebl's flow, inside her employee view.
- * Northwind Labs sees that each task is complete, never the details.
+ * Onboarding has two tracks that never block each other:
+ *
+ * 1. Employment (Pebl, statutory): what the law and payroll need. Entered in Pebl's flow,
+ *    inside Maria's view. Northwind Labs sees that each task is complete, never the details.
+ *    These decide employment readiness and the hire status.
+ * 2. Operational (Northwind Labs, customer template): orientation, training, access.
+ *    These decide operational readiness only. They never change employment or payroll status.
  */
+import { ONBOARDING_TEMPLATES, type CompanyTaskOwner, type TemplateId } from '../../config/flags'
 import { t } from '../../i18n'
 import type { MessageKey } from '../../i18n/en'
 
@@ -76,4 +82,74 @@ export const TASK_COUNT = EMPLOYEE_TASKS.length
 
 export function tasksLeft(done: string[]): number {
   return EMPLOYEE_TASKS.filter((t) => !done.includes(t.id)).length
+}
+
+// ── Operational track: the customer's versioned template ──
+
+export interface CompanyTask {
+  id: string
+  owner: CompanyTaskOwner
+  label: string
+  detail: string
+}
+
+const STATUTORY_IDS = new Set(EMPLOYEE_TASKS.map((x) => x.id))
+
+/** The template pinned to a hire. */
+export interface PinnedTemplate {
+  id: TemplateId
+  version: number
+}
+
+export function pinTemplate(id: TemplateId): PinnedTemplate {
+  return { id, version: ONBOARDING_TEMPLATES[id].version }
+}
+
+/**
+ * The company tasks for a template. A customer task can never replace a statutory one:
+ * any id that clashes with a Pebl employment task is dropped.
+ */
+export function companyTasks(template: PinnedTemplate): CompanyTask[] {
+  return ONBOARDING_TEMPLATES[template.id].tasks
+    .filter((x) => !STATUTORY_IDS.has(x.id))
+    .map((x) => ({
+      ...x,
+      get label() {
+        return t(`ctask.${x.id}.label` as MessageKey)
+      },
+      get detail() {
+        return t(`ctask.${x.id}.detail` as MessageKey)
+      },
+    }))
+}
+
+/** Label of any onboarding task, Pebl or company, by id. */
+export function taskLabel(id: string): string {
+  const pebl = EMPLOYEE_TASKS.find((x) => x.id === id)
+  return pebl ? pebl.label : t(`ctask.${id}.label` as MessageKey)
+}
+
+export function templateName(id: TemplateId): string {
+  return t(`template.${id}` as MessageKey)
+}
+
+export function ownerLabel(owner: CompanyTaskOwner, employeeName: string, managerName: string): string {
+  return owner === 'employee' ? employeeName : owner === 'manager' ? managerName : t('ctask.owner.it')
+}
+
+export interface Readiness {
+  /** Contract signed and every Pebl task done: legally ready to be employed. */
+  employment: { done: number; total: number; signed: boolean; ready: boolean }
+  /** The customer's own checklist. Informational: never blocks employment. */
+  operational: { done: number; total: number; ready: boolean }
+}
+
+export function readiness(h: { tasksDone: string[]; companyTasksDone: string[]; companyTemplate: PinnedTemplate; signed: boolean }): Readiness {
+  const pebl = EMPLOYEE_TASKS.length - tasksLeft(h.tasksDone)
+  const company = companyTasks(h.companyTemplate)
+  const companyDone = company.filter((x) => h.companyTasksDone.includes(x.id)).length
+  return {
+    employment: { done: pebl, total: EMPLOYEE_TASKS.length, signed: h.signed, ready: h.signed && pebl === EMPLOYEE_TASKS.length },
+    operational: { done: companyDone, total: company.length, ready: companyDone === company.length },
+  }
 }

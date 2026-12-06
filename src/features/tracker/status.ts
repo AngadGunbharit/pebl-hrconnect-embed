@@ -10,7 +10,7 @@ import { customer } from '../../config/flags'
 import { findPerson } from '../../data/people'
 import { addBusinessDays, formatDate, parseDate, toISODate } from '../../lib/dates'
 import { estimateCost } from '../quote/estimateCost'
-import { TASK_COUNT, tasksLeft } from '../employee/tasks'
+import { TASK_COUNT, tasksLeft, type PinnedTemplate } from '../employee/tasks'
 import { t } from '../../i18n'
 import type { MessageKey } from '../../i18n/en'
 
@@ -100,8 +100,12 @@ export interface Hire {
   depositPaid: boolean
   /** Person ids who approved in the customer's own approval chain. */
   approvedBy: string[]
-  /** Onboarding tasks the employee has completed in her view (ids from EMPLOYEE_TASKS). */
+  /** Pebl employment tasks the employee has completed in her view (ids from EMPLOYEE_TASKS). */
   tasksDone: string[]
+  /** The customer's onboarding template, pinned to this hire with its version. */
+  companyTemplate: PinnedTemplate
+  /** Company onboarding tasks completed. Never affects status, employment or payroll. */
+  companyTasksDone: string[]
   history: { status: HireStatus; at: string }[]
 }
 
@@ -244,10 +248,16 @@ export function startDateRisk(h: Hire, now: string): Risk {
 
 /** When advancing time, how far the demo clock moves. */
 export function clockAfter(h: Hire, now: string): string {
-  if (h.status === 'onboarding') return `${h.startDate}T09:00:00Z`
+  // Onboarding ends on the start date, or now if the hire is already late: the clock never runs backwards.
+  if (h.status === 'onboarding') return laterOf(`${h.startDate}T09:00:00Z`, now)
   const days = STATUS[h.status].businessDays
   if (days === 0) return new Date(parseDate(now).getTime() + 20 * 60 * 1000).toISOString()
   const d = addBusinessDays(now, days)
   d.setUTCHours(10, 15, 0, 0)
   return d.toISOString()
+}
+
+/** The later of two ISO timestamps. */
+export function laterOf(a: string, b: string): string {
+  return parseDate(a).getTime() >= parseDate(b).getTime() ? a : b
 }
