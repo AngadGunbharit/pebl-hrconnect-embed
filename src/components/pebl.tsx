@@ -149,7 +149,7 @@ export function CostBreakdown({
                 {label}
                 {note && !compact && <div className="text-xs text-slate-500">{note}</div>}
               </th>
-              <td className="py-2 text-right font-medium tabular-nums text-slate-900">
+              <td className="py-2 text-right font-medium text-slate-900">
                 {value} <span className="text-xs font-normal text-slate-500">/ year</span>
               </td>
             </tr>

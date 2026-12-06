@@ -100,3 +100,12 @@ Product choices made while building, each tied to the design rules in CLAUDE.md 
 - The sparkle icon (the stock "AI" glyph) became a lightbulb for advice. Section labels, table headers and tags are sentence case; nothing is under 13px.
 - Pages don't animate on navigation; only drawers and dialogs do.
 - Copy: the "No account, no sales call…" line is kept once, on the instant answer. The two mock employees whose names are on the generic default-name list were renamed; names from the brief stay.
+
+## he2.ai as a reference (light theme kept)
+
+- The user chose to stay light and borrow he2.ai's type, buttons and spacing, not its dark theme: tables and forms read best light on a projector.
+- Typeface: Fustat (SIL OFL 1.1), chosen by the user in place of the spec's system fonts. Self-hosted in src/assets/fonts (37 KB, latin and latin-ext) with its licence; no runtime call to a font service. System fonts stay as the fallback, and the embedded Pebl flow inherits it through the partner theme token.
+- Page titles 34px at -0.03em; section titles 17px; body weight 450 (variable font) so small grey text holds up on a projector.
+- Buttons are pills; badges keep small corners so they don't read as buttons. Radius 14px.
+- No tabular figures: Fustat's tnum also makes spaces and punctuation fixed-width.
+- Taken from the reference: proportions, type treatment, pill buttons, hairlines, spacing. Not taken: its code, copy, imagery, dark theme or effects.

@@ -54,9 +54,10 @@ export const partner: PartnerConfig = {
       800: '#0a4d4b',
       900: '#083b3a',
     },
-    radius: '12px',
+    radius: '14px',
+    // Fustat (SIL OFL 1.1), self-hosted in src/assets/fonts. System fonts are the fallback.
     fontStack:
-      'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+      'Fustat, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
   },
   poweredBy: 'Powered by Pebl',
   enabledModules: ['eor_hiring', 'time_off_sync', 'contractor_conversion', 'ask_alfie'],

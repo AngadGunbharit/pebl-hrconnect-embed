@@ -148,22 +148,22 @@ function ContractorCard({ k }: { k: Contractor }) {
           <dl className="mt-2 space-y-1.5 text-sm">
             <div className="flex justify-between">
               <dt className="text-slate-600">Today, as a contractor</dt>
-              <dd className="tabular-nums text-slate-900">{m(n.today)} / year</dd>
+              <dd className="text-slate-900">{m(n.today)} / year</dd>
             </div>
             <div className="flex justify-between">
               <dt className="text-slate-600">As an employee via Pebl</dt>
-              <dd className="tabular-nums text-slate-900">{m(n.asEmployee)} / year</dd>
+              <dd className="text-slate-900">{m(n.asEmployee)} / year</dd>
             </div>
             <div className="flex justify-between border-t border-slate-100 pt-1.5 font-semibold">
               <dt className="text-slate-900">Extra cost</dt>
-              <dd className="tabular-nums text-slate-900">
+              <dd className="text-slate-900">
                 +{m(n.extra)} / year <span className="font-normal text-slate-500">(≈ {formatMoney(n.extra * n.usdPerUnit, 'USD')})</span>
               </dd>
             </div>
             {risk.level !== 'low' && (
               <div className="flex justify-between text-red-800">
                 <dt>Possible back pay if reclassified</dt>
-                <dd className="tabular-nums">{m(n.exposure)}</dd>
+                <dd>{m(n.exposure)}</dd>
               </div>
             )}
           </dl>

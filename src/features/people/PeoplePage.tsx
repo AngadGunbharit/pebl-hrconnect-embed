@@ -100,7 +100,7 @@ export function PeoplePage() {
 
       {upcoming.length > 0 && !query && (
         <section className="mb-6" aria-labelledby="upcoming-heading">
-          <h2 id="upcoming-heading" className="mb-3 text-[15px] font-semibold text-slate-900">
+          <h2 id="upcoming-heading" className="mb-3 text-[17px] font-semibold text-slate-900">
             Upcoming · signed, not started
           </h2>
           <div className="grid grid-cols-4 gap-4">
@@ -112,7 +112,7 @@ export function PeoplePage() {
       )}
 
       {upcoming.length > 0 && !query && (
-        <h2 className="mb-3 text-[15px] font-semibold text-slate-900">Active</h2>
+        <h2 className="mb-3 text-[17px] font-semibold text-slate-900">Active</h2>
       )}
       <div className="grid grid-cols-4 gap-4">
         {shown.map((p) => (
@@ -130,7 +130,7 @@ function Stat({ label, value, note, estimate }: { label: string; value: string; 
         <div className="text-sm text-slate-600">{label}</div>
         {estimate && <EstimateTag />}
       </div>
-      <div className="mt-1 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">{value}</div>
+      <div className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">{value}</div>
       <div className="mt-1 text-xs text-slate-600">{note}</div>
     </div>
   )

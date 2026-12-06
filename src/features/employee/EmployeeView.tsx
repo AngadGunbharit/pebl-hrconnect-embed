@@ -24,7 +24,7 @@ export function EmployeeView() {
           with Priya's tracker.
         </p>
         <div className="mt-6 rounded-theme border border-slate-200 bg-white p-4 text-sm">
-          <div className="text-[15px] font-semibold text-slate-900">Status, shared with the tracker</div>
+          <div className="text-[17px] font-semibold text-slate-900">Status, shared with the tracker</div>
           <div className="mt-2 font-medium text-slate-900">{hire ? statusLabel(hire.status, hire.firstName) : 'No hire yet'}</div>
           {hire && <p className="mt-1 text-slate-600">{statusDescription(hire.status, hire.firstName)}</p>}
         </div>

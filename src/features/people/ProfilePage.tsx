@@ -55,7 +55,7 @@ export function ProfilePage() {
         <div className="flex items-center gap-5">
           <Avatar name={person.name} size="lg" />
           <div className="flex-1">
-            <h1 className="text-2xl font-semibold text-slate-900">{person.name}</h1>
+            <h1 className="text-[34px] font-semibold leading-tight text-slate-900">{person.name}</h1>
             <p className="text-slate-600">
               {person.title} · {person.department}
               {manager && ` · Reports to ${manager.name}`}

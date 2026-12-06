@@ -33,13 +33,13 @@ export function HomePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[26px] font-semibold tracking-tight text-slate-900">Good morning, Priya</h1>
-        <p className="mt-1 text-sm text-slate-600">Here's what needs you today.</p>
+        <h1 className="text-[34px] font-semibold leading-tight text-slate-900">Good morning, Priya</h1>
+        <p className="mt-2 text-[15px] text-slate-600">Here's what needs you today.</p>
       </div>
 
       <div className="grid grid-cols-3 gap-6">
         <Card className="col-span-2 p-6">
-          <div className="flex items-center gap-2 text-[15px] font-semibold text-slate-900">
+          <div className="flex items-center gap-2 text-[17px] font-semibold text-slate-900">
             <Icon name="message" className="h-4 w-4" /> Messages
           </div>
           <div className="mt-4 flex gap-4">
@@ -67,7 +67,7 @@ export function HomePage() {
       <div className="grid grid-cols-3 gap-6">
         <Card className="col-span-2 p-6">
           <div className="flex items-baseline justify-between gap-4">
-            <h2 className="text-[15px] font-semibold text-slate-900">Needs your attention</h2>
+            <h2 className="text-[17px] font-semibold text-slate-900">Needs your attention</h2>
             <Link to="/hiring" className="text-xs font-medium text-brand-700 hover:underline">
               {inPipeline} hires in progress
             </Link>
@@ -75,9 +75,9 @@ export function HomePage() {
           <AttentionList />
         </Card>
         <Card className="p-6">
-          <h2 className="text-[15px] font-semibold text-slate-900">Workforce</h2>
+          <h2 className="text-[17px] font-semibold text-slate-900">Workforce</h2>
           <p className="mt-3 flex items-baseline gap-2">
-            <span className="text-4xl font-semibold tracking-tight text-slate-900 tabular-nums">{formatNumber(activeHeadcount)}</span>
+            <span className="text-4xl font-semibold tracking-tight text-slate-900">{formatNumber(activeHeadcount)}</span>
             <span className="text-sm text-slate-600">active employees</span>
           </p>
           <p className="mt-1 text-xs text-slate-600">
@@ -99,7 +99,7 @@ export function HomePage() {
       {alerts.length > 0 && (
         <Card className="p-6">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-[15px] font-semibold text-slate-900">
+            <div className="flex items-center gap-2 text-[17px] font-semibold text-slate-900">
               <Icon name="lightbulb" className="h-4 w-4" /> Advice for you
             </div>
             <span className="text-xs text-slate-500">From your Pebl consultant</span>
@@ -122,7 +122,7 @@ function ExpandCard() {
       <div className="mt-5">
         <Link
           to="/people/new"
-          className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand-800 transition-[background-color,transform] duration-150 hover:bg-brand-50 active:translate-y-px"
+          className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-brand-800 transition-[background-color,transform] duration-150 hover:bg-brand-50 active:translate-y-px"
         >
           <Icon name="globe" className="h-4 w-4" />
           Hire internationally
@@ -146,7 +146,7 @@ function WorkforceBars({ rows }: { rows: { code: CountryCode; people: number; eo
               {countries[r.code].name}
               {r.eor && <Badge tone="brand">EOR · Pebl</Badge>}
             </span>
-            <span className="tabular-nums text-slate-900">
+            <span className="text-slate-900">
               {formatNumber(r.people)} {r.people === 1 ? 'person' : 'people'}
             </span>
           </div>

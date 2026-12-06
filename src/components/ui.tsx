@@ -9,13 +9,13 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 const variants: Record<Variant, string> = {
   primary: 'bg-brand-700 text-white hover:bg-brand-800 disabled:bg-slate-200 disabled:text-slate-600',
   secondary: 'bg-white text-slate-900 border border-slate-300 hover:border-slate-900 disabled:text-slate-500 disabled:hover:border-slate-300',
-  ghost: 'text-brand-700 hover:bg-brand-50 disabled:text-slate-400',
+  ghost: 'text-brand-700 hover:bg-brand-50 disabled:text-slate-500',
   danger: 'bg-white text-red-700 border border-red-200 hover:bg-red-50',
 }
 
 const base =
   // Hover steps the colour; a press moves the button 1px down. No shadows, no gradients.
-  'inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-[color,background-color,border-color,transform] duration-150 cursor-pointer active:translate-y-px disabled:cursor-not-allowed disabled:active:translate-y-0 min-h-[40px]'
+  'inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition-[color,background-color,border-color,transform] duration-150 cursor-pointer active:translate-y-px disabled:cursor-not-allowed disabled:active:translate-y-0 min-h-[40px]'
 
 export function Button({
   variant = 'primary',
@@ -61,10 +61,10 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="mb-6 flex items-end justify-between gap-4">
+    <div className="mb-8 flex items-end justify-between gap-4">
       <div>
-        <h1 className="text-[26px] font-semibold tracking-tight text-slate-900">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-slate-600">{subtitle}</p>}
+        <h1 className="text-[34px] font-semibold leading-tight text-slate-900">{title}</h1>
+        {subtitle && <p className="mt-2 text-[15px] text-slate-600">{subtitle}</p>}
       </div>
       {actions && <div className="flex items-center gap-2">{actions}</div>}
     </div>

@@ -43,17 +43,17 @@ export function ReportsPage() {
                     <div className="h-2 flex-1 rounded-full bg-slate-100">
                       <div className="h-2 rounded-full bg-brand-600" style={{ width: `${Math.max(1, (r.people / max) * 100)}%` }} />
                     </div>
-                    <span className="w-20 text-right tabular-nums text-slate-900">{formatNumber(r.people)} {r.people === 1 ? 'person' : 'people'}</span>
+                    <span className="w-20 text-right text-slate-900">{formatNumber(r.people)} {r.people === 1 ? 'person' : 'people'}</span>
                   </div>
                 </td>
-                <td className="py-3 text-right tabular-nums text-slate-900">{formatMoney(r.costUsd, 'USD')}</td>
+                <td className="py-3 text-right text-slate-900">{formatMoney(r.costUsd, 'USD')}</td>
               </tr>
             ))}
             <tr className="font-semibold">
               <td className="py-3">Total</td>
               <td />
-              <td className="py-3 text-right tabular-nums">{formatNumber(activeHeadcount)} people</td>
-              <td className="py-3 text-right tabular-nums">{formatMoney(activeAnnualCostUsd, 'USD')}</td>
+              <td className="py-3 text-right">{formatNumber(activeHeadcount)} people</td>
+              <td className="py-3 text-right">{formatMoney(activeAnnualCostUsd, 'USD')}</td>
             </tr>
           </tbody>
         </table>
