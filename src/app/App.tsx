@@ -6,6 +6,7 @@ import { ActivationPage } from '../features/activation/ActivationPage'
 import { ApprovalPage } from '../features/activation/ApprovalPage'
 import { HireFlowPage } from '../features/hire-flow/HireFlowPage'
 import { HomePage } from '../features/home/HomePage'
+import { CreditsPage } from '../features/credits/CreditsPage'
 import { ContractorsPage } from '../features/contractors/ContractorsPage'
 import { AddEmployeePage } from '../features/people/AddEmployeePage'
 import { PeoplePage } from '../features/people/PeoplePage'
@@ -41,6 +42,7 @@ export function App() {
               <Route path="time-off" element={<TimeOffPage />} />
               <Route path="reports" element={<ReportsPage />} />
               <Route path="settings" element={<SettingsPage />} />
+              <Route path="credits" element={<CreditsPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>

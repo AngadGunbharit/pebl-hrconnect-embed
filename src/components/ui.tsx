@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { Link, type LinkProps } from 'react-router-dom'
+import { portraitFor } from '../data/portraits'
 import { Icon, type IconName } from './Icon'
 
 // ── Buttons ──────────────────────────────────────────────────
@@ -172,12 +173,25 @@ const avatarTones = [
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)
 
 export function Avatar({ name, size = 'md', tone = 'person' }: { name: string; size?: 'sm' | 'md' | 'lg'; tone?: 'person' | 'brand' }) {
+  const sizes = { sm: 'h-8 w-8 text-xs', md: 'h-10 w-10 text-sm', lg: 'h-16 w-16 text-xl' }
+  const photo = portraitFor(name)
+  // Decorative: the name is always written beside the avatar.
+  if (photo)
+    return (
+      <img
+        src={photo}
+        alt=""
+        aria-hidden
+        loading="lazy"
+        decoding="async"
+        className={`shrink-0 rounded-full bg-slate-100 object-cover ring-1 ring-slate-900/10 ${sizes[size]}`}
+      />
+    )
   const initials = name
     .split(' ')
     .map((n) => n[0])
     .slice(0, 2)
     .join('')
-  const sizes = { sm: 'h-8 w-8 text-xs', md: 'h-10 w-10 text-sm', lg: 'h-16 w-16 text-xl' }
   const colors = tone === 'brand' ? 'bg-brand-100 text-brand-800' : avatarTones[hash(name) % avatarTones.length]
   return (
     <span aria-hidden className={`inline-flex shrink-0 items-center justify-center rounded-full font-semibold ${sizes[size]} ${colors}`}>

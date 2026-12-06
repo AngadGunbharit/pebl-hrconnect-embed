@@ -32,6 +32,7 @@ const initials = (name: string) =>
 function useSection(): string {
   const { pathname } = useLocation()
   if (pathname.startsWith('/quote') || pathname.startsWith('/hire')) return 'Hire internationally'
+  if (pathname.startsWith('/credits')) return 'Credits'
   const first = `/${pathname.split('/')[1] ?? ''}`
   return nav.find((n) => n.to === first)?.label ?? 'Home'
 }
@@ -93,11 +94,16 @@ export function Shell() {
           </ul>
         </nav>
 
-        {state.flags.eor_hiring && (
-          <p className="mx-6 mb-5 text-xs text-slate-600">
-            International hiring by <span className="font-semibold text-slate-900">Pebl</span>
-          </p>
-        )}
+        <div className="mx-6 mb-5 space-y-1 text-xs text-slate-600">
+          {state.flags.eor_hiring && (
+            <p>
+              International hiring by <span className="font-semibold text-slate-900">Pebl</span>
+            </p>
+          )}
+          <NavLink to="/credits" className="inline-block hover:text-slate-900 hover:underline">
+            Credits
+          </NavLink>
+        </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">

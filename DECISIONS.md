@@ -116,3 +116,10 @@ Product choices made while building, each tied to the design rules in CLAUDE.md 
 - Built as a theme system, not per-screen overrides: every colour is a CSS variable of "r g b" channels with a light and a dark value (scripts/gen-theme-colors.mjs writes src/theme-colors.css). Tailwind's opacity modifiers still work.
 - Dark neutrals are near-black and off-white, after he2.ai. Status tints become dark tints with light text.
 - Teal fills keep the partner colour in both modes, so the primary button is HRConnect teal everywhere; teal text gets a light teal on dark. The partner theme now writes a stylesheet (both modes) instead of inline styles, so HRConnect's teal still drives the embedded Pebl component.
+
+## Portraits
+
+- The user chose Unsplash stock portraits over drawn ones. 19 people get a face, matched to name, role and city; clinical shots (scrubs, masks) left out.
+- Downloaded once from Unsplash's image CDN (free-licence photos only; Unsplash+ is served elsewhere), face-centred at 128px WebP, self-hosted in src/assets/people (168 KB). No runtime calls to Unsplash.
+- Unsplash's site blocks automated search, so photographer names couldn't be looked up; the Credits page lists each photo's Unsplash id and the licence, and says plainly that the people pictured are not Northwind Labs staff. The Unsplash License doesn't require attribution.
+- Avatars are decorative (alt=""): the name is always written beside them. No portrait, initials as before.
