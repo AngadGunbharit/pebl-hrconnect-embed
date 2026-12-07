@@ -68,7 +68,7 @@ Build in this priority order. P0 must be done before anything in P1.
 | 14 | Partner console (HRConnect admin) | P2 | Branding, enabled modules, entry points. Shows configuration once per partner |
 | 15 | Customer profiles + switcher | P0 | Northwind Labs, Harbor & Pine Outfitters, Tessel Bank in `src/data/customers/`. Same hire (Maria, Lisbon, €60,000). Switch in the Demo drawer or `?customer=northwind\|harbor\|tessel`; switching resets the demo for that customer |
 | 16 | Settings → Configuration | P0 | Header (name, industry, version). Panels: 1 shared Pebl capabilities (locked, "Same for every customer"), 2 approvals, 3 onboarding (owner, due day), 4 learning integration (future concept), plus leave policy |
-| 17 | Home → outcome card | P0 | "Candidate selected → ready to start": Today 24, MVP 16, Tuned 11 business days (illustrative), plus the hire in progress on the same scale |
+| 17 | Home → candidates in pipeline | P0 | "Candidate selected → ready to start" for each candidate in progress (entity and EOR, one scale): business days per phase from the demo clock, the phase under way marked. No future-state targets |
 | 18 | Settings → Implementation context | P1 | Tabs: requirements, configuration, data mappings, decisions, acceptance tests. Change history (versions). Request a change: simulated AI draft (reuse, before/after, impact, tests, docs) → Approve → v1.1. Legal changes refused with the reason |
 | 19 | Learning plan card on the profile | P2 | Future concept: "Role-based learning plan, from the customer's LMS" |
 
@@ -202,7 +202,7 @@ Deploy to GitHub Pages under the user's GitHub account (github.com/AngadGunbhari
 - [ ] Screenshots of each P0 screen at 1440×900 checked by eye (use Playwright if available).
 - [ ] Three customer profiles. Switching changes only the customer layer; the locked shared layer is identical in all three.
 - [ ] The full lifecycle passes for every profile, from add employee to an approved time-off request, with no console errors and screenshots checked.
-- [ ] The outcome card is on Home and labelled illustrative.
+- [ ] The candidates-in-pipeline card is on Home, measured from the demo clock.
 - [ ] A legal change request (for example 18 days of leave in Portugal) is refused with the reason, and nothing changes.
 - [ ] No real company names or logos.
 - [ ] Deployed URL works in a fresh incognito window.

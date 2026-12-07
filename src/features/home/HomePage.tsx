@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { featureOn, type CountryCode } from '../../config/flags'
 import { useStore } from '../../app/store'
 import { AlertList, useAlerts } from '../alerts/AlertList'
-import { OutcomeCard } from './OutcomeCard'
+import { PipelineCard } from './PipelineCard'
 import { Icon } from '../../components/Icon'
 import { Avatar, Badge, ButtonLink, Card } from '../../components/ui'
 import { ceoMessage, entityWorkforce } from '../../data/company'
@@ -75,7 +75,7 @@ export function HomePage() {
         </Card>
       </div>
 
-      <OutcomeCard />
+      <PipelineCard />
 
       {alerts.length > 0 && (
         <Card className="p-6">
