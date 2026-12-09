@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { featureOn, type CountryCode } from '../../config/flags'
 import { useStore } from '../../app/store'
+import { dayPart, useLiveNow } from '../../app/liveClock'
 import { AlertList, useAlerts } from '../alerts/AlertList'
 import { PipelineCard } from './PipelineCard'
 import { Icon } from '../../components/Icon'
@@ -9,7 +10,7 @@ import { ceoMessage, entityWorkforce } from '../../data/company'
 import { countries } from '../../data/countries'
 import { nativeHires } from '../../data/hires'
 import { candidate, findPerson } from '../../data/people'
-import { formatShortDate } from '../../lib/dates'
+import { formatLongDay, formatShortDate } from '../../lib/dates'
 import { formatNumber } from '../../lib/money'
 import { headcountLine, useWorkforce } from '../people/workforce'
 import { firstUndelivered } from '../sync/events'
@@ -20,6 +21,8 @@ import { t, tp, tr } from '../../i18n'
 /** HRConnect's home. One workforce: domestic and international in the same view. Not a Pebl dashboard. */
 export function HomePage() {
   const { state } = useStore()
+  // The greeting follows the demo clock: Monday 9:04 am is a morning, an advanced afternoon is not.
+  const liveNow = useLiveNow()
   const hire = useHrHire()
   const alerts = useAlerts()
   const { activeHeadcount, upcomingCount, activeHire, upcomingHire } = useWorkforce()
@@ -34,8 +37,8 @@ export function HomePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[34px] font-semibold leading-tight text-slate-900">{t('home.greeting', { name: 'Priya' })}</h1>
-        <p className="mt-2 text-[15px] text-slate-600">{t('home.today')}</p>
+        <h1 className="text-[34px] font-semibold leading-tight text-slate-900">{t(`home.greeting.${dayPart(liveNow)}`, { name: 'Priya' })}</h1>
+        <p className="mt-2 text-[15px] text-slate-600">{t('home.today', { date: formatLongDay(liveNow) })}</p>
       </div>
 
       <div className="grid grid-cols-3 gap-6">

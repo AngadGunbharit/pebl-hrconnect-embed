@@ -5,7 +5,7 @@ import { Icon, type IconName } from '../components/Icon'
 import { Avatar } from '../components/ui'
 import { company } from '../data/company'
 import { waitingOn } from '../features/tracker/status'
-import { formatClock } from '../lib/dates'
+import { DemoClock } from '../components/DemoClock'
 import { AlertsBell } from '../features/alerts/AlertList'
 import { nativeHires } from '../data/hires'
 import { useHrHire } from '../features/sync/SyncStatus'
@@ -129,12 +129,9 @@ export function Shell() {
               <Icon name="chevronRight" className="h-4 w-4 text-slate-400" />
               <span className="font-semibold text-slate-900">{section}</span>
             </nav>
-            <span className="text-xs text-slate-600" aria-label={t('shell.demoClock')}>
-              <Icon name="clock" className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />
-              {formatClock(state.now)}
-            </span>
           </div>
           <div className="flex items-center gap-3">
+            <DemoClock />
             <LanguagePicker />
             <ColorSchemeToggle />
             <AlertsBell />

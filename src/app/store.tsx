@@ -1,7 +1,8 @@
 /**
  * Demo state. Lives in memory and resets on reload (CLAUDE.md §10).
  */
-import { createContext, useContext, useMemo, useReducer, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useMemo, useReducer, type ReactNode } from 'react'
+import { restartLiveClock } from './liveClock'
 import { featureOn, MVP_RELEASE, type CountryCode, type CustomerFlags, type FlagKey, type Release, type TemplateId, type TemplateTask } from '../config/flags'
 import { DEMO_START } from '../data/company'
 import { activeCustomerId, CUSTOMERS, DEFAULT_CUSTOMER, setActiveCustomer, type ApprovalStep, type CustomerId } from '../data/customers'
@@ -316,10 +317,15 @@ interface Store {
 const StoreContext = createContext<Store | null>(null)
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, initialState)
+  const [state, rawDispatch] = useReducer(reducer, initialState)
   // Screens read the active customer through config getters; keep it in step with the state being rendered.
   setActiveCustomer(state.customerId)
-  const value = useMemo(() => ({ state, dispatch }), [state])
+  // Reset and jumps set the clock outright; the ticking display starts again from the store's time.
+  const dispatch = useCallback((action: Action) => {
+    if (action.type === 'reset' || action.type === 'load') restartLiveClock()
+    rawDispatch(action)
+  }, [])
+  const value = useMemo(() => ({ state, dispatch }), [state, dispatch])
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
 }
 

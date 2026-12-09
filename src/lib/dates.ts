@@ -54,6 +54,11 @@ export function formatShortDate(s: string | Date): string {
   return fmt({ month: 'short', day: 'numeric' }).format(typeof s === 'string' ? parseDate(s) : s)
 }
 
+/** "Monday, February 15" */
+export function formatLongDay(s: string | Date): string {
+  return fmt({ weekday: 'long', month: 'long', day: 'numeric' }).format(typeof s === 'string' ? parseDate(s) : s)
+}
+
 /** "Monday, Feb 15 · 9:04 am" */
 export function formatClock(s: string): string {
   const d = parseDate(s)

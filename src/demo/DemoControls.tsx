@@ -11,7 +11,7 @@ import northwindSource from '../data/customers/northwind.ts?raw'
 import tesselSource from '../data/customers/tessel.ts?raw'
 import { FlagToggles } from '../features/settings/SettingsPage'
 import { blockerFor, nextApprover, nextStatus, statusLabel } from '../features/tracker/status'
-import { formatClock } from '../lib/dates'
+import { DemoClock } from '../components/DemoClock'
 import { CUSTOMER_IDS, CUSTOMERS, type CustomerId } from '../data/customers'
 import { DEMO_STEPS } from './seeds'
 import { t } from '../i18n'
@@ -118,7 +118,7 @@ export function DemoControls() {
           <div className="space-y-6">
             <section>
               <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t('demo.clock')}</div>
-              <div className="mt-1 text-sm font-medium text-slate-900">{formatClock(state.now)}</div>
+              <div className="mt-2"><DemoClock /></div>
               <div className="mt-3 flex gap-2">
                 <Button
                   variant="secondary"
